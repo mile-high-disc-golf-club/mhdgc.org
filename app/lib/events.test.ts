@@ -5,6 +5,7 @@ import { eventsResponse, exampleResponse, fixtureNow } from '~/events.fixtures'
 
 import {
   dayHeading,
+  dayParts,
   denverDay,
   eventDays,
   eventTime,
@@ -264,6 +265,10 @@ describe('times', () => {
       label: 'Friday, June 25, 2027',
       relative: null,
     })
+  })
+
+  it("splits a date into its box's parts", () => {
+    expect(dayParts('2026-12-08')).toEqual({ weekday: 'Tue', month: 'Dec', date: '8' })
   })
 })
 

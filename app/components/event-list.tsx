@@ -2,14 +2,14 @@ import { useId, useState } from 'react'
 
 import type { CalendarEvent } from '~/../shared/api'
 import { Badge, Button, IconButton, Text } from '~/design-system'
-import { type Calendar, type DayGroup, dayHeading, eventTime } from '~/lib'
+import { type Calendar, type DayGroup, dayHeading, dayParts, eventTime } from '~/lib'
 
 import { CalendarLabel } from './calendar-label'
 import { EventDetails, hasEventDetails } from './event-details'
 
 /**
- * Upcoming events grouped by date, each date a heading over its events. `more` shows
- * a Show more button below the last date, which calls `onShowMore`.
+ * Upcoming events in date order, each a card with its date in a box on the left. `more`
+ * shows a Show more button below the last event, which calls `onShowMore`.
  */
 export function EventList({
   groups,
@@ -28,28 +28,18 @@ export function EventList({
   const bySlug = new Map(calendars.map((calendar) => [calendar.slug, calendar]))
   return (
     <div className="flex flex-col gap-8">
-      {groups.map(({ day, events }) => {
-        const { label, relative } = dayHeading(day, now)
-        return (
-          <div key={day} className="flex flex-col gap-3">
-            {/* An h2 under the page's h1, set smaller and lighter than the event
-                titles, so the events stay the focus. */}
-            <Text as="h2" weight="semibold" color="muted">
-              {relative ? `${relative}, ${label}` : label}
-            </Text>
-            <ul className="flex flex-col gap-3">
-              {events.map((event) => {
-                const calendar = bySlug.get(event.calendar)
-                return calendar ? (
-                  <li key={event.id}>
-                    <EventItem event={event} calendar={calendar} />
-                  </li>
-                ) : null
-              })}
-            </ul>
-          </div>
-        )
-      })}
+      <ul className="flex flex-col gap-3">
+        {groups.flatMap(({ day, events }) =>
+          events.map((event) => {
+            const calendar = bySlug.get(event.calendar)
+            return calendar ? (
+              <li key={`${day}-${event.id}`}>
+                <EventItem event={event} calendar={calendar} day={day} now={now} />
+              </li>
+            ) : null
+          }),
+        )}
+      </ul>
       {more && (
         <div className="flex justify-center">
           <Button variant="secondary" onClick={onShowMore}>
@@ -61,47 +51,41 @@ export function EventList({
   )
 }
 
-function EventItem({ event, calendar }: { event: CalendarEvent; calendar: Calendar }) {
+function EventItem({
+  event,
+  calendar,
+  day,
+  now,
+}: {
+  event: CalendarEvent
+  calendar: Calendar
+  day: string
+  now: Date
+}) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
-  const time = eventTime(event)
   const hasMore = hasEventDetails(event)
   return (
+    // The first row holds the date box, the summary and the button, centered on each
+    // other. The date box's column is a fixed width, so every card's summary starts
+    // at the same place whatever the date. The panel opens in a second row under the summary, so the button stays
+    // beside the summary rather than moving down as the card grows.
     <article
       data-cancelled={event.cancelled || undefined}
-      className="flex items-start gap-2 rounded-lg border border-line bg-surface p-3 sm:p-4"
+      className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg border border-line bg-surface p-3 sm:gap-x-4 sm:p-4"
     >
-      <div className="grid min-w-0 flex-1 gap-x-6 gap-y-1 sm:grid-cols-[10rem_1fr]">
-        <Text weight="semibold" numeric color={event.cancelled ? 'muted' : 'ink'}>
-          {event.cancelled ? <s>{time}</s> : time}
+      <DateBox day={day} now={now} />
+      <div className="flex min-w-0 flex-col gap-1">
+        <Text numeric color={event.cancelled ? 'muted' : 'ink'}>
+          {event.cancelled ? <s>{eventTime(event)}</s> : eventTime(event)}
         </Text>
-        <div className="flex min-w-0 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Text as="h3" size="xl" weight="semibold" color={event.cancelled ? 'muted' : 'ink'}>
-              {event.cancelled ? <s>{event.title}</s> : event.title}
-            </Text>
-            {event.cancelled && <Badge tone="danger">Cancelled</Badge>}
-          </div>
-          <CalendarLabel calendar={calendar} />
-          {hasMore && (
-            // Grows from no height to its content's, so it animates without
-            // measuring. Closed, it's inert: hidden from screen readers and
-            // skipped by Tab.
-            <div
-              id={panelId}
-              data-open={open || undefined}
-              inert={!open || undefined}
-              className="grid grid-rows-[0fr] opacity-0 data-open:grid-rows-[1fr] data-open:opacity-100 motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200"
-            >
-              {/* Reaches past the column, so focus outlines aren't clipped. */}
-              <div className="-mx-1 min-h-0 overflow-hidden px-1">
-                <div className="pt-1 pb-1">
-                  <EventDetails event={event} />
-                </div>
-              </div>
-            </div>
-          )}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Text as="h2" size="xl" weight="semibold" color={event.cancelled ? 'muted' : 'ink'}>
+            {event.cancelled ? <s>{event.title}</s> : event.title}
+          </Text>
+          {event.cancelled && <Badge tone="danger">Cancelled</Badge>}
         </div>
+        <CalendarLabel calendar={calendar} />
       </div>
       {hasMore && (
         // Points down while closed and up while open.
@@ -120,6 +104,48 @@ function EventItem({ event, calendar }: { event: CalendarEvent; calendar: Calend
           />
         </span>
       )}
+      {hasMore && (
+        // Grows from no height to its content's, so it animates without measuring.
+        // Closed, it's inert: hidden from screen readers and skipped by Tab.
+        <div
+          id={panelId}
+          data-open={open || undefined}
+          inert={!open || undefined}
+          className="col-span-2 col-start-2 grid grid-rows-[0fr] opacity-0 data-open:grid-rows-[1fr] data-open:opacity-100 motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200"
+        >
+          {/* Reaches past the column, so focus outlines aren't clipped. */}
+          <div className="-mx-1 min-h-0 overflow-hidden px-1">
+            <div className="pt-2 pb-1">
+              <EventDetails event={event} />
+            </div>
+          </div>
+        </div>
+      )}
     </article>
+  )
+}
+
+// The event's date as a tear-off calendar page: "DEC / 8 / Tue". Screen readers get
+// the full date instead, with Today or Tomorrow.
+function DateBox({ day, now }: { day: string; now: Date }) {
+  const { weekday, month, date } = dayParts(day)
+  const { label, relative } = dayHeading(day, now)
+  return (
+    <div className="flex w-16 flex-col items-center justify-center self-stretch rounded-md bg-primary-soft px-1 py-2 text-center text-primary-ink">
+      <span className="sr-only">{relative ? `${relative}, ${label}` : label}</span>
+      <div aria-hidden className="flex flex-col items-center">
+        <span className="uppercase">
+          <Text as="span" size="xs" weight="semibold">
+            {month}
+          </Text>
+        </span>
+        <Text as="span" size="2xl" weight="bold" numeric>
+          {date}
+        </Text>
+        <Text as="span" size="xs">
+          {weekday}
+        </Text>
+      </div>
+    </div>
   )
 }
