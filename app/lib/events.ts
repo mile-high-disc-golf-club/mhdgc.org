@@ -204,6 +204,21 @@ export function dayHeading(day: string, now: Date): { label: string; relative: s
   return { label: format.format(utcDate(day)), relative }
 }
 
+const dayPartsFormat = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC',
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+})
+
+// The pieces of a day for an event's date box: "Tue", "Dec" and "8".
+export function dayParts(day: string): { weekday: string; month: string; date: string } {
+  const parts = dayPartsFormat.formatToParts(utcDate(day))
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? ''
+  return { weekday: part('weekday'), month: part('month'), date: part('day') }
+}
+
 const timeFormat = new Intl.DateTimeFormat('en-US', {
   timeZone,
   hour: 'numeric',

@@ -15,9 +15,9 @@
     },
     {
       "name": "storybook",
-      "runtimeExecutable": "bun",
-      "runtimeArgs": ["run", "storybook", "--", "--no-open"],
-      "port": 6006
+      "runtimeExecutable": "bunx",
+      "runtimeArgs": ["storybook", "dev", "-p", "6007", "--no-open"],
+      "port": 6007
     }
   ]
 }

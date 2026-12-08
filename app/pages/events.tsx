@@ -126,15 +126,19 @@ function Events({
 
   const list =
     groups.length > 0 ? (
-      <EventList
-        groups={groups}
-        calendars={calendars}
-        now={now}
-        more={more}
-        onShowMore={() => {
-          setWeeks(weeks + listWeeks)
-        }}
-      />
+      // On phones, the list's rows run to the screen's edges: -mx-4 reaches past
+      // SiteLayout's px-4, so the two must stay the same size.
+      <div className="-mx-4 sm:mx-0">
+        <EventList
+          groups={groups}
+          calendars={calendars}
+          now={now}
+          more={more}
+          onShowMore={() => {
+            setWeeks(weeks + listWeeks)
+          }}
+        />
+      </div>
     ) : (
       <Text.Body color="muted">
         {response.events.length > 0 && shown.length < available.length

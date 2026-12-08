@@ -17,8 +17,6 @@ const {
   Partial,
 } = composeStories(stories)
 
-const dateHeadings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-
 test('shows the heading and the UDisc line word for word, without links', () => {
   render(<List />)
   expect(screen.getByRole('heading', { level: 1, name: 'Upcoming Events' })).toBeInTheDocument()
@@ -30,12 +28,13 @@ test('shows the heading and the UDisc line word for word, without links', () => 
 
 test('lists events from today through 8 weeks, grouped by date in Denver', () => {
   render(<List />)
-  const headings = dateHeadings()
-  expect(headings[0]).toBe('Today, Sunday, November 15')
-  expect(headings).toContain('Thursday, December 10')
-  expect(headings.at(-2)).toBe('Saturday, January 9, 2027')
+  // Each card starts with the full date it gives screen readers.
+  const cards = screen.getAllByRole('article')
+  expect(cards[0]).toHaveTextContent(/^Today, Sunday, November 15/)
+  expect(screen.getAllByText('Thursday, December 10').length).toBeGreaterThan(0)
+  expect(cards.at(-1)).toHaveTextContent(/^Saturday, January 9, 2027/)
   // Thursday's board meeting at 6:30 PM in Denver is Friday in UTC.
-  const meeting = screen.getByRole('heading', { level: 3, name: 'Board Meeting' })
+  const meeting = screen.getByRole('heading', { level: 2, name: 'Board Meeting' })
   expect(meeting.closest('article')).toHaveTextContent(/6:30\s–\s7:30\sPM/)
   expect(screen.queryByText('High Plains Challenge')).not.toBeInTheDocument()
 })
@@ -55,7 +54,7 @@ test('extends the list with Show more until the 12 months run out', () => {
 
 test('shows each event with its calendar, a map link, its description links and its Google Calendar page', () => {
   render(<List />)
-  const round = screen.getAllByRole('heading', { level: 3, name: "Johnny Robert's Tags (Glow)" })[0]
+  const round = screen.getAllByRole('heading', { level: 2, name: "Johnny Robert's Tags (Glow)" })[0]
   const item = round.closest('article')
   if (!item) throw new Error('Missing event')
   expect(within(item).getByText('Rotating Tags League')).toBeInTheDocument()
@@ -190,6 +189,6 @@ test('points to Facebook when the events fail to load', () => {
 test('warns when some calendars may be out of date, and keeps every subscribe link', () => {
   render(<Partial />)
   expect(screen.getByText('Some calendars may be out of date')).toBeInTheDocument()
-  expect(screen.getAllByRole('heading', { level: 3 }).length).toBeGreaterThan(0)
+  expect(screen.getAllByRole('article').length).toBeGreaterThan(0)
   expect(screen.getAllByRole('link', { name: /Add to Google Calendar/ })).toHaveLength(6)
 })

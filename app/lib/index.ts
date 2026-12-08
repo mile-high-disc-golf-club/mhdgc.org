@@ -4,6 +4,7 @@ export {
   calendarsParam,
   type DayGroup,
   dayHeading,
+  dayParts,
   denverDay,
   eventDays,
   type EventsView,
