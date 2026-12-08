@@ -28,7 +28,9 @@ export function EventList({
   const bySlug = new Map(calendars.map((calendar) => [calendar.slug, calendar]))
   return (
     <div className="flex flex-col gap-8">
-      <ul className="flex flex-col gap-3">
+      {/* On phones, full-width rows with a line between them: -mx-4 reaches past
+          SiteLayout's padding to the screen's edges. From sm, separate cards. */}
+      <ul className="-mx-4 flex flex-col divide-y divide-line border-y border-line sm:mx-0 sm:gap-3 sm:divide-y-0 sm:border-y-0">
         {groups.flatMap(({ day, events }) =>
           events.map((event) => {
             const calendar = bySlug.get(event.calendar)
@@ -72,7 +74,7 @@ function EventItem({
     // beside the summary rather than moving down as the card grows.
     <article
       data-cancelled={event.cancelled || undefined}
-      className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg border border-line bg-surface p-3 sm:gap-x-4 sm:p-4"
+      className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-3 bg-surface px-4 py-3 sm:gap-x-4 sm:rounded-lg sm:border sm:border-line sm:p-4"
     >
       <DateBox day={day} now={now} />
       <div className="flex min-w-0 flex-col gap-1">
