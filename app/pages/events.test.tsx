@@ -17,13 +17,6 @@ const {
   Partial,
 } = composeStories(stories)
 
-// Each listed date once, from the full date each card gives screen readers.
-const listedDates = () => [
-  ...new Set(
-    screen.getAllByRole('article').map((card) => card.querySelector('.sr-only')?.textContent),
-  ),
-]
-
 test('shows the heading and the UDisc line word for word, without links', () => {
   render(<List />)
   expect(screen.getByRole('heading', { level: 1, name: 'Upcoming Events' })).toBeInTheDocument()
@@ -35,10 +28,11 @@ test('shows the heading and the UDisc line word for word, without links', () => 
 
 test('lists events from today through 8 weeks, grouped by date in Denver', () => {
   render(<List />)
-  const headings = listedDates()
-  expect(headings[0]).toBe('Today, Sunday, November 15')
-  expect(headings).toContain('Thursday, December 10')
-  expect(headings.at(-1)).toBe('Saturday, January 9, 2027')
+  // Each card starts with the full date it gives screen readers.
+  const cards = screen.getAllByRole('article')
+  expect(cards[0]).toHaveTextContent(/^Today, Sunday, November 15/)
+  expect(screen.getAllByText('Thursday, December 10').length).toBeGreaterThan(0)
+  expect(cards.at(-1)).toHaveTextContent(/^Saturday, January 9, 2027/)
   // Thursday's board meeting at 6:30 PM in Denver is Friday in UTC.
   const meeting = screen.getByRole('heading', { level: 2, name: 'Board Meeting' })
   expect(meeting.closest('article')).toHaveTextContent(/6:30\s–\s7:30\sPM/)

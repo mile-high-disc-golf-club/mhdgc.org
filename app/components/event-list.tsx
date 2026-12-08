@@ -70,8 +70,9 @@ function EventItem({
   return (
     // The first row holds the date box, the summary and the button, centered on each
     // other. The date box's column is a fixed width, so every card's summary starts
-    // at the same place whatever the date. The panel opens in a second row under the summary, so the button stays
-    // beside the summary rather than moving down as the card grows.
+    // at the same place whatever the date. The panel opens in a second row under the
+    // summary, so the button stays beside the summary rather than moving down as the
+    // card grows.
     <article
       data-cancelled={event.cancelled || undefined}
       className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-3 bg-surface px-4 py-3 sm:gap-x-4 sm:rounded-lg sm:border sm:border-line sm:p-4"

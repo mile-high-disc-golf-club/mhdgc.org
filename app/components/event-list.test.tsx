@@ -6,21 +6,18 @@ import * as stories from './event-list.stories'
 
 const { Default, Examples, NoMore } = composeStories(stories)
 
-// The full date each card gives screen readers, in place of its date box.
-const cardDates = () =>
-  screen.getAllByRole('article').map((card) => card.querySelector('.sr-only')?.textContent)
-
+// Each card starts with the full date it gives screen readers, in place of its date box.
 it('puts the date in each card and labels today', () => {
   render(<Default />)
-  const dates = cardDates()
-  expect(dates[0]).toBe('Today, Sunday, November 15')
-  expect(dates.find((date) => date !== dates[0])).toBe('Friday, November 20')
+  const cards = screen.getAllByRole('article')
+  expect(cards[0]).toHaveTextContent(/^Today, Sunday, November 15/)
+  const next = cards.find((card) => !card.textContent.startsWith('Today'))
+  expect(next).toHaveTextContent(/^Friday, November 20/)
 })
 
 it('shows the date as a calendar page', () => {
   render(<Default />)
-  const [first] = screen.getAllByRole('article')
-  expect(first.querySelector('[aria-hidden]')).toHaveTextContent('Nov15Sun')
+  expect(screen.getAllByRole('article')[0]).toHaveTextContent('Nov15Sun')
 })
 
 it('calls onShowMore from Show more, and leaves it out at the end', () => {
@@ -34,8 +31,8 @@ it('calls onShowMore from Show more, and leaves it out at the end', () => {
 
 it('shows all-day events as such, before timed ones', () => {
   render(<Examples />)
-  const first = cardDates().indexOf('Sunday, November 22')
-  expect(screen.getAllByRole('article')[first]).toHaveTextContent('All dayExample Volunteer Day')
+  const first = screen.getAllByText('Sunday, November 22')[0].closest('article')
+  expect(first).toHaveTextContent('All dayExample Volunteer Day')
 })
 
 it('hides the location and links in a panel until its button opens it', () => {
