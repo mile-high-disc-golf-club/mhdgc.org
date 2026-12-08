@@ -133,10 +133,13 @@ function DateBox({ day, now }: { day: string; now: Date }) {
   const { weekday, month, date } = dayParts(day)
   const { label, relative } = dayHeading(day, now)
   return (
-    <div className="flex w-16 flex-col items-center justify-center self-stretch rounded-md bg-primary-soft px-1 py-2 text-center text-primary-ink">
+    // A fixed size, centered in the row however tall the summary grows. Its three
+    // lines take 4rem, leaving 0.25rem above and below.
+    <div className="flex h-18 w-16 flex-col items-center justify-center rounded-md bg-primary-soft px-1 text-center text-primary-ink">
       <span className="sr-only">{relative ? `${relative}, ${label}` : label}</span>
       <div aria-hidden className="flex flex-col items-center">
-        <span className="uppercase">
+        {/* Flex, so the span takes the month's line height rather than the page's. */}
+        <span className="flex uppercase">
           <Text as="span" size="xs" weight="semibold">
             {month}
           </Text>
