@@ -28,9 +28,9 @@ export function EventList({
   const bySlug = new Map(calendars.map((calendar) => [calendar.slug, calendar]))
   return (
     <div className="flex flex-col gap-8">
-      {/* On phones, full-width rows with a line between them: -mx-4 reaches past
-          SiteLayout's padding to the screen's edges. From sm, separate cards. */}
-      <ul className="-mx-4 flex flex-col divide-y divide-line border-y border-line sm:mx-0 sm:gap-3 sm:divide-y-0 sm:border-y-0">
+      {/* On phones, rows with a line between them, which the page can run to the
+          screen's edges. From sm, separate cards. */}
+      <ul className="flex flex-col divide-y divide-line border-y border-line sm:gap-3 sm:divide-y-0 sm:border-y-0">
         {groups.flatMap(({ day, events }) =>
           events.map((event) => {
             const calendar = bySlug.get(event.calendar)
