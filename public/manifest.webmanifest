@@ -2,7 +2,7 @@
   "name": "Mile High Disc Golf Club",
   "short_name": "MHDGC",
   "start_url": "/",
-  "display": "minimal-ui",
+  "display": "browser",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
