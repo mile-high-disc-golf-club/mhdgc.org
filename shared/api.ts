@@ -75,3 +75,8 @@ export type DescriptionSegment = string | DescriptionLink
 
 /** An `http(s)` link. `text` is what the description showed, or the URL itself. */
 export type DescriptionLink = { href: string; text: string }
+
+/** Stable public key, shared by event links and single-event calendar downloads. */
+export function eventKey(event: Pick<CalendarEvent, 'calendar' | 'id'>): string {
+  return `${event.calendar}-${event.id}`
+}

@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { contentPage } from '~/../.storybook/content-page'
 import calendarsJson from '~/../content/calendars.json'
 import source from '~/../content/pages/events.md?raw'
+import { eventKey } from '~/../shared/api'
 import {
   emptyResponse,
   eventsResponse,
@@ -71,4 +72,23 @@ export const FeedError: Story = { args: { state: { status: 'error' } } }
 // A calendar has never loaded.
 export const Partial: Story = {
   args: { state: { status: 'ready', response: partialResponse, now: fixtureNow } },
+}
+
+const shared = eventsResponse.events.find((event) => event.title === 'High Plains Challenge')
+if (!shared) throw new Error('Missing tournament fixture')
+const cancelled = exampleResponse.events.find((event) => event.cancelled)
+if (!cancelled) throw new Error('Missing cancelled fixture')
+export const SharedEvent: Story = {
+  parameters: { path: `/events?cal=board&event=${eventKey(shared)}` },
+}
+export const SharedEventInMonth: Story = {
+  parameters: { path: `/events?view=month&cal=board&event=${eventKey(shared)}` },
+}
+export const SharedEventOnPhone: Story = { ...SharedEvent, globals: phone }
+export const MissingEvent: Story = { parameters: { path: '/events?event=tags-deleted' } }
+export const CancelledEvent: Story = {
+  args: AllCalendars.args,
+  parameters: {
+    path: `/events?event=${eventKey(cancelled)}`,
+  },
 }

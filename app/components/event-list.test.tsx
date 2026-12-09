@@ -47,10 +47,8 @@ it('hides the location and links in a panel until its button opens it', () => {
   })
   const panel = document.getElementById(button.getAttribute('aria-controls') ?? '')
   expect(panel).toHaveAttribute('inert')
-  expect(panel).toContainElement(within(item).getByRole('link', { name: /Memorial Park/ }))
-  expect(panel).toContainElement(
-    within(item).getByRole('link', { name: /Open in Google Calendar/ }),
-  )
+  expect(panel).toContainElement(within(item).getByRole('link', { name: /Directions/ }))
+  expect(panel).toContainElement(within(item).getByText('Add to calendar'))
   fireEvent.click(button)
   expect(button).toHaveAttribute('aria-expanded', 'true')
   expect(panel).not.toHaveAttribute('inert')

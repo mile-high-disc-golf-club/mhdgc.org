@@ -58,7 +58,7 @@ test('shows each event with its calendar, a map link, its description links and 
   const item = round.closest('article')
   if (!item) throw new Error('Missing event')
   expect(within(item).getByText('Rotating Tags League')).toBeInTheDocument()
-  expect(within(item).getByRole('link', { name: /Memorial Park/ })).toHaveAttribute(
+  expect(within(item).getByRole('link', { name: /Directions/ })).toHaveAttribute(
     'href',
     expect.stringContaining('https://www.google.com/maps/search/?api=1&query=Memorial%20Park'),
   )
@@ -66,10 +66,12 @@ test('shows each event with its calendar, a map link, its description links and 
   if (!ww) throw new Error('Missing event')
   // Tournaments have no location in the feeds.
   expect(within(ww).queryByRole('link', { name: /maps/ })).not.toBeInTheDocument()
-  expect(
-    within(ww).getByRole('link', { name: /Winter_Warriors_XXII_Week_3_Ferhinger_Ranch_2026/ }),
-  ).toHaveAttribute('target', '_blank')
-  expect(within(ww).getByRole('link', { name: /Open in Google Calendar/ })).toHaveAttribute(
+  expect(within(ww).getByRole('link', { name: /discgolfscene.com/ })).toHaveAttribute(
+    'target',
+    '_blank',
+  )
+  fireEvent.click(within(ww).getByText('Add to calendar'))
+  expect(within(ww).getByRole('link', { name: /Google Calendar/ })).toHaveAttribute(
     'href',
     expect.stringMatching(/^https:\/\/www\.google\.com\/calendar\/event\?eid=/),
   )
@@ -191,4 +193,33 @@ test('warns when some calendars may be out of date, and keeps every subscribe li
   expect(screen.getByText('Some calendars may be out of date')).toBeInTheDocument()
   expect(screen.getAllByRole('article').length).toBeGreaterThan(0)
   expect(screen.getAllByRole('link', { name: /Add to Google Calendar/ })).toHaveLength(6)
+})
+
+test.each(['SharedEvent', 'SharedEventInMonth'] as const)(
+  'opens a shared event beyond the list and filters: %s',
+  (name) => {
+    const Story = composeStories(stories)[name]
+    render(<Story />)
+    const dialog = screen.getByRole('dialog', { name: 'High Plains Challenge' })
+    expect(dialog).toHaveTextContent(/Jun 25/)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Board Meeting', pressed: true })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tournament', pressed: false })).toBeInTheDocument()
+  },
+)
+test('shows a missing shared event and lets the visitor close it', () => {
+  const { MissingEvent } = composeStories(stories)
+  render(<MissingEvent />)
+  expect(screen.getByRole('dialog')).toHaveTextContent('This event is no longer on the calendar.')
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+test('offers only Share for a cancelled event', () => {
+  const { CancelledEvent } = composeStories(stories)
+  render(<CancelledEvent />)
+  const dialog = screen.getByRole('dialog')
+  expect(within(dialog).getByRole('button', { name: 'Share' })).toBeInTheDocument()
+  expect(within(dialog).queryByText('Add to calendar')).not.toBeInTheDocument()
+  expect(within(dialog).queryByRole('link', { name: /Directions/ })).not.toBeInTheDocument()
 })

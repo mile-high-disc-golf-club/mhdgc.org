@@ -66,11 +66,12 @@ it("opens an event's details in a dialog, and puts focus back when it closes", (
   expect(dialog).toHaveAttribute('open')
   expect(within(dialog).getByText('Friday, November 6')).toBeInTheDocument()
   expect(within(dialog).getByText('Rotating Tags League')).toBeInTheDocument()
-  expect(within(dialog).getByRole('link', { name: /Memorial Park/ })).toHaveAttribute(
+  expect(within(dialog).getByRole('link', { name: /Directions/ })).toHaveAttribute(
     'href',
     expect.stringContaining('https://www.google.com/maps/search/'),
   )
-  expect(within(dialog).getByRole('link', { name: /Open in Google Calendar/ })).toBeInTheDocument()
+  fireEvent.click(within(dialog).getByText('Add to calendar'))
+  expect(within(dialog).getByRole('link', { name: /Google Calendar/ })).toBeInTheDocument()
   fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
   expect(dialog).not.toHaveAttribute('open')
   expect(event).toHaveFocus()
@@ -83,7 +84,7 @@ it('shows a tournament link and a multi-day event in the dialog', () => {
   fireEvent.click(screen.getAllByTitle(/High Plains Challenge/)[0])
   const dialog = screen.getByRole('dialog', { name: 'High Plains Challenge' })
   expect(dialog).toHaveTextContent(/Fri, Jun 25\s–\sSun, Jun 27/)
-  expect(within(dialog).getByRole('link', { name: /High_Plains_Challenge_2027/ })).toHaveAttribute(
+  expect(within(dialog).getByRole('link', { name: /discgolfscene.com/ })).toHaveAttribute(
     'target',
     '_blank',
   )

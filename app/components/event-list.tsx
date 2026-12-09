@@ -5,7 +5,8 @@ import { Badge, Button, IconButton, Text } from '~/design-system'
 import { type Calendar, type DayGroup, dayHeading, dayParts, eventTime } from '~/lib'
 
 import { CalendarLabel } from './calendar-label'
-import { EventDetails, hasEventDetails } from './event-details'
+import { EventActions } from './event-actions'
+import { EventDetails } from './event-details'
 
 /**
  * Upcoming events in date order, each a card with its date in a box on the left. `more`
@@ -66,7 +67,6 @@ function EventItem({
 }) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
-  const hasMore = hasEventDetails(event)
   return (
     // The first row holds the date box, the summary and the button, centered on each
     // other. The date box's column is a fixed width, so every card's summary starts
@@ -90,40 +90,36 @@ function EventItem({
         </div>
         <CalendarLabel calendar={calendar} />
       </div>
-      {hasMore && (
-        // Points down while closed and up while open.
-        <span
-          data-open={open || undefined}
-          className="flex data-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
-        >
-          <IconButton
-            icon="chevron"
-            label={`More about ${event.title}`}
-            aria-expanded={open}
-            aria-controls={panelId}
-            onClick={() => {
-              setOpen(!open)
-            }}
-          />
-        </span>
-      )}
-      {hasMore && (
-        // Grows from no height to its content's, so it animates without measuring.
-        // Closed, it's inert: hidden from screen readers and skipped by Tab.
-        <div
-          id={panelId}
-          data-open={open || undefined}
-          inert={!open || undefined}
-          className="col-span-2 col-start-2 grid grid-rows-[0fr] opacity-0 data-open:grid-rows-[1fr] data-open:opacity-100 motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200"
-        >
-          {/* Reaches past the column, so focus outlines aren't clipped. */}
-          <div className="-mx-1 min-h-0 overflow-hidden px-1">
-            <div className="pt-2 pb-1">
-              <EventDetails event={event} />
-            </div>
+      {/* Points down while closed and up while open. */}
+      <span
+        data-open={open || undefined}
+        className="flex data-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
+      >
+        <IconButton
+          icon="chevron"
+          label={`More about ${event.title}`}
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => {
+            setOpen(!open)
+          }}
+        />
+      </span>
+      {/* Grows from no height to its content's. Closed, it is inert. */}
+      <div
+        id={panelId}
+        data-open={open || undefined}
+        inert={!open || undefined}
+        className="col-span-2 col-start-2 grid grid-rows-[0fr] opacity-0 data-open:grid-rows-[1fr] data-open:opacity-100 motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200"
+      >
+        {/* Reaches past the column, so focus outlines aren't clipped. */}
+        <div className={`-mx-1 min-h-0 px-1 ${open ? 'overflow-visible' : 'overflow-hidden'}`}>
+          <div className="flex flex-col gap-4 pt-2 pb-1">
+            <EventDetails event={event} />
+            <EventActions event={event} />
           </div>
         </div>
-      )}
+      </div>
     </article>
   )
 }
