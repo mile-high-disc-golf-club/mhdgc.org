@@ -12,7 +12,7 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, 'share')
   Reflect.deleteProperty(navigator, 'clipboard')
 })
-it('shares the title and date with a clean event link', async () => {
+it('shares only the title and a clean event link', async () => {
   const share = vi.fn().mockResolvedValue(undefined)
   Object.defineProperty(navigator, 'share', { configurable: true, get: () => share })
   render(<Default />)
@@ -20,7 +20,8 @@ it('shares the title and date with a clean event link', async () => {
   await waitFor(() => expect(share).toHaveBeenCalledOnce())
   const data = share.mock.calls[0][0] as ShareData
   expect(data.title).toBe(stories.default.args.event.title)
-  expect(data.text).toContain('Sunday, November 1')
+  // Any text would land in the same message as the link, and in what Copy pastes.
+  expect(data).not.toHaveProperty('text')
   const url = new URL(data.url ?? '')
   expect(url.pathname).toBe('/events')
   expect([...url.searchParams]).toEqual([['event', eventKey(stories.default.args.event)]])
@@ -32,10 +33,10 @@ it('copies a link when native sharing is unavailable and confirms it', async () 
   render(<Default />)
   fireEvent.click(screen.getByRole('button', { name: 'Share' }))
   expect(await screen.findByText('Link copied')).toBeInTheDocument()
-  const [text, link] = (writeText.mock.calls[0][0] as string).split('\n')
-  expect(text).toContain(stories.default.args.event.title)
-  expect(text).toContain('Sunday, November 1')
-  expect(new URL(link).searchParams.get('event')).toBe(eventKey(stories.default.args.event))
+  const copied = writeText.mock.calls[0][0] as string
+  expect([...new URL(copied).searchParams]).toEqual([
+    ['event', eventKey(stories.default.args.event)],
+  ])
 })
 it('offers only Share on a cancellation', () => {
   render(<Cancelled />)

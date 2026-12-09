@@ -2,19 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 
 import { type CalendarEvent, eventKey } from '~/../shared/api'
 import { Button, buttonClasses, Icon, Text } from '~/design-system'
-import { eventDays, eventTime, mapsUrl } from '~/lib'
+import { mapsUrl } from '~/lib'
 
 import { ButtonLink } from './button-link'
 import { TextLink } from './text-link'
-
-// "Sunday, November 1, 2026", for a Denver day at noon UTC.
-const shareDate = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'UTC',
-  weekday: 'long',
-  month: 'long',
-  day: 'numeric',
-  year: 'numeric',
-})
 
 /** The same actions in an inline panel and in the overlay's fixed footer. */
 export function EventActions({ event }: { event: CalendarEvent }) {
@@ -22,14 +13,10 @@ export function EventActions({ event }: { event: CalendarEvent }) {
   async function share() {
     const url = new URL('/events', window.location.origin)
     url.searchParams.set('event', eventKey(event))
-    // A multi-day event's time already names its dates.
-    const { first, last } = eventDays(event)
-    const when =
-      first === last
-        ? `${shareDate.format(new Date(`${first}T12:00:00Z`))}, ${eventTime(event)}`
-        : eventTime(event)
-    const text = `${event.title} — ${when}`
-    const data = { title: event.title, text, url: url.href }
+    // Only the title and link, like a shared map place. Share sheets put any text in
+    // the same message as the link, so their Copy would paste it into an address bar
+    // too, before the link on Android and after it on macOS.
+    const data = { title: event.title, url: url.href }
     setMessage('')
     if (typeof navigator.share === 'function') {
       try {
@@ -44,8 +31,7 @@ export function EventActions({ event }: { event: CalendarEvent }) {
       }
     }
     try {
-      // The same title and date as the share sheet, for pasting into a group chat.
-      await navigator.clipboard.writeText(`${text}\n${url.href}`)
+      await navigator.clipboard.writeText(url.href)
       setMessage('Link copied')
     } catch {
       setMessage('Unable to share. Try again.')
