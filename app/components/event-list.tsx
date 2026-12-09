@@ -30,7 +30,7 @@ export function EventList({
     <div className="flex flex-col gap-8">
       {/* On phones, rows with a line between them, which the page can run to the
           screen's edges. From sm, separate cards. */}
-      <ul className="flex flex-col divide-y divide-line border-y border-line sm:gap-3 sm:divide-y-0 sm:border-y-0">
+      <ul className="flex flex-col divide-y divide-line border-y border-line sm:gap-1.5 sm:divide-y-0 sm:border-y-0">
         {groups.flatMap(({ day, events }) =>
           events.map((event) => {
             const calendar = bySlug.get(event.calendar)
