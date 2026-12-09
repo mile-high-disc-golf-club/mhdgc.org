@@ -1,5 +1,6 @@
 import { contentAssetsOrigin } from '~/../shared/content-assets'
-import { readImage, readPage } from '~/.server'
+import { readCalendars, readImage, readPage } from '~/.server'
+import { useEvents } from '~/lib'
 import { HomePage } from '~/pages/home'
 import { pageMeta } from '~/seo'
 
@@ -17,6 +18,7 @@ export function loader() {
     course: readImage('home/course.jpg'),
     classic: readImage('videos/bypfs7tfhni.jpg'),
     challenge: readImage('videos/f2dkiwxatsy.jpg'),
+    calendars: readCalendars(),
   }
 }
 
@@ -26,5 +28,5 @@ export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
 }
 
 export default function HomeRoute({ loaderData }: Route.ComponentProps) {
-  return <HomePage {...loaderData} />
+  return <HomePage {...loaderData} events={useEvents()} />
 }

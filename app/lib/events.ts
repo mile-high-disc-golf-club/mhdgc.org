@@ -105,6 +105,37 @@ export function upcomingEvents(
   return { groups, more }
 }
 
+export interface DayEvent {
+  day: string
+  event: CalendarEvent
+}
+
+/**
+ * The next event on each of `calendars`, in date order, for the Home page. Like the
+ * list, an event that started before today is under today. Cancelled events are left
+ * out, so a calendar's next event is one that's going ahead. A calendar with no
+ * upcoming events has no entry.
+ */
+export function nextEvents(
+  events: CalendarEvent[],
+  { now, calendars }: { now: Date; calendars: string[] },
+): DayEvent[] {
+  const today = denverDay(now)
+  const upcoming = events
+    .filter((event) => !event.cancelled && !hasEnded(event, now))
+    .sort(compareEvents)
+  return upcoming
+    .filter(
+      (event, index) =>
+        calendars.includes(event.calendar) &&
+        upcoming.findIndex((other) => other.calendar === event.calendar) === index,
+    )
+    .map((event) => {
+      const first = eventDays(event).first
+      return { day: first < today ? today : first, event }
+    })
+}
+
 // `YYYY-MM` for the months the grid shows, starting with the current one.
 export function gridMonthList(now: Date, count = gridMonths): string[] {
   const [year = 0, month = 1] = denverDay(now).split('-').map(Number)

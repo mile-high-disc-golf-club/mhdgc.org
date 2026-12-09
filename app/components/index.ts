@@ -1,5 +1,6 @@
 export { ButtonLink } from './button-link'
 export { calendarColors, CalendarLabel } from './calendar-label'
+export { EventCard } from './event-card'
 export { EventList } from './event-list'
 export { EventMonth } from './event-month'
 export { EventOverlay } from './event-overlay'

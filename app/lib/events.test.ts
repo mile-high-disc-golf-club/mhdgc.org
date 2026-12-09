@@ -17,6 +17,7 @@ import {
   monthEvents,
   monthLabel,
   monthWeeks,
+  nextEvents,
   parseCalendars,
   parseView,
   startTime,
@@ -155,6 +156,37 @@ describe('the list', () => {
     const result = upcomingEvents(events, { now: fixtureNow, weeks: 1 })
     expect(result.groups).toHaveLength(1)
     expect(result.groups[0]?.events.map((event) => event.allDay)).toEqual([true, false])
+  })
+})
+
+describe('the next events', () => {
+  it("gives each calendar's next event, in date order", () => {
+    const next = nextEvents(eventsResponse.events, {
+      now: fixtureNow,
+      calendars: ['tournaments', 'tags'],
+    })
+    expect(next.map(({ day, event }) => [day, event.title])).toEqual([
+      ['2026-11-15', 'Village Greens Tags'],
+      ['2026-11-21', 'Winter Warriors - Fehringer'],
+    ])
+  })
+
+  it('leaves out other calendars and calendars with nothing coming up', () => {
+    const next = nextEvents(eventsResponse.events, { now: fixtureNow, calendars: ['clinics'] })
+    expect(next).toEqual([])
+  })
+
+  it('skips cancelled events and puts one that started before today under today', () => {
+    const events = [
+      timed('2026-11-15T20:00:00Z', '2026-11-15T21:00:00Z', { title: 'Off', cancelled: true }),
+      timed('2026-11-16T20:00:00Z', '2026-11-16T21:00:00Z', { title: 'On' }),
+      { ...allDay('2026-11-14', '2026-11-17'), calendar: 'tournaments', title: 'Underway' },
+    ]
+    const next = nextEvents(events, { now: fixtureNow, calendars: ['tags', 'tournaments'] })
+    expect(next.map(({ day, event }) => [day, event.title])).toEqual([
+      ['2026-11-15', 'Underway'],
+      ['2026-11-16', 'On'],
+    ])
   })
 })
 
