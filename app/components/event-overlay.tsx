@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { type CalendarEvent, eventKey } from '~/../shared/api'
 import { Badge, Overlay, Text } from '~/design-system'
 import { type Calendar, dayHeading, eventDays, eventTime } from '~/lib'
@@ -6,10 +8,15 @@ import { CalendarLabel } from './calendar-label'
 import { EventActions } from './event-actions'
 import { EventDetails } from './event-details'
 
-/** A selected event can be outside the current view, filter or list window. */
+/**
+ * One event's details and actions over the page. A selected event can be outside the
+ * current view, filter or list window. Open with no `event`, it says the event is no
+ * longer on the calendar. Closing clears the selection, so it keeps showing the last
+ * event while it fades out, rather than switching to that message.
+ */
 export function EventOverlay({
-  event,
-  calendar,
+  event: selected,
+  calendar: selectedCalendar,
   open,
   onOpenChange,
   now,
@@ -20,6 +27,12 @@ export function EventOverlay({
   onOpenChange: (open: boolean) => void
   now: Date
 }) {
+  const [shown, setShown] = useState({ event: selected, calendar: selectedCalendar })
+  // Updated while rendering, so a new event shows in the same render it's selected.
+  if (open && shown.event !== selected) {
+    setShown({ event: selected, calendar: selectedCalendar })
+  }
+  const { event, calendar } = shown
   const days = event && eventDays(event)
   return (
     <Overlay
