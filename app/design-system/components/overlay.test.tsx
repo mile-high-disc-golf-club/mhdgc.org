@@ -16,7 +16,10 @@ it.each(['Close', 'Escape', 'backdrop'])('closes with %s and restores scrolling'
   expect(document.body.style.overflow).toBe('hidden')
   if (method === 'Close') fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
   if (method === 'Escape') fireEvent(dialog, new Event('cancel', { cancelable: true }))
-  if (method === 'backdrop') fireEvent.click(dialog)
+  if (method === 'backdrop') {
+    fireEvent.pointerDown(dialog)
+    fireEvent.click(dialog)
+  }
   expect(dialog).not.toHaveAttribute('open')
   expect(document.body.style.overflow).toBe('')
 })
@@ -35,4 +38,12 @@ it('puts actions together in the footer', () => {
 it('supports replacing Close with a footer action', () => {
   render(<WithoutClose />)
   expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument()
+})
+it('stays open when a drag from inside the panel ends on the backdrop', () => {
+  render(<Toggled />)
+  fireEvent.click(screen.getByRole('button', { name: 'Open overlay' }))
+  const dialog = screen.getByRole('dialog')
+  fireEvent.pointerDown(screen.getByText('Close, press Escape or tap outside.'))
+  fireEvent.click(dialog)
+  expect(dialog).toHaveAttribute('open')
 })

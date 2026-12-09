@@ -38,6 +38,7 @@ export function Overlay({
   const dialog = useRef<HTMLDialogElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const titleId = useId()
+  const pressedBackdrop = useRef(false)
   useEffect(() => {
     const element = dialog.current
     if (!element) return
@@ -61,7 +62,9 @@ export function Overlay({
   const desktop = variant === 'dialog'
   const responsive = variant === undefined
   return (
-    // The full-screen dialog is the backdrop's click target; its panel stops there.
+    // The full-screen dialog is the backdrop's click target; its panel stops there. A
+    // click closes it only when the press also started on the backdrop, so dragging a
+    // text selection out of the panel doesn't.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={dialog}
@@ -73,8 +76,12 @@ export function Overlay({
       onClose={() => {
         if (open) onOpenChange(false)
       }}
+      onPointerDown={(event) => {
+        pressedBackdrop.current = event.target === event.currentTarget
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onOpenChange(false)
+        if (pressedBackdrop.current && event.target === event.currentTarget) onOpenChange(false)
+        pressedBackdrop.current = false
       }}
       className={`group fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none justify-center overflow-hidden border-0 bg-transparent p-0 text-ink opacity-0 backdrop:bg-scrim open:flex open:opacity-100 motion-safe:transition-[opacity,overlay,display] motion-safe:transition-discrete motion-safe:duration-200 starting:open:opacity-0 ${desktop ? 'items-center' : `items-end ${responsive ? 'lg:items-center' : ''}`}`}
     >
