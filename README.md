@@ -1,6 +1,6 @@
 # mhdgc.org
 
-The Mile High Disc Golf Club website, replacing the club's Google Site. It's a React Router app on Cloudflare Workers, with every page prerendered to static HTML. Work is tracked in [GitHub issues](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues), with [a milestone for each phase](https://github.com/mile-high-disc-golf-club/mhdgc.org/milestones).
+The Mile High Disc Golf Club website. It replaced the club's Google Site on November 18, 2026. It's a React Router app on Cloudflare Workers, with every page prerendered to static HTML. Work is tracked in [GitHub issues](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues), with [a milestone for each phase](https://github.com/mile-high-disc-golf-club/mhdgc.org/milestones).
 
 ## How a request is handled
 
@@ -139,7 +139,7 @@ Cloudflare creates the DNS record and certificate, so don't add a CNAME by hand.
 
 #### Rolling back to the Google Site
 
-The Google Site was unpublished on December 9, 2026. It's kept, unpublished, until the board's next meeting. Until it's deleted, `www` can still go back to it:
+The Google Site was unpublished on December 9, 2026. It's kept, unpublished, until the board's next meeting. Remove this section once it's deleted. Until then, `www` can still go back to it:
 
 1. In Google Sites, open the club's site and choose **Publish**. Under **Settings → Custom domains**, check that `www.mhdgc.org` is still mapped to it.
 2. In **Workers & Pages → mhdgc-org → Settings → Domains & Routes**, remove the `www.mhdgc.org` custom domain. That also deletes its DNS record, which leaves room for the CNAME in the next step.
