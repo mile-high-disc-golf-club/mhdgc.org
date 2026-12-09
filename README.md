@@ -239,6 +239,8 @@ The logos come from the board's logo suite (`DIGITAL/MHDGC_Logos_RGB/SVG`), run 
 
 The PNG and ICO icons were rendered from those SVGs with [sharp](https://sharp.pixelplumbing.com/): the mini badge for `favicon.ico` (16, 32 and 48px), `apple-touch-icon.png` (180, on white), `icon-192.png`, `icon-512.png` and `icon-maskable-512.png` (on white, inside the safe zone), and the wordmark on white for `og-image.png` (1200×630). They're committed, so building the site doesn't need either tool.
 
+[`public/manifest.webmanifest`](public/manifest.webmanifest) names the site and lists those icons for a phone's "Add to Home screen". Its `display` is `browser`, so the shortcut opens in the browser and Chrome doesn't offer to install the site as an app. It has no offline or app features to install.
+
 ## Why it's built this way
 
 ### Hosting and rendering
