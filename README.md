@@ -148,6 +148,14 @@ The Google Site was unpublished on December 9, 2026. It's kept, unpublished, unt
 
 The apex redirect and the email records don't change either way. To come back to the Worker, delete that CNAME and add the custom domain again as above.
 
+### HSTS
+
+HSTS is set for the whole `mhdgc.org` zone in Cloudflare, under **SSL/TLS → Edge Certificates → HTTP Strict Transport Security (HSTS)**, with `includeSubDomains` on and preload off ([#53](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/53)). It was enabled on December 9, 2026 with a 1-month `max-age`, to be raised to 12 months once it has run without problems. The zone's header covers the apex redirect, `www` and `assets`. On `www` it replaces the `Strict-Transport-Security` header in [`shared/security-headers.ts`](shared/security-headers.ts), so production sends only the zone's value. The repo's header still applies to `workers.dev` previews and local preview.
+
+`includeSubDomains` means every web hostname under `mhdgc.org` must serve valid HTTPS for as long as a browser remembers the header. Proxied records and Workers and R2 custom domains get Cloudflare certificates automatically. Before adding a **DNS only** record for a web hostname, check that the service behind it serves HTTPS for that name. Email records (MX, SPF, DKIM and DMARC) aren't affected.
+
+To undo it, open the same setting, set **Max Age Header** to **0 (Disable)** and save. Browsers that already saw the header keep enforcing it until their `max-age` runs out, so keep HTTPS working on every hostname until then. Preload stays off, because removing a domain from browsers' preload lists takes months.
+
 ### Search Console
 
 The club's [Google Search Console](https://search.google.com/search-console) has a **Domain** property for `mhdgc.org`, which covers every host and protocol. It's verified by a `google-site-verification` TXT record on the zone's apex, next to the SPF record. Keep that record: deleting it removes verification for every owner. Anyone who can edit the zone can verify again with their own Google account and add other owners under **Settings → Users and permissions**. The sitemap is submitted as `https://www.mhdgc.org/sitemap.xml`. A Domain property needs the full URL.

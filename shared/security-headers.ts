@@ -1,6 +1,7 @@
 import { contentAssetsOrigin } from './content-assets'
 
 export const securityHeaders = {
+  // In production, Cloudflare's zone HSTS replaces this header. See "HSTS" in the README.
   'Strict-Transport-Security': 'max-age=31536000',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
