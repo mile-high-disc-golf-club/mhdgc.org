@@ -6,11 +6,11 @@ import * as stories from './home.stories'
 
 const { Default } = composeStories(stories)
 
-test('renders the welcome, section headings and activity cards', () => {
+test('leads with the wordmark as the heading, then the section headings and activity cards', () => {
   render(<Default />)
 
   expect(
-    screen.getByRole('heading', { level: 1, name: 'Welcome to the Mile High Disc Golf Club' }),
+    screen.getByRole('heading', { level: 1, name: 'Mile High Disc Golf Club' }),
   ).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 2, name: 'What We Do' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 2, name: 'Get Involved' })).toBeInTheDocument()

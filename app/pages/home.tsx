@@ -30,18 +30,19 @@ export function HomePage({
 }: HomePageProps) {
   return (
     <div className="flex flex-col gap-12">
-      <div className="flex justify-center rounded-lg border border-line bg-surface px-6 py-10">
-        <img
-          src={wordmarkUrl}
-          alt="Mile High Disc Golf Club"
-          width={513}
-          height={162}
-          className="h-auto w-full max-w-xl"
-        />
-      </div>
       <section aria-labelledby="welcome" className="grid items-center gap-6 md:grid-cols-2">
-        <div className="flex flex-col gap-4">
-          <Text.H1 id="welcome">{welcome.title}</Text.H1>
+        <div className="flex flex-col gap-6">
+          {/* The wordmark is the page's heading, so it reads as the club's name. The
+              content page's title, a welcome, would only repeat it. */}
+          <Text.H1 id="welcome">
+            <img
+              src={wordmarkUrl}
+              alt="Mile High Disc Golf Club"
+              width={513}
+              height={162}
+              className="h-auto w-full max-w-md"
+            />
+          </Text.H1>
           <Prose html={welcome.html} />
         </div>
         <ResponsiveImage
