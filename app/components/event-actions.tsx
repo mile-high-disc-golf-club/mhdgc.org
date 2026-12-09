@@ -7,6 +7,15 @@ import { eventDays, eventTime, mapsUrl } from '~/lib'
 import { ButtonLink } from './button-link'
 import { TextLink } from './text-link'
 
+// "Sunday, November 1, 2026", for a Denver day at noon UTC.
+const shareDate = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC',
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+})
+
 /** The same actions in an inline panel and in the overlay's fixed footer. */
 export function EventActions({ event }: { event: CalendarEvent }) {
   const [message, setMessage] = useState('')
@@ -14,18 +23,14 @@ export function EventActions({ event }: { event: CalendarEvent }) {
   async function share() {
     const url = new URL('/events', window.location.origin)
     url.searchParams.set('event', eventKey(event))
-    const date = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'UTC',
-      weekday: 'long',
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric',
-    }).format(new Date(`${eventDays(event).first}T12:00:00Z`))
-    const data = {
-      title: event.title,
-      text: `${event.title} — ${date}, ${eventTime(event)}`,
-      url: url.href,
-    }
+    // A multi-day event's time already names its dates.
+    const { first, last } = eventDays(event)
+    const when =
+      first === last
+        ? `${shareDate.format(new Date(`${first}T12:00:00Z`))}, ${eventTime(event)}`
+        : eventTime(event)
+    const text = `${event.title} — ${when}`
+    const data = { title: event.title, text, url: url.href }
     setMessage('')
     if (typeof navigator.share === 'function') {
       try {
@@ -40,15 +45,20 @@ export function EventActions({ event }: { event: CalendarEvent }) {
       }
     }
     try {
-      await navigator.clipboard.writeText(url.href)
+      // The same title and date as the share sheet, for pasting into a group chat.
+      await navigator.clipboard.writeText(`${text}\n${url.href}`)
       setMessage('Link copied')
     } catch {
       setMessage('Unable to share. Try again.')
     }
   }
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex flex-wrap gap-2 *:min-w-0 *:flex-1">
+    <div className="@container flex min-w-0 flex-col gap-2">
+      {/* Side by side at equal widths once three fit, about 30rem with "Add to
+          calendar" the widest, and stacked when narrower, as on phones or in the sheet.
+          A container query, since the row sits in a list card or the overlay's footer.
+          Grid columns, unlike `flex-1`, stay equal when only the buttons have padding. */}
+      <div className="flex flex-col gap-2 @min-[30rem]:grid @min-[30rem]:auto-cols-fr @min-[30rem]:grid-flow-col">
         {!event.cancelled && event.location && (
           <ButtonLink to={mapsUrl(event.location)} variant="secondary" newTab>
             Directions
@@ -77,7 +87,9 @@ export function EventActions({ event }: { event: CalendarEvent }) {
             >
               <Text.Button>Add to calendar</Text.Button>
             </summary>
-            <div className="absolute right-0 bottom-full z-10 mb-2 flex w-56 flex-col gap-1 rounded-lg border border-line bg-surface p-3 shadow-lg">
+            {/* Opens upward from the button: as wide as it when stacked, and from its left
+                edge in a row, since Share always leaves room to its right. */}
+            <div className="absolute inset-x-0 bottom-full z-10 mb-2 flex flex-col gap-1 rounded-lg border border-line bg-surface p-3 shadow-lg @min-[30rem]:right-auto @min-[30rem]:w-max @min-[30rem]:min-w-full">
               {event.url && (
                 <TextLink to={event.url} standalone newTab>
                   Google Calendar

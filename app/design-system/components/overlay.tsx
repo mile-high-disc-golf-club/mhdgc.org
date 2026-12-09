@@ -3,6 +3,16 @@ import { type ReactNode, useEffect, useId, useRef } from 'react'
 import { IconButton } from './icon-button'
 import { Text } from './text'
 
+const dialogPanel = 'max-h-[85dvh] w-[min(32rem,calc(100vw-2rem))] max-w-none rounded-2xl'
+const sheetPanel = 'max-h-[90dvh] w-full max-w-md rounded-t-2xl'
+// The dialog fades in and out. Inside it, a sheet slides up from the bottom and back
+// down, and a dialog grows from 95%. `starting:` is the panel's style as it opens, and
+// `group-not-open:` its style as it closes.
+const dialogMotion = 'starting:scale-95 group-not-open:scale-95'
+const sheetMotion = 'starting:translate-y-full group-not-open:translate-y-full'
+const responsiveMotion =
+  'lg:starting:translate-y-0 lg:group-not-open:translate-y-0 lg:starting:scale-95 lg:group-not-open:scale-95'
+
 /** Native modal: a bottom sheet on phones and a centered dialog on desktop. */
 export function Overlay({
   open,
@@ -66,12 +76,12 @@ export function Overlay({
       onClick={(event) => {
         if (event.target === event.currentTarget) onOpenChange(false)
       }}
-      className={`fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none justify-center overflow-hidden border-0 bg-transparent p-0 text-ink backdrop:bg-scrim open:flex ${desktop ? 'items-center' : `items-end ${responsive ? 'lg:items-center' : ''}`}`}
+      className={`group fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none justify-center overflow-hidden border-0 bg-transparent p-0 text-ink opacity-0 backdrop:bg-scrim open:flex open:opacity-100 motion-safe:transition-[opacity,overlay,display] motion-safe:transition-discrete motion-safe:duration-200 starting:open:opacity-0 ${desktop ? 'items-center' : `items-end ${responsive ? 'lg:items-center' : ''}`}`}
     >
       <div
         data-overlay-panel
         tabIndex={-1}
-        className={`flex flex-col bg-surface shadow-lg ${desktop ? 'max-h-[85dvh] w-[min(32rem,calc(100vw-2rem))] max-w-none rounded-2xl' : `max-h-[90dvh] w-full max-w-md rounded-t-2xl ${responsive ? 'lg:max-h-[85dvh] lg:w-[min(32rem,calc(100vw-2rem))] lg:max-w-none lg:rounded-2xl' : ''}`}`}
+        className={`flex flex-col bg-surface shadow-lg motion-safe:transition-transform motion-safe:duration-200 ${desktop ? `${dialogPanel} ${dialogMotion}` : `${sheetPanel} ${sheetMotion} ${responsive ? `lg:max-h-[85dvh] lg:w-[min(32rem,calc(100vw-2rem))] lg:max-w-none lg:rounded-2xl ${responsiveMotion}` : ''}`}`}
       >
         <header className="flex shrink-0 items-center justify-between gap-4 py-2 pr-2 pl-4">
           <Text as="h2" weight="semibold" id={titleId}>

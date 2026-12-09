@@ -32,9 +32,10 @@ it('copies a link when native sharing is unavailable and confirms it', async () 
   render(<Default />)
   fireEvent.click(screen.getByRole('button', { name: 'Share' }))
   expect(await screen.findByText('Link copied')).toBeInTheDocument()
-  expect(new URL(writeText.mock.calls[0][0] as string).searchParams.get('event')).toBe(
-    eventKey(stories.default.args.event),
-  )
+  const [text, link] = (writeText.mock.calls[0][0] as string).split('\n')
+  expect(text).toContain(stories.default.args.event.title)
+  expect(text).toContain('Sunday, November 1')
+  expect(new URL(link).searchParams.get('event')).toBe(eventKey(stories.default.args.event))
 })
 it('offers only Share on a cancellation', () => {
   render(<Cancelled />)

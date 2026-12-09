@@ -110,10 +110,13 @@ function EventItem({
         id={panelId}
         data-open={open || undefined}
         inert={!open || undefined}
-        className="col-span-2 col-start-2 grid grid-rows-[0fr] opacity-0 data-open:grid-rows-[1fr] data-open:opacity-100 motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200"
+        className="group col-span-2 col-start-2 grid grid-rows-[0fr] opacity-0 data-open:grid-rows-[1fr] data-open:opacity-100 motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200"
       >
-        {/* Reaches past the column, so focus outlines aren't clipped. */}
-        <div className={`-mx-1 min-h-0 px-1 ${open ? 'overflow-visible' : 'overflow-hidden'}`}>
+        {/* Reaches past the column, so focus outlines aren't clipped. Open, it stops
+            clipping so the Add to calendar menu can reach over the summary, but only
+            once the panel has grown, so its content doesn't spill over the next card
+            on the way. Closing clips straight away. */}
+        <div className="-mx-1 min-h-0 overflow-hidden px-1 group-data-open:overflow-visible motion-safe:transition-[overflow] motion-safe:transition-discrete motion-safe:duration-0 motion-safe:group-data-open:delay-200">
           <div className="flex flex-col gap-4 pt-2 pb-1">
             <EventDetails event={event} />
             <EventActions event={event} />
