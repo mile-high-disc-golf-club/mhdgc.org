@@ -60,7 +60,7 @@ export function EventActions({ event }: { event: CalendarEvent }) {
           width and they share what's left, so Share takes less room than the others. */}
       <div className="flex flex-col gap-2 @min-[30rem]:flex-row @min-[30rem]:*:flex-auto">
         {!event.cancelled && event.location && (
-          <ButtonLink to={mapsUrl(event.location)} variant="secondary" newTab>
+          <ButtonLink to={mapsUrl(event.location)} variant="secondary" newTab newTabIcon={false}>
             <Icon name="location" />
             Directions
           </ButtonLink>
