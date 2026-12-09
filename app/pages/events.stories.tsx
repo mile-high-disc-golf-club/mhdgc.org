@@ -85,6 +85,13 @@ export const SharedEventInMonth: Story = {
   parameters: { path: `/events?view=month&cal=board&event=${eventKey(shared)}` },
 }
 export const SharedEventOnPhone: Story = { ...SharedEvent, globals: phone }
+// A link copied with macOS's share sheet, pasted into the address bar: the share
+// text runs on after the event's key.
+export const SharedEventWithText: Story = {
+  parameters: {
+    path: `/events?cal=board&event=${eventKey(shared)}${encodeURIComponent('High Plains Challenge — Friday, June 25')}`,
+  },
+}
 export const MissingEvent: Story = { parameters: { path: '/events?event=tags-deleted' } }
 export const CancelledEvent: Story = {
   args: AllCalendars.args,

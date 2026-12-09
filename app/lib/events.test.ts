@@ -12,6 +12,7 @@ import {
   googleCalendarUrl,
   gridMonthList,
   hasEnded,
+  linkedEvent,
   mapsUrl,
   monthEvents,
   monthLabel,
@@ -223,6 +224,36 @@ describe('URL parameters', () => {
     expect(on.toString()).toBe('view=month')
     const none = toggleCalendar(new URLSearchParams('cal=tags'), available, 'tags')
     expect(none.get('cal')).toBe('')
+  })
+})
+
+describe('event links', () => {
+  const series = timed('2026-12-12T02:30:00.000Z', '2026-12-12T05:00:00.000Z', {
+    id: '0ooeeg8400urskeejbqu9q0bjr_20261212T023000Z',
+  })
+  const single = timed('2026-12-11T01:30:00.000Z', '2026-12-11T02:30:00.000Z', {
+    id: '0ooeeg8400urskeejbqu9q0bjr',
+  })
+  const events = [single, series]
+
+  it('finds the event a link names', () => {
+    expect(linkedEvent(events, 'tags-0ooeeg8400urskeejbqu9q0bjr_20261212T023000Z')).toBe(series)
+    expect(linkedEvent(events, 'tags-0ooeeg8400urskeejbqu9q0bjr')).toBe(single)
+  })
+
+  it('ignores share text pasted after the link, preferring the longest key', () => {
+    expect(
+      linkedEvent(
+        events,
+        "tags-0ooeeg8400urskeejbqu9q0bjr_20261212T023000ZJohnny Robert's Tags (Glow) — Friday",
+      ),
+    ).toBe(series)
+  })
+
+  it('finds nothing for an event that is gone', () => {
+    expect(linkedEvent(events, 'tags-deleted')).toBeUndefined()
+    expect(linkedEvent(events, '')).toBeUndefined()
+    expect(linkedEvent(events, 'board-0ooeeg8400urskeejbqu9q0bjr')).toBeUndefined()
   })
 })
 

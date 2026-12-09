@@ -8,6 +8,7 @@ import {
   type Calendar,
   type EventsView,
   googleCalendarUrl,
+  linkedEvent,
   listWeeks,
   parseCalendars,
   parseView,
@@ -111,7 +112,7 @@ function Events({
   const shown = parseCalendars(params, available)
   const events = response.events.filter((event) => shown.includes(event.calendar))
   const selectedKey = params.get('event')
-  const selected = response.events.find((event) => eventKey(event) === selectedKey)
+  const selected = selectedKey === null ? undefined : linkedEvent(response.events, selectedKey)
   const view = parseView(params)
   const { groups, more } = upcomingEvents(events, { now, weeks })
 

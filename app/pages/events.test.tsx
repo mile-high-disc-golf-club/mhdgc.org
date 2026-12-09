@@ -195,7 +195,7 @@ test('warns when some calendars may be out of date, and keeps every subscribe li
   expect(screen.getAllByRole('link', { name: /Add to Google Calendar/ })).toHaveLength(6)
 })
 
-test.each(['SharedEvent', 'SharedEventInMonth'] as const)(
+test.each(['SharedEvent', 'SharedEventInMonth', 'SharedEventWithText'] as const)(
   'opens a shared event beyond the list and filters: %s',
   (name) => {
     const Story = composeStories(stories)[name]
