@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 
 import * as stories from './button-link.stories'
 
-const { NewTab, Primary, Secondary, WithIcon } = composeStories(stories)
+const { NewTab, NewTabWithoutIcon, Primary, Secondary, WithIcon } = composeStories(stories)
 
 it('looks like a primary button with a 44px tap target', () => {
   render(<Primary />)
@@ -36,4 +36,11 @@ it('opens another site in a new tab and says so', () => {
 it('stays in the same tab by default', () => {
   render(<Primary />)
   expect(screen.getByRole('link')).not.toHaveAttribute('target')
+})
+
+it('can hide the new-tab icon and still say so to screen readers', () => {
+  render(<NewTabWithoutIcon />)
+  const link = screen.getByRole('link', { name: 'Directions opens in a new tab' })
+  expect(link).toHaveAttribute('target', '_blank')
+  expect(link.querySelectorAll('svg')).toHaveLength(1)
 })

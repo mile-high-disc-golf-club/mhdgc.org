@@ -19,6 +19,7 @@ import {
   IconPlayerPlay,
   IconPlayerPlayFilled,
   IconSchool,
+  IconShare,
   IconTag,
   IconTagFilled,
   IconTags,
@@ -39,6 +40,8 @@ export const icons = {
   youtube: { outline: IconBrandYoutube },
   calendar: { outline: IconCalendarEvent, filled: IconCalendarEventFilled },
   location: { outline: IconMapPin, filled: IconMapPinFilled },
+  // Shares a page or an event, with the device's share sheet or by copying a link.
+  share: { outline: IconShare },
   // Beside a link that leaves the site in a new tab.
   'external-link': { outline: IconExternalLink },
   menu: { outline: IconMenu2 },

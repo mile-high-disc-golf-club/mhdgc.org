@@ -6,6 +6,7 @@ export { IconButton, iconButtonClasses, type IconButtonSize } from './icon-butto
 export type { IconName } from './icons'
 export { LoadingRegion } from './loading-region'
 export { Notice, type NoticeTone } from './notice'
+export { Overlay } from './overlay'
 export { Prose } from './prose'
 export { Spinner, type SpinnerSize } from './spinner'
 export { Text, type TextColor, textLinkClasses, type TextSize, type TextWeight } from './text'

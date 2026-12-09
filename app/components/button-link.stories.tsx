@@ -34,3 +34,20 @@ export const WithIcon: Story = {
 export const NewTab: Story = {
   args: { to: 'https://www.example.com/', newTab: true, children: 'Donate Now' },
 }
+
+// A new tab that's obvious from the action, with its own icon: screen readers still
+// hear "opens in a new tab", but the external-link icon is left off.
+export const NewTabWithoutIcon: Story = {
+  args: {
+    to: 'https://www.google.com/maps/search/?api=1&query=Denver',
+    variant: 'secondary',
+    newTab: true,
+    newTabIcon: false,
+    children: (
+      <>
+        <Icon name="location" />
+        Directions
+      </>
+    ),
+  },
+}

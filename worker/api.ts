@@ -1,6 +1,7 @@
-import type { HealthResponse } from '../shared/api'
+import { eventKey, type HealthResponse } from '../shared/api'
 import { calendars } from './calendars'
-import { logSafe, readEvents } from './events/store'
+import { eventCalendar } from './events/ics'
+import { type EventsSnapshot, logSafe, readEvents, SNAPSHOT_KEY, toResponse } from './events/store'
 
 type Handler = (request: Request, env: Env) => Response | Promise<Response>
 
@@ -44,7 +45,9 @@ const routes: Partial<Record<string, { GET: Handler }>> = {
 // with the wrong method get a 405, so API misses never fall through to the
 // HTML 404 page.
 export async function handleApi(request: Request, env: Env): Promise<Response> {
-  const route = routes[new URL(request.url).pathname]
+  const path = new URL(request.url).pathname
+  const download = /^\/api\/events\/([^/]+)\.ics$/.exec(path)
+  const route = download ? { GET: calendarDownload } : routes[path]
   if (!route) {
     return json({ ok: false, error: 'Not found' }, { status: 404 })
   }
@@ -63,4 +66,33 @@ function json(body: unknown, init: ResponseInit = {}): Response {
   const headers = new Headers(init.headers)
   if (!headers.has('Cache-Control')) headers.set('Cache-Control', 'no-store')
   return Response.json(body, { ...init, headers })
+}
+
+/** Calendar downloads use the cached feed only; no request to Google. */
+async function calendarDownload(request: Request, env: Env): Promise<Response> {
+  let key: string
+  try {
+    key = decodeURIComponent(new URL(request.url).pathname.slice('/api/events/'.length, -4))
+  } catch {
+    return json({ ok: false, error: 'Not found' }, { status: 404 })
+  }
+  try {
+    const snapshot = await env.EVENTS.get<EventsSnapshot>(SNAPSHOT_KEY, 'json')
+    const body = snapshot?.version === 1 ? toResponse(snapshot, calendars, new Date()) : null
+    const event = body?.events.find((event) => eventKey(event) === key)
+    if (!event || !snapshot) return json({ ok: false, error: 'Not found' }, { status: 404 })
+    return new Response(eventCalendar(event, snapshot.refreshedAt), {
+      headers: {
+        'Content-Type': 'text/calendar; charset=utf-8',
+        // Named for the event, so a browser that saves it doesn't number repeats. The
+        // key is a calendar slug and Google's id, but only safe characters are kept.
+        'Content-Disposition': `inline; filename="${key.replace(/[^\w-]/g, '')}.ics"`,
+        // Cached like /api/events, which the same refresh feeds.
+        'Cache-Control': 'public, max-age=300, stale-while-revalidate=600',
+      },
+    })
+  } catch (error) {
+    console.error('Events: calendar download failed.', logSafe(error))
+    return json({ ok: false, error: 'Events are unavailable' }, { status: 503 })
+  }
 }

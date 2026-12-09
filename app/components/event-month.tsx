@@ -1,13 +1,11 @@
-import { type Ref, useId, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { useId, useRef, useState } from 'react'
 
 import type { CalendarEvent } from '~/../shared/api'
-import { Badge, Icon, IconButton, Text } from '~/design-system'
+import { Icon, IconButton, Text } from '~/design-system'
 import {
   type Calendar,
   dayHeading,
   denverDay,
-  eventDays,
   eventTime,
   gridMonthList,
   monthEvents,
@@ -17,7 +15,7 @@ import {
 } from '~/lib'
 
 import { calendarColors, CalendarLabel } from './calendar-label'
-import { EventDetails } from './event-details'
+import { EventOverlay } from './event-overlay'
 
 const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -28,17 +26,23 @@ const perDay = 3
 /**
  * A month of events as a calendar grid, from the current month through the 12 months
  * `/api/events` returns, with previous and next buttons. Days earlier this month
- * show their events muted. Clicking an event opens a dialog with its details. Wide
- * screens only: seven columns are too narrow on a phone.
+ * show their events muted. Wide screens only: seven columns are too narrow on a phone.
+ *
+ * Clicking an event calls `onSelect` with it and the element to give focus back to.
+ * The Events page passes one, so its URL's `?event=` drives a single overlay for the
+ * grid and for shared links. Without `onSelect`, the grid opens its own EventOverlay,
+ * so it works on its own, as in its stories and tests.
  */
 export function EventMonth({
   events,
   calendars,
   now,
+  onSelect,
 }: {
   events: CalendarEvent[]
   calendars: Calendar[]
   now: Date
+  onSelect?: (event: CalendarEvent, from: HTMLElement | null) => void
 }) {
   const months = gridMonthList(now)
   const [index, setIndex] = useState(0)
@@ -47,7 +51,6 @@ export function EventMonth({
   const days = monthEvents(events, month)
   const bySlug = new Map(calendars.map((calendar) => [calendar.slug, calendar]))
   const headingId = useId()
-  const dialog = useRef<HTMLDialogElement>(null)
   const returnTo = useRef<HTMLElement | null>(null)
   const [selected, setSelected] = useState<DayEvent | null>(null)
 
@@ -55,12 +58,8 @@ export function EventMonth({
   // popover passes that day's button, since the popover closes first.
   function select(item: DayEvent, from: HTMLElement | null) {
     returnTo.current = from
-    // Renders the event into the dialog before it opens, so opening it moves
-    // focus to the close button inside.
-    flushSync(() => {
-      setSelected(item)
-    })
-    dialog.current?.showModal()
+    if (onSelect) onSelect(item.event, from)
+    else setSelected(item)
   }
 
   return (
@@ -130,14 +129,20 @@ export function EventMonth({
           ))}
         </tbody>
       </table>
-      <EventDialog
-        ref={dialog}
-        item={selected}
-        now={now}
-        onClose={() => {
-          returnTo.current?.focus()
-        }}
-      />
+      {!onSelect && (
+        <EventOverlay
+          open={selected !== null}
+          event={selected?.event}
+          calendar={selected?.calendar}
+          now={now}
+          onOpenChange={(open) => {
+            if (!open) {
+              setSelected(null)
+              returnTo.current?.focus()
+            }
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -298,69 +303,5 @@ function GridEvent({
         </Text.Caption>
       </span>
     </button>
-  )
-}
-
-// A modal dialog with one event's time, title, calendar and details. It stays
-// mounted, and keeps showing the last event while it fades out. Escape, the
-// close button or a click on the backdrop closes it.
-function EventDialog({
-  ref,
-  item,
-  now,
-  onClose,
-}: {
-  ref: Ref<HTMLDialogElement>
-  item: DayEvent | null
-  now: Date
-  onClose: () => void
-}) {
-  const titleId = useId()
-  const days = item && eventDays(item.event)
-  return (
-    // The backdrop is part of the dialog element, outside its padded content, so
-    // a click whose target is the dialog itself landed on the backdrop. Keyboard
-    // users close it with Escape or the close button.
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
-    <dialog
-      ref={ref}
-      aria-labelledby={titleId}
-      onClose={onClose}
-      onClick={(click) => {
-        if (click.target === click.currentTarget) click.currentTarget.close()
-      }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-0 text-ink opacity-0 shadow-lg backdrop:bg-scrim open:opacity-100 motion-safe:transition-[opacity,overlay,display] motion-safe:transition-discrete motion-safe:duration-200 starting:open:opacity-0"
-    >
-      {item && (
-        <div className="flex flex-col gap-2 p-5">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex min-w-0 flex-col gap-1">
-              <Text weight="semibold" numeric color="muted">
-                {item.event.cancelled ? <s>{eventTime(item.event)}</s> : eventTime(item.event)}
-              </Text>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <Text.H3 as="h2" id={titleId}>
-                  {item.event.cancelled ? <s>{item.event.title}</s> : item.event.title}
-                </Text.H3>
-                {item.event.cancelled && <Badge tone="danger">Cancelled</Badge>}
-              </div>
-              {/* A multi-day event's time already names its dates. */}
-              {days && days.first === days.last && (
-                <Text.Small>{dayHeading(days.first, now).label}</Text.Small>
-              )}
-            </div>
-            <IconButton
-              icon="close"
-              label="Close"
-              onClick={(click) => {
-                click.currentTarget.closest('dialog')?.close()
-              }}
-            />
-          </div>
-          <CalendarLabel calendar={item.calendar} />
-          <EventDetails event={item.event} />
-        </div>
-      )}
-    </dialog>
   )
 }

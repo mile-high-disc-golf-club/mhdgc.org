@@ -13,6 +13,7 @@ export {
   gridMonthList,
   gridMonths,
   hasEnded,
+  linkedEvent,
   listWeeks,
   mapsUrl,
   monthEvents,

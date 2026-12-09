@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
-import type { EventsResponse } from '~/../shared/api'
-import { CalendarLabel, EventList, EventMonth, TextLink } from '~/components'
+import { eventKey, type EventsResponse } from '~/../shared/api'
+import { CalendarLabel, EventList, EventMonth, EventOverlay, TextLink } from '~/components'
 import { Button, Icon, LoadingRegion, Notice, Prose, Text, ToggleChip } from '~/design-system'
 import {
   type Calendar,
   type EventsView,
   googleCalendarUrl,
+  linkedEvent,
   listWeeks,
   parseCalendars,
   parseView,
@@ -110,6 +111,8 @@ function Events({
   const available = calendars.map((calendar) => calendar.slug)
   const shown = parseCalendars(params, available)
   const events = response.events.filter((event) => shown.includes(event.calendar))
+  const selectedKey = params.get('event')
+  const selected = selectedKey === null ? undefined : linkedEvent(response.events, selectedKey)
   const view = parseView(params)
   const { groups, more } = upcomingEvents(events, { now, weeks })
 
@@ -149,6 +152,19 @@ function Events({
 
   return (
     <>
+      <EventOverlay
+        open={selectedKey !== null}
+        event={selected}
+        calendar={calendars.find((calendar) => calendar.slug === selected?.calendar)}
+        now={now}
+        onOpenChange={(open) => {
+          if (!open) {
+            const next = new URLSearchParams(params)
+            next.delete('event')
+            update(next)
+          }
+        }}
+      />
       {response.partial && (
         <Notice tone="warning" title="Some calendars may be out of date">
           <Text.Body>Some events may be missing. Check back soon.</Text.Body>
@@ -201,7 +217,17 @@ function Events({
           {/* Narrower than `lg`, `?view=month` shows the list. */}
           <div className="lg:hidden">{list}</div>
           <div className="hidden lg:block">
-            <EventMonth events={events} calendars={calendars} now={now} />
+            <EventMonth
+              events={events}
+              calendars={calendars}
+              now={now}
+              onSelect={(event, from) => {
+                from?.focus()
+                const next = new URLSearchParams(params)
+                next.set('event', eventKey(event))
+                update(next)
+              }}
+            />
           </div>
         </>
       ) : (

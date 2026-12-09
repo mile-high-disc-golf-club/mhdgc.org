@@ -1,8 +1,8 @@
 // What the Events page does with `/api/events`: which Denver day each event
 // falls on, the list's window, the month grid's weeks, the `?cal=` and `?view=`
-// parameters, and how times read. Days are `YYYY-MM-DD` strings throughout, so
+// parameters, `?event=` links, and how times read. Days are `YYYY-MM-DD` strings throughout, so
 // they compare and sort as text.
-import type { CalendarEvent } from '~/../shared/api'
+import { type CalendarEvent, eventKey } from '~/../shared/api'
 import type { CalendarConfig } from '~/content'
 import type { EventColor, IconName } from '~/design-system'
 
@@ -156,6 +156,30 @@ export function parseCalendars(params: URLSearchParams, available: string[]): st
   if (value === null) return available
   const asked = new Set(value.split(','))
   return available.filter((slug) => asked.has(slug))
+}
+
+/**
+ * The event an `?event=` link names, by its `eventKey`. Copy in a share sheet, such as
+ * macOS's, puts the share text after the link, and pasted into an address bar the two
+ * run together, so a value that starts with an event's key also matches, taking the
+ * longest such key. Text after the key that starts with `_` is an occurrence's start
+ * instead (`<series id>_20261212T023000Z`), so a gone occurrence doesn't open another
+ * event whose key happens to be its prefix. Undefined when none matches, as for an
+ * event that has ended or been deleted.
+ */
+export function linkedEvent(events: CalendarEvent[], value: string): CalendarEvent | undefined {
+  let found: CalendarEvent | undefined
+  for (const event of events) {
+    const key = eventKey(event)
+    if (value === key) return event
+    if (
+      value.startsWith(key) &&
+      value[key.length] !== '_' &&
+      key.length > (found ? eventKey(found).length : 0)
+    )
+      found = event
+  }
+  return found
 }
 
 // The `?cal=` value for a selection, or null when every calendar is shown.
