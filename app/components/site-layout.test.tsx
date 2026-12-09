@@ -95,7 +95,8 @@ it('opens and closes the menu with its button', () => {
   render(<Desktop />)
   const button = screen.getByRole('button', { name: 'Menu' })
   const menu = document.getElementById(button.getAttribute('aria-controls') ?? '')
-  expect(menu).toBeInstanceOf(HTMLUListElement)
+  expect(menu).toBeInstanceOf(HTMLElement)
+  expect(within(menu as HTMLElement).getByRole('list')).toBeInTheDocument()
   expect(button).toHaveAttribute('aria-expanded', 'false')
   expect(menu).not.toHaveAttribute('data-open')
 

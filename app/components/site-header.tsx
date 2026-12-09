@@ -92,32 +92,40 @@ export function SiteHeader() {
             />
           </div>
           {/* A panel under the header on phones, shown while the menu is open. A row in
-              the header from tablet width up. */}
-          <ul
+              the header from tablet width up. It opens the way an event card does:
+              growing from no height to its content's while fading in. Closed, it's
+              `invisible` rather than `inert`, which can't change with the breakpoint;
+              visibility switches at the start of opening and the end of closing, and
+              keeps the closed links out of the tab order and the accessibility tree. */}
+          <div
             id={menuId}
             data-open={open || undefined}
-            className="absolute inset-x-0 top-full z-10 hidden flex-col gap-1 border-b border-line bg-surface px-4 pt-2 pb-4 shadow-md data-open:flex md:static md:flex md:flex-row md:border-0 md:p-0 md:shadow-none"
+            className="invisible absolute inset-x-0 top-full z-10 grid grid-rows-[0fr] border-b border-line bg-surface opacity-0 shadow-md data-open:visible data-open:grid-rows-[1fr] data-open:opacity-100 motion-safe:transition-[grid-template-rows,opacity,visibility] motion-safe:duration-200 md:visible md:static md:block md:border-0 md:opacity-100 md:shadow-none md:transition-none"
           >
-            {navLinks.map((link) => (
-              <li key={link.to}>
-                {/* Prerendering renders each page at its path with a trailing slash, such as
-                    /events/, and `end` would leave it unmarked in the HTML. Only Home needs
-                    `end`, or it would match every page. */}
-                <NavLink
-                  to={link.to}
-                  end={link.to === '/'}
-                  onClick={() => {
-                    setOpen(false)
-                  }}
-                  className="flex min-h-11 items-center rounded-lg px-3 hover:bg-surface-hover aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-ink"
-                >
-                  <Text as="span" weight="medium">
-                    {link.label}
-                  </Text>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+            <div className="min-h-0 overflow-hidden md:overflow-visible">
+              <ul className="flex flex-col gap-1 px-4 pt-2 pb-4 md:flex-row md:p-0">
+                {navLinks.map((link) => (
+                  <li key={link.to}>
+                    {/* Prerendering renders each page at its path with a trailing slash,
+                        such as /events/, and `end` would leave it unmarked in the HTML.
+                        Only Home needs `end`, or it would match every page. */}
+                    <NavLink
+                      to={link.to}
+                      end={link.to === '/'}
+                      onClick={() => {
+                        setOpen(false)
+                      }}
+                      className="flex min-h-11 items-center rounded-lg px-3 hover:bg-surface-hover aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-ink"
+                    >
+                      <Text as="span" weight="medium">
+                        {link.label}
+                      </Text>
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </nav>
       </div>
     </header>
