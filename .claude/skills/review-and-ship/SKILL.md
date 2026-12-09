@@ -36,7 +36,7 @@ codex exec -s workspace-write -c sandbox_workspace_write.network_access=true \
   2> <scratchpad>/codex-issue-<N>.log
 ```
 
-Codex's sandbox can't write to git unless both git directories are writable roots. In a worktree they differ, and Codex needs both to branch and commit. The network is for `gh`, npm and reading the Google Site for content.
+Codex's sandbox can't write to git unless both git directories are writable roots. In a worktree they differ, and Codex needs both to branch and commit. The network is for `gh` and npm.
 
 You're woken when it exits. If the log says Codex hit a usage limit (`grep -i "usage limit"`), never retry it, and never switch Codex to API-key billing. Commit what it left to the issue's branch, then finish the build yourself, following the `issue-implement` steps, and note the reset time from the log in the PR's **Built with Codex** section. The usage limits above still apply to you. Then go on to the review, reading your own work as critically as Codex's. Otherwise read the report, then:
 
@@ -61,7 +61,7 @@ You're woken when it exits. If the log says Codex hit a usage limit (`grep -i "u
 3. Review it against the issue's "done" list, `CLAUDE.md` and the skills for the kind of work (`design-system`, `react-router`). Look hardest at:
    - anything in the issue that's missing or built differently
    - Codex's assumptions: accept each one, fix it, or stop if it's the owner's or the board's call
-   - **club facts:** every name, role, date, link and policy matches the issue, the content files or the current Google Site (https://www.mhdgc.org) word for word, and nothing is made up
+   - **club facts:** every name, role, date, link and policy matches the issue or the content files word for word, and nothing is made up
    - **prerendering:** pages still prerender (`bun run build` lists each one), page content is in the HTML rather than fetched in an effect, and nothing new makes page views run the Worker
    - **the Worker:** `/api/*` handlers validate input, return JSON errors, never leak upstream errors or secrets, and have tests; secrets are never in `VITE_*` variables
    - **headers:** any new third-party origin (embed, image, script) has its CSP entry
