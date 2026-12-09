@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 
 import { type CalendarEvent, eventKey } from '~/../shared/api'
-import { Button, buttonClasses, Text } from '~/design-system'
+import { Button, buttonClasses, Icon, Text } from '~/design-system'
 import { eventDays, eventTime, mapsUrl } from '~/lib'
 
 import { ButtonLink } from './button-link'
@@ -54,13 +54,14 @@ export function EventActions({ event }: { event: CalendarEvent }) {
   }
   return (
     <div className="@container flex min-w-0 flex-col gap-2">
-      {/* Side by side at equal widths once three fit, about 30rem with "Add to
-          calendar" the widest, and stacked when narrower, as on phones or in the sheet.
-          A container query, since the row sits in a list card or the overlay's footer.
-          Grid columns, unlike `flex-1`, stay equal when only the buttons have padding. */}
-      <div className="flex flex-col gap-2 @min-[30rem]:grid @min-[30rem]:auto-cols-fr @min-[30rem]:grid-flow-col">
+      {/* Side by side once all three fit, about 30rem with their icons, and stacked
+          when narrower, as on phones or in the sheet. A container query, since the row
+          sits in a list card or the overlay's footer. Each button starts at its label's
+          width and they share what's left, so Share takes less room than the others. */}
+      <div className="flex flex-col gap-2 @min-[30rem]:flex-row @min-[30rem]:*:flex-auto">
         {!event.cancelled && event.location && (
           <ButtonLink to={mapsUrl(event.location)} variant="secondary" newTab>
+            <Icon name="location" />
             Directions
           </ButtonLink>
         )}
@@ -85,7 +86,10 @@ export function EventActions({ event }: { event: CalendarEvent }) {
             <summary
               className={`${buttonClasses({ variant: 'secondary' })} w-full list-none [&::-webkit-details-marker]:hidden`}
             >
-              <Text.Button>Add to calendar</Text.Button>
+              <Text.Button>
+                <Icon name="calendar" />
+                Add to calendar
+              </Text.Button>
             </summary>
             {/* Opens upward from the button: as wide as it when stacked, and from its left
                 edge in a row, since Share always leaves room to its right. */}
@@ -111,6 +115,7 @@ export function EventActions({ event }: { event: CalendarEvent }) {
             void share()
           }}
         >
+          <Icon name="share" />
           Share
         </Button>
       </div>

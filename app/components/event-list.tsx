@@ -110,7 +110,7 @@ function EventItem({
         id={panelId}
         data-open={open || undefined}
         inert={!open || undefined}
-        className="group col-span-2 col-start-2 grid grid-rows-[0fr] opacity-0 data-open:grid-rows-[1fr] data-open:opacity-100 motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200"
+        className="group col-span-full grid grid-rows-[0fr] opacity-0 data-open:grid-rows-[1fr] data-open:opacity-100 motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200 sm:col-span-2 sm:col-start-2"
       >
         {/* Reaches past the column, so focus outlines aren't clipped. Open, it stops
             clipping so the Add to calendar menu can reach over the summary, but only
@@ -118,7 +118,15 @@ function EventItem({
             on the way. Closing clips straight away. */}
         <div className="-mx-1 min-h-0 overflow-hidden px-1 group-data-open:overflow-visible motion-safe:transition-[overflow] motion-safe:transition-discrete motion-safe:duration-0 motion-safe:group-data-open:delay-200">
           <div className="flex flex-col gap-4 pt-2 pb-1">
-            <EventDetails event={event} />
+            {/* On phones the panel spans the card, so the buttons get its full width,
+                and the description is indented past the date box (4rem and the
+                0.75rem gap) to line up with the title. From sm, the panel sits in the
+                title's column. */}
+            {event.description.length > 0 && (
+              <div className="pl-19 sm:pl-0">
+                <EventDetails event={event} />
+              </div>
+            )}
             <EventActions event={event} />
           </div>
         </div>
