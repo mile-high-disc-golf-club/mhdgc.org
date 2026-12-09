@@ -81,7 +81,10 @@ export function Overlay({
       <div
         data-overlay-panel
         tabIndex={-1}
-        className={`flex flex-col bg-surface shadow-lg motion-safe:transition-transform motion-safe:duration-200 ${desktop ? `${dialogPanel} ${dialogMotion}` : `${sheetPanel} ${sheetMotion} ${responsive ? `lg:max-h-[85dvh] lg:w-[min(32rem,calc(100vw-2rem))] lg:max-w-none lg:rounded-2xl ${responsiveMotion}` : ''}`}`}
+        // Focused on opening only so screen readers and Tab start inside it. It isn't
+        // a control, so it has no focus outline, which would otherwise ring the whole
+        // panel when it opens from a link.
+        className={`flex flex-col bg-surface shadow-lg outline-none motion-safe:transition-transform motion-safe:duration-200 ${desktop ? `${dialogPanel} ${dialogMotion}` : `${sheetPanel} ${sheetMotion} ${responsive ? `lg:max-h-[85dvh] lg:w-[min(32rem,calc(100vw-2rem))] lg:max-w-none lg:rounded-2xl ${responsiveMotion}` : ''}`}`}
       >
         <header className="flex shrink-0 items-center justify-between gap-4 py-2 pr-2 pl-4">
           <Text as="h2" weight="semibold" id={titleId}>
