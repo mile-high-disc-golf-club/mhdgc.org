@@ -254,6 +254,8 @@ describe('event links', () => {
     expect(linkedEvent(events, 'tags-deleted')).toBeUndefined()
     expect(linkedEvent(events, '')).toBeUndefined()
     expect(linkedEvent(events, 'board-0ooeeg8400urskeejbqu9q0bjr')).toBeUndefined()
+    // A gone occurrence of `single`'s id doesn't fall back to `single`.
+    expect(linkedEvent(events, 'tags-0ooeeg8400urskeejbqu9q0bjr_20261219T023000Z')).toBeUndefined()
   })
 })
 

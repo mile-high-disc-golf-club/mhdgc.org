@@ -162,15 +162,22 @@ export function parseCalendars(params: URLSearchParams, available: string[]): st
  * The event an `?event=` link names, by its `eventKey`. Copy in a share sheet, such as
  * macOS's, puts the share text after the link, and pasted into an address bar the two
  * run together, so a value that starts with an event's key also matches, taking the
- * longest such key. Undefined when none does, as for an event that has ended or been
- * deleted.
+ * longest such key. Text after the key that starts with `_` is an occurrence's start
+ * instead (`<series id>_20261212T023000Z`), so a gone occurrence doesn't open another
+ * event whose key happens to be its prefix. Undefined when none matches, as for an
+ * event that has ended or been deleted.
  */
 export function linkedEvent(events: CalendarEvent[], value: string): CalendarEvent | undefined {
   let found: CalendarEvent | undefined
   for (const event of events) {
     const key = eventKey(event)
     if (value === key) return event
-    if (value.startsWith(key) && key.length > (found ? eventKey(found).length : 0)) found = event
+    if (
+      value.startsWith(key) &&
+      value[key.length] !== '_' &&
+      key.length > (found ? eventKey(found).length : 0)
+    )
+      found = event
   }
   return found
 }
