@@ -220,16 +220,16 @@ with the original case-sensitive video ID, title and caption from #10.
 
 ## Home course photo
 
-`content/images/home/course.jpg` was exported from the old Google Site
-(`https://www.mhdgc.org/home`) for issue #11. It shows a basket among evergreens,
-with gondolas and mountains beyond. It goes through the same responsive image
-pipeline as other content images.
+`content/images/home/course.jpg` was exported from the old Google Site's home page
+(`https://www.mhdgc.org/home`, before the November 18, 2026 cutover) for issue #11.
+It shows a basket among evergreens, with gondolas and mountains beyond. It goes
+through the same responsive image pipeline as other content images.
 
 ## Membership tag photo
 
-`content/images/membership/bag-tags.jpg` was exported from the old Google Site
-(`https://www.mhdgc.org/membership`) for issue #12. It goes through the responsive
-image pipeline.
+`content/images/membership/bag-tags.jpg` was exported from the old Google Site's
+membership page (`https://www.mhdgc.org/membership`, before the November 18, 2026
+cutover) for issue #12. It goes through the responsive image pipeline.
 
 ### Board photos (#13)
 
