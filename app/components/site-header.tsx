@@ -91,12 +91,10 @@ export function SiteHeader() {
               }}
             />
           </div>
-          {/* A panel under the header on phones, shown while the menu is open. A row in
-              the header from tablet width up. It opens the way an event card does:
-              growing from no height to its content's while fading in. Closed, it's
-              `invisible` rather than `inert`, which can't change with the breakpoint;
-              visibility switches at the start of opening and the end of closing, and
-              keeps the closed links out of the tab order and the accessibility tree. */}
+          {/* On phones, a panel under the header that grows open like an event card; a
+              row in the header from tablet width up. Closed, it's `invisible`, not
+              `inert`, which can't change with the breakpoint. That still hides its links
+              from Tab and screen readers. */}
           <div
             id={menuId}
             data-open={open || undefined}
