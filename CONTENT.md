@@ -220,20 +220,20 @@ with the original case-sensitive video ID, title and caption from #10.
 
 ## Home course photo
 
-`content/images/home/course.jpg` was exported from the current Google Site
-(`https://www.mhdgc.org/home`) for issue #11. It shows a basket among evergreens,
-with gondolas and mountains beyond. It goes through the same responsive image
-pipeline as other content images.
+`content/images/home/course.jpg` was exported from the old Google Site's home page
+(`https://www.mhdgc.org/home`, before the November 18, 2026 cutover) for issue #11.
+It shows a basket among evergreens, with gondolas and mountains beyond. It goes
+through the same responsive image pipeline as other content images.
 
 ## Membership tag photo
 
-`content/images/membership/bag-tags.jpg` was exported from the current Google Site
-(`https://www.mhdgc.org/membership`) for issue #12. It goes through the responsive
-image pipeline.
+`content/images/membership/bag-tags.jpg` was exported from the old Google Site's
+membership page (`https://www.mhdgc.org/membership`, before the November 18, 2026
+cutover) for issue #12. It goes through the responsive image pipeline.
 
 ### Board photos (#13)
 
-Copied at full resolution from https://www.mhdgc.org/about on 2026-11-15. Jason Haas has no photo, as directed in #13.
+Copied at full resolution from the old Google Site's https://www.mhdgc.org/about on 2026-11-15. Jason Haas has no photo, as directed in #13.
 Google Sites rotates its image URLs, so the URLs below may no longer resolve. They record the source on that date.
 
 - `joel-chirhart.jpg`: https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQeZRwJFaqg5GsRBmYNHBfiWQFFZ9uVl0rW4QcnhkPH87xrbJf2tobhYeFb5TQMOBC-Y_mb5VUihFg_HmBSCk7EPNS7Wx2qCC5j-orLrS19HW8CCneFdC3zfGigHsJj2O6WDLt7VON5r0MIzV79Dpv4nm_Ccd1HGauUznGTNY1BV-jgZNcULayGyLSfcVuBoyNJbIkif38gV7gKqLhdAYBcE-DdiIH7fqkK_8iooR_M=s0

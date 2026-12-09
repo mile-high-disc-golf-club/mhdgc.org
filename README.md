@@ -1,6 +1,6 @@
 # mhdgc.org
 
-The Mile High Disc Golf Club website, replacing the club's Google Site. It's a React Router app on Cloudflare Workers, with every page prerendered to static HTML. Work is tracked in [GitHub issues](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues), with [a milestone for each phase](https://github.com/mile-high-disc-golf-club/mhdgc.org/milestones).
+The Mile High Disc Golf Club website. It replaced the club's Google Site on November 18, 2026. It's a React Router app on Cloudflare Workers, with every page prerendered to static HTML. Work is tracked in [GitHub issues](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues), with [a milestone for each phase](https://github.com/mile-high-disc-golf-club/mhdgc.org/milestones).
 
 ## How a request is handled
 
@@ -139,11 +139,12 @@ Cloudflare creates the DNS record and certificate, so don't add a CNAME by hand.
 
 #### Rolling back to the Google Site
 
-The Google Site stays published as a fallback for a few weeks after the cutover. Until it's unpublished, `www` can go back to it in about five minutes:
+The Google Site was unpublished on December 9, 2026. It's kept, unpublished, until the board's next meeting. Until it's deleted, `www` can still go back to it:
 
-1. In **Workers & Pages → mhdgc-org → Settings → Domains & Routes**, remove the `www.mhdgc.org` custom domain. That also deletes its DNS record, which leaves room for the CNAME in the next step.
-2. In the `mhdgc.org` zone's **DNS → Records**, add a `CNAME` named `www` with target `ghs.googlehosted.com`, **DNS only** (grey cloud), TTL **Auto**.
-3. Check that `dig +short www.mhdgc.org` returns `ghs.googlehosted.com.`. The record's TTL is 5 minutes, so browsers follow within about that long.
+1. In Google Sites, open the club's site and choose **Publish**. Under **Settings → Custom domains**, check that `www.mhdgc.org` is still mapped to it.
+2. In **Workers & Pages → mhdgc-org → Settings → Domains & Routes**, remove the `www.mhdgc.org` custom domain. That also deletes its DNS record, which leaves room for the CNAME in the next step.
+3. In the `mhdgc.org` zone's **DNS → Records**, add a `CNAME` named `www` with target `ghs.googlehosted.com`, **DNS only** (grey cloud), TTL **Auto**.
+4. Check that `dig +short www.mhdgc.org` returns `ghs.googlehosted.com.`. The record's TTL is 5 minutes, so browsers follow within about that long.
 
 The apex redirect and the email records don't change either way. To come back to the Worker, delete that CNAME and add the custom domain again as above.
 
