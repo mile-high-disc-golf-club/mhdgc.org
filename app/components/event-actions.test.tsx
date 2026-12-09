@@ -1,6 +1,6 @@
 import { composeStories } from '@storybook/react-vite'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { eventKey } from '~/../shared/api'
 
@@ -73,4 +73,41 @@ it('leaves a dismissed native share sheet alone', async () => {
   await waitFor(() => expect(share).toHaveBeenCalledOnce())
   expect(writeText).not.toHaveBeenCalled()
   expect(screen.getByRole('status')).toBeEmptyDOMElement()
+})
+
+describe('Add to calendar menu', () => {
+  function openMenu() {
+    render(<Default />)
+    const details = screen.getByText('Add to calendar').closest('details')
+    if (!details) throw new Error('No menu')
+    details.open = true
+    fireEvent(details, new Event('toggle'))
+    return details
+  }
+
+  it('closes on a press outside it', () => {
+    const details = openMenu()
+    fireEvent.pointerDown(document.body)
+    expect(details.open).toBe(false)
+  })
+
+  it('stays open for a press inside it and a blur with nothing focused, as Safari clicks', () => {
+    const details = openMenu()
+    const link = screen.getByRole('link', { name: /Apple or Outlook/ })
+    fireEvent.pointerDown(link)
+    fireEvent.blur(link, { relatedTarget: null })
+    expect(details.open).toBe(true)
+  })
+
+  it('closes once an item is chosen, or when Tab leaves it', () => {
+    const details = openMenu()
+    fireEvent.click(screen.getByRole('link', { name: /Google Calendar/ }))
+    expect(details.open).toBe(false)
+    details.open = true
+    fireEvent(details, new Event('toggle'))
+    fireEvent.blur(screen.getByRole('link', { name: /Google Calendar/ }), {
+      relatedTarget: screen.getByRole('button', { name: 'Share' }),
+    })
+    expect(details.open).toBe(false)
+  })
 })
