@@ -42,7 +42,12 @@ it('serves a cached occurrence as an inline calendar without contacting Google',
     const response = await handleApi(new Request(`https://www.mhdgc.org${path}`), env)
     expect(response.status).toBe(200)
     expect(response.headers.get('Content-Type')).toBe('text/calendar; charset=utf-8')
-    expect(response.headers.get('Content-Disposition')).toBe('inline; filename="event.ics"')
+    expect(response.headers.get('Content-Disposition')).toBe(
+      `inline; filename="${eventKey({ ...event, calendar: calendars[0].slug })}.ics"`,
+    )
+    expect(response.headers.get('Cache-Control')).toBe(
+      'public, max-age=300, stale-while-revalidate=600',
+    )
     expect(await response.text()).toContain('SUMMARY:Round')
     expect(get).toHaveBeenCalledWith(SNAPSHOT_KEY, 'json')
     expect(fetch).not.toHaveBeenCalled()

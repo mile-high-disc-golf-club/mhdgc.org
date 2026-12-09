@@ -84,8 +84,11 @@ async function calendarDownload(request: Request, env: Env): Promise<Response> {
     return new Response(eventCalendar(event, snapshot.refreshedAt), {
       headers: {
         'Content-Type': 'text/calendar; charset=utf-8',
-        'Content-Disposition': 'inline; filename="event.ics"',
-        'Cache-Control': 'no-store',
+        // Named for the event, so a browser that saves it doesn't number repeats. The
+        // key is a calendar slug and Google's id, but only safe characters are kept.
+        'Content-Disposition': `inline; filename="${key.replace(/[^\w-]/g, '')}.ics"`,
+        // Cached like /api/events, which the same refresh feeds.
+        'Cache-Control': 'public, max-age=300, stale-while-revalidate=600',
       },
     })
   } catch (error) {
