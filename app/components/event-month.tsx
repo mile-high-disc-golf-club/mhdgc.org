@@ -26,8 +26,12 @@ const perDay = 3
 /**
  * A month of events as a calendar grid, from the current month through the 12 months
  * `/api/events` returns, with previous and next buttons. Days earlier this month
- * show their events muted. Clicking an event opens a dialog with its details. Wide
- * screens only: seven columns are too narrow on a phone.
+ * show their events muted. Wide screens only: seven columns are too narrow on a phone.
+ *
+ * Clicking an event calls `onSelect` with it and the element to give focus back to.
+ * The Events page passes one, so its URL's `?event=` drives a single overlay for the
+ * grid and for shared links. Without `onSelect`, the grid opens its own EventOverlay,
+ * so it works on its own, as in its stories and tests.
  */
 export function EventMonth({
   events,
