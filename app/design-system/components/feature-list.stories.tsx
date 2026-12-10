@@ -1,9 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Band } from './band'
 import { FeatureList } from './feature-list'
-import { textLinkClasses } from './text'
-import { Text } from './text'
+import { Text, textLinkClasses } from './text'
 
 const meta = {
   title: 'Design system/FeatureList',
@@ -58,29 +56,10 @@ export const Default: Story = {}
 // One column.
 export const Phone: Story = { globals: { viewport: { value: 'mobile', isRotated: false } } }
 
-// In a Band, as on the Home page: light text and gold icons on navy.
-export const InBand: Story = {
-  args: { on: 'band' },
-  render: (args) => (
-    <div className="mx-auto max-w-5xl">
-      <Band>
-        <Text.H2 color="current">What We Do</Text.H2>
-        <FeatureList {...args} />
-      </Band>
-    </div>
-  ),
-}
-
-export const InBandOnPhone: Story = {
-  ...InBand,
-  globals: { viewport: { value: 'mobile', isRotated: false } },
-}
-
-// Each ending with a link to read more, as on the Home page. Links in a Band are light.
-export const WithActions: Story = {
-  ...InBand,
+// Navy cards, two across from `md`, each ending with a link, as on the Home page.
+export const Cards: Story = {
   args: {
-    on: 'band',
+    variant: 'cards',
     features: meta.args.features.map((feature) => ({
       ...feature,
       action: (
@@ -90,4 +69,9 @@ export const WithActions: Story = {
       ),
     })),
   },
+}
+
+export const CardsOnPhone: Story = {
+  ...Cards,
+  globals: { viewport: { value: 'mobile', isRotated: false } },
 }

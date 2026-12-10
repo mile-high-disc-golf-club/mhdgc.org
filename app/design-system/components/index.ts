@@ -1,5 +1,4 @@
 export { Badge, type BadgeTone } from './badge'
-export { Band } from './band'
 export { Button, buttonClasses, type ButtonVariant } from './button'
 export { Card } from './card'
 export { type Feature, FeatureList } from './feature-list'

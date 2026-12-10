@@ -14,7 +14,6 @@ export type {
 } from './components'
 export {
   Badge,
-  Band,
   Button,
   buttonClasses,
   Card,

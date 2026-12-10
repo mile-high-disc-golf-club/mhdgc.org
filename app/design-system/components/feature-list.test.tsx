@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 
 import * as stories from './feature-list.stories'
 
-const { Default, InBand, WithActions } = composeStories(stories)
+const { Cards, Default } = composeStories(stories)
 
 it('lists each feature with its title as a heading and its description', () => {
   render(<Default />)
@@ -22,9 +22,10 @@ it('hides the icons from screen readers', () => {
     expect(svg).toHaveAttribute('aria-hidden', 'true')
 })
 
-it('turns its text light and its icons gold in a Band', () => {
-  render(<InBand />)
+it('makes each feature a navy card with light text and gold icons', () => {
+  render(<Cards />)
   const item = within(screen.getByRole('list')).getAllByRole('listitem')[0]
+  expect(item).toHaveClass('bg-primary', 'text-on-primary')
   expect(within(item).getByRole('heading')).toHaveClass('text-current')
   expect(item.querySelector('span')).toHaveClass('bg-primary-hover', 'text-accent')
   expect(within(item).getByText(/bag tag numbers/).parentElement).toHaveClass(
@@ -33,7 +34,7 @@ it('turns its text light and its icons gold in a Band', () => {
 })
 
 it('ends each feature with its action', () => {
-  render(<WithActions />)
+  render(<Cards />)
   const items = within(screen.getByRole('list')).getAllByRole('listitem')
   expect(within(items[1]).getByRole('link')).toHaveTextContent('Read more about Tournaments')
 })

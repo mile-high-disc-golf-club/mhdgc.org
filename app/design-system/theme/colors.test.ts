@@ -30,8 +30,8 @@ const pairs: [ColorToken, ColorToken, number][] = [
   ]),
   ...backgrounds.map((bg): [ColorToken, ColorToken, number] => ['link', bg, TEXT]),
   ['danger', 'surface', CONTROL],
-  // A Band: text, muted text and the focus outline on the fill, and FeatureList's gold
-  // icons on their tiles.
+  // FeatureList's navy cards: text, muted text, links and the focus outline on the
+  // fill, and the gold icons on their tiles.
   ['on-primary', 'primary', BODY],
   ['on-primary-muted', 'primary', MUTED],
   ['accent', 'primary-hover', CONTROL],

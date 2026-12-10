@@ -1,7 +1,7 @@
 import { wordmarkUrl } from '~/brand'
 import { EventCard, ResponsiveImage, TextLink, YouTubeEmbed } from '~/components'
 import type { ContentFeature, ContentImage, ContentPage } from '~/content'
-import { Band, FeatureList, type IconName, LoadingRegion, Prose, Text } from '~/design-system'
+import { FeatureList, type IconName, LoadingRegion, Prose, Text } from '~/design-system'
 import { type Calendar, type EventsState, nextEvents } from '~/lib'
 
 export interface HomePageProps {
@@ -54,26 +54,20 @@ export function HomePage({
           className="rounded-lg"
         />
       </section>
-      {/* On phones, the band runs to the screen's edges: -mx-4 reaches past SiteLayout's
-          px-4, so the two must stay the same size. */}
-      <div className="-mx-4 sm:mx-0">
-        <Band as="section" aria-labelledby="activities">
-          <Text.H2 id="activities" color="current">
-            {activities.title}
-          </Text.H2>
-          <FeatureList
-            features={activities.features.map(({ link, ...feature }) => ({
-              ...feature,
-              action: link && (
-                <TextLink to={link.href} standalone>
-                  {link.text}
-                </TextLink>
-              ),
-            }))}
-            on="band"
-          />
-        </Band>
-      </div>
+      <section aria-labelledby="activities" className="flex flex-col gap-4">
+        <Text.H2 id="activities">{activities.title}</Text.H2>
+        <FeatureList
+          variant="cards"
+          features={activities.features.map(({ link, ...feature }) => ({
+            ...feature,
+            action: link && (
+              <TextLink to={link.href} standalone>
+                {link.text}
+              </TextLink>
+            ),
+          }))}
+        />
+      </section>
       <section aria-labelledby="involved" className="flex flex-col gap-4">
         <Text.H2 id="involved">{involved.title}</Text.H2>
         <Prose html={involved.html} />

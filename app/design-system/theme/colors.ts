@@ -116,8 +116,9 @@ const light = {
   primary: palette.navy[900],
   'primary-hover': palette.navy[800],
   'on-primary': palette.gray[0],
-  // Secondary text on a `primary` fill, such as a description in a Band. Only
-  // `primary` has it, since only Band puts text on a fill rather than a control.
+  // Secondary text on a `primary` fill, such as a description in a navy
+  // FeatureList card. Only `primary` has it, since only those cards put text on
+  // a fill rather than a control.
   'on-primary-muted': palette.navy[50],
   'primary-soft': palette.navy[50],
   'primary-ink': palette.navy[700],
