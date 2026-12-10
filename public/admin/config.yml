@@ -470,6 +470,7 @@ collections:
                       - name: description
                         label: Description
                         widget: text
+                        hint: Plain text, without bold or links.
                   - name: note
                     label: Note
                     widget: richtext

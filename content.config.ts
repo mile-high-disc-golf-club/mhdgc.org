@@ -495,9 +495,15 @@ export async function compileContent(root: string, { images }: { images: ImageMo
   // Newest first; posts from the same day by title.
   data.posts.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title))
   // A link to a section page's anchor, such as Home's /membership#how-to-join, must
-  // name one the page has, so renaming a section's id can't silently break it.
+  // name one the page has, so renaming a section's id can't silently break it. Only
+  // content is checked: links in the site's code, such as the 404 page's
+  // /about#contact-us, go to fixed anchors. A link is a site path or a full
+  // mhdgc.org URL, with or without a trailing slash, after a space, quote or bracket.
+  // Anchors are slugs, so punctuation after one, as in "see /membership#how-to-join.",
+  // isn't part of it.
+  const sectionLink = /(?<=^|[\s("'[])(?:https?:\/\/(?:www\.)?mhdgc\.org)?(\/[\w/-]*?)\/?#([\w-]+)/g
   for (const { where, source } of sources)
-    for (const [, path, anchor] of source.matchAll(/(?<=^|[\s("'[])(\/[\w/-]*)#([^\s)"'\]]+)/g)) {
+    for (const [, path, anchor] of source.matchAll(sectionLink)) {
       const ids = anchors.get(path)
       if (ids && !ids.has(anchor))
         throw new Error(`${where}: ${path} has no section with the id ${anchor}`)

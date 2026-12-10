@@ -58,6 +58,9 @@ export const PhotoWithHeading: Story = {
   args: { sections: [{ ...photoText, heading: title, id: 'about-tags' }] },
 }
 
+// An anchor without a heading, for linking to the photo.
+export const PhotoWithAnchor: Story = { args: { sections: [{ ...photoText, id: 'bag-tags' }] } }
+
 export const Steps: Story = { args: { sections: [steps] } }
 
 export const StepsWithoutIntroOrNote: Story = {

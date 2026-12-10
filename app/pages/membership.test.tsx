@@ -9,8 +9,8 @@ const { Default } = composeStories(stories)
 test('provides Home’s membership anchors and a way to join and contact the club', () => {
   render(<Default />)
   expect(screen.getByRole('heading', { level: 1, name: 'Membership' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'How to Join' })).toHaveAttribute('id', 'how-to-join')
-  expect(screen.getByRole('heading', { name: 'How Do Tag Matches Work?' })).toHaveAttribute(
+  expect(screen.getByRole('region', { name: 'How to Join' })).toHaveAttribute('id', 'how-to-join')
+  expect(screen.getByRole('region', { name: 'How Do Tag Matches Work?' })).toHaveAttribute(
     'id',
     'how-tag-matches-work',
   )

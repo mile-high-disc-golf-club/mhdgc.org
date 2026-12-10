@@ -543,6 +543,23 @@ test('compiles section pages, checks their anchors and links to them; rejects ba
       await expect(compileContent(root, { images: 'remote' }), source).rejects.toThrow(message)
       await writeFile(path, original)
     }
+    // Full mhdgc.org URLs and trailing slashes are checked too.
+    for (const link of [
+      'https://www.mhdgc.org/membership#join',
+      'https://mhdgc.org/membership#join',
+      '/membership/#join',
+    ]) {
+      await writeFile(homePath, home.replace('/membership#how-tag-matches-work', link))
+      await expect(compileContent(root, { images: 'remote' }), link).rejects.toThrow(
+        '/membership has no section with the id join',
+      )
+    }
+    // Punctuation after an anchor in prose isn't part of it.
+    await writeFile(
+      homePath,
+      `${home}\nSee /membership#how-to-join. Or [this](https://www.mhdgc.org/membership/#how-to-join).\n`,
+    )
+    await expect(compileContent(root, { images: 'remote' })).resolves.toBeDefined()
     // Only section pages' anchors are checked: other pages' come from their code.
     await writeFile(homePath, home.replace('/membership#how-to-join', '/events#anything'))
     await expect(compileContent(root, { images: 'remote' })).resolves.toBeDefined()

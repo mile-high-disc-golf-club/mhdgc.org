@@ -12,6 +12,7 @@ const {
   PhotoLeft,
   PhotoRight,
   PhotoWithHeading,
+  PhotoWithAnchor,
   Steps,
   StepsWithoutIntroOrNote,
 } = composeStories(stories)
@@ -19,12 +20,15 @@ const {
 test('renders each section in order, as a region named by its h2, with its id as the anchor', () => {
   const { container } = render(<Membership />)
   const headings = screen.getAllByRole('heading', { level: 2 })
-  expect(headings.map((heading) => [heading.textContent, heading.id])).toEqual([
-    ['How to Join', 'how-to-join'],
-    ['How Do Tag Matches Work?', 'how-tag-matches-work'],
+  expect(headings.map((heading) => heading.textContent)).toEqual([
+    'How to Join',
+    'How Do Tag Matches Work?',
   ])
-  expect(screen.getByRole('region', { name: 'How to Join' })).toBeInTheDocument()
-  expect(screen.getByRole('region', { name: 'How Do Tag Matches Work?' })).toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'How to Join' })).toHaveAttribute('id', 'how-to-join')
+  expect(screen.getByRole('region', { name: 'How Do Tag Matches Work?' })).toHaveAttribute(
+    'id',
+    'how-tag-matches-work',
+  )
   // The photo section has no heading, so it isn't a named region.
   expect(container.querySelectorAll('section')).toHaveLength(3)
   // The only photo is near the top of the page, so it loads first.
@@ -78,10 +82,14 @@ test('puts the photo first, and on the right from md up only when asked', () => 
 
   render(<PhotoWithHeading />)
   expect(screen.getByRole('region', { name: 'Membership' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 2, name: 'Membership' })).toHaveAttribute(
-    'id',
-    'about-tags',
-  )
+  expect(screen.getByRole('region', { name: 'Membership' })).toHaveAttribute('id', 'about-tags')
+})
+
+test('gives a section without a heading its anchor', () => {
+  const { container } = render(<PhotoWithAnchor />)
+  expect(screen.queryByRole('heading')).not.toBeInTheDocument()
+  expect(container.querySelector('section')).toHaveAttribute('id', 'bag-tags')
+  expect(container.querySelector('section')).not.toHaveAttribute('aria-labelledby')
 })
 
 test('numbers the steps, each title on its own line above its description', () => {

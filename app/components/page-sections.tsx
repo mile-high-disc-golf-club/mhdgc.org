@@ -8,8 +8,8 @@ import { ResponsiveImage } from './responsive-image'
 
 /**
  * A page's `sections`, in order, as siblings, so the page's own gap spaces them.
- * Each heading is an `h2` under the page's `h1`, and a section's `id` is its
- * heading's, so `/membership#how-to-join` scrolls to it. Sections sit near the top of
+ * Each heading is an `h2` under the page's `h1` and names its section, and a section's
+ * `id` is its anchor, so `/membership#how-to-join` scrolls to it. Sections sit near the top of
  * a page, so the first photo loads first.
  */
 export function PageSections({ sections }: { sections: ContentSection[] }) {
@@ -21,10 +21,10 @@ export function PageSections({ sections }: { sections: ContentSection[] }) {
 }
 
 function PageSection({ section, priority }: { section: ContentSection; priority: boolean }) {
-  const generatedId = useId()
-  const headingId = section.id ?? generatedId
+  const headingId = useId()
   const heading = section.heading && <Text.H2 id={headingId}>{section.heading}</Text.H2>
-  const labelledBy = section.heading ? headingId : undefined
+  // The anchor is on the section, so it works with or without a heading.
+  const props = { id: section.id, 'aria-labelledby': section.heading ? headingId : undefined }
   switch (section.type) {
     case 'text': {
       const content = (
@@ -39,18 +39,18 @@ function PageSection({ section, priority }: { section: ContentSection; priority:
         </>
       )
       return section.style === 'card' ? (
-        <section aria-labelledby={labelledBy}>
+        <section {...props}>
           <Card>{content}</Card>
         </section>
       ) : (
-        <section aria-labelledby={labelledBy} className="flex flex-col gap-4">
+        <section {...props} className="flex flex-col gap-4">
           {content}
         </section>
       )
     }
     case 'photo-text':
       return (
-        <section aria-labelledby={labelledBy} className="grid items-start gap-6 md:grid-cols-2">
+        <section {...props} className="grid items-start gap-6 md:grid-cols-2">
           {/* First in the page's order, so on phones the photo is above the text. */}
           <div className={section.photoPosition === 'right' ? 'md:order-last' : undefined}>
             <ResponsiveImage
@@ -74,7 +74,7 @@ function PageSection({ section, priority }: { section: ContentSection; priority:
       )
     case 'steps':
       return (
-        <section aria-labelledby={labelledBy} className="flex flex-col gap-4">
+        <section {...props} className="flex flex-col gap-4">
           {heading}
           {section.introHtml && <Prose html={section.introHtml} />}
           <Prose>

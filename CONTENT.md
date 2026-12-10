@@ -85,6 +85,7 @@ There are three types:
   `content/images/about/`.
 - **Steps**: a heading, optional intro text, numbered steps with a title and a
   description each, and an optional note after them, like How Do Tag Matches Work?
+  Step titles and descriptions are plain text, without bold or links.
 
 Text is Markdown: headings inside it are `###` only, since the section's heading
 is already a `##`, and photos go in a Photo and text section.
@@ -92,7 +93,9 @@ is already a `##`, and photos go in a Photo and text section.
 A section's optional **Anchor** lets a link go straight to it, such as
 `/membership#how-to-join`, which the Home page's What We Do links to. Use
 lowercase letters, digits and hyphens. Changing or removing an anchor breaks links
-to it, so the checks fail until every link in the site's content is updated.
+to it, so the checks fail until every link in the site's content is updated. The
+checks read links in `content/pages/` and `content/blog/` only, so a link in the
+site's code still needs a developer to update it.
 Anchors must be unique on a page, and About's `contact-us` belongs to Contact Us.
 
 On About, the board and Contact Us always follow the sections. Edit the board under
@@ -305,7 +308,8 @@ compile to `ContentSection`s with their Markdown as HTML and photos as images, a
 `PageSections` in `~/components` renders them. Its `fixedAnchors` are the ids the
 page's own code adds, such as About's `contact-us`, which no section may take. The
 build also fails when any page or post links to a section page's anchor that
-doesn't exist. To give another page sections, add it there, render `PageSections`
+doesn't exist, as a site path or a full mhdgc.org URL. Links in the app's code aren't
+checked, so keep those to `fixedAnchors`, which the About test checks the page has. To give another page sections, add it there, render `PageSections`
 in its page component, and add it to the CMS's **Pages** with the shared
 `*section-types`.
 Blog posts (`content/blog/<slug>.md`) compile to `posts`, newest first, with their
