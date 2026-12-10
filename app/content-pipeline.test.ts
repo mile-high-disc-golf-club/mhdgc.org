@@ -71,6 +71,7 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
     expect(data.board[0].photo).toBe('board/logo.png')
     expect(data.calendars).toEqual([calendar])
     expect(data.pages.test.features).toBeUndefined()
+    expect(data.pages.test.photo).toBeUndefined()
     expect(data.images['photo.png'].sources.map((source) => source.type)).toEqual([
       'image/avif',
       'image/webp',
@@ -122,6 +123,7 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
       `${page}\n<script>alert(1)</script>`,
       `${page}\n![photo](https://example.com/photo.jpg)`,
       `${page}\n[bad](javascript:alert(1))`,
+      `${page}\n[bad](/\\example.com)`,
       `${page}\n# Wrong heading`,
       page.replace('ogImage', 'features: []\nogImage'),
       page.replace(
@@ -133,6 +135,14 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
         'ogImage',
         'features:\n  - icon: tag\n    title: T\n    description: D\n    link:\n      text: L\n      href: https://example.com\nogImage',
       ),
+      page.replace(
+        'ogImage',
+        'features:\n  - icon: tag\n    title: T\n    description: D\n    link:\n      text: L\n      href: /\\example.com\nogImage',
+      ),
+      // A photo is a repository path, as the CMS writes it, with alt text.
+      page.replace('ogImage', 'photo:\n  src: photo.png\n  alt: A\nogImage'),
+      page.replace('ogImage', 'photo:\n  src: /content/images/missing.png\n  alt: A\nogImage'),
+      page.replace('ogImage', 'photo:\n  src: /content/images/photo.png\nogImage'),
     ]) {
       await writeFile(pagePath, invalid)
       await expect(compileContent(root, { images: 'remote' })).rejects.toThrow()
@@ -153,6 +163,14 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
     expect((await compileContent(root, { images: 'remote' })).data.pages.test.features).toEqual([
       feature,
     ])
+    await writeFile(
+      pagePath,
+      page.replace('ogImage', 'photo:\n  src: /content/images/photo.png\n  alt: A photo\nogImage'),
+    )
+    expect((await compileContent(root, { images: 'remote' })).data.pages.test.photo).toEqual({
+      image: data.images['photo.png'],
+      alt: 'A photo',
+    })
     await writeFile(pagePath, page)
     await writeFile(boardPath, '{invalid json')
     await expect(compileContent(root, { images: 'remote' })).rejects.toThrow()

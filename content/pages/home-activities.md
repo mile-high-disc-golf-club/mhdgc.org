@@ -10,7 +10,7 @@ features:
       href: /membership#how-tag-matches-work
   - icon: trophy
     title: Tournaments
-    description: From casual leagues to sanctioned tournaments and charity events
+    description: Running sanctioned tournaments and charity events
     link:
       text: See upcoming tournaments
       href: /events?cal=tournaments

@@ -25,8 +25,11 @@ web editor, without installing software.
    start a pull request**, and describe what changed.
 
 The Home page reads `home.md` for its welcome, `home-activities.md` for What We
-Do, and `home-involved.md` for Get Involved. The activities are in
-`home-activities.md`'s front matter, under `features`. Each starts with `- icon:`,
+Do, and `home-involved.md` for Get Involved. You can also edit them in the content
+editor (see [Edit the Home page](#edit-the-home-page)). `home.md`'s `photo` is the
+photo beside the welcome: `src` is its path in the repository, such as
+`/content/images/home/course.jpg`, and `alt` describes what it shows. The
+activities are in `home-activities.md`'s front matter, under `features`. Each starts with `- icon:`,
 then `title:` and `description:` on their own lines, indented to line up with
 `icon`. The icon is a name from `app/design-system/components/icons.ts`, such as
 `tag` or `trophy`. A name that isn't there fails the checks. An activity can end
@@ -43,6 +46,26 @@ Donate reads `donate.md` for the text above the Donate Now button and
 link to the Food Bank of the Rockies fundraiser is in `app/pages/donate.tsx`.
 Other placeholder routes have not yet been connected to Markdown. Adding a file
 alone doesn't create a URL: a developer must connect the page's route loader.
+
+## Edit the Home page
+
+Open the content editor at <https://www.mhdgc.org/admin> and sign in as described
+in [Edit the board list](#edit-the-board-list). Under **Home page**:
+
+- **Welcome** holds the welcome text, the photo beside it and its alt text, and
+  the search description. Upload a JPEG, PNG, WebP or AVIF original the club has
+  permission to publish. It's saved in `content/images/home/`. The title isn't
+  shown on the page, since the club's wordmark is the heading there, so it can't
+  be edited.
+- **What We Do** holds the section heading and the activity cards, in the order
+  the page shows them; drag one to move it. Each has an icon, a title, a
+  description and an optional link, whose path is a page on this site, such as
+  `/events` or `/membership#how-to-join`.
+- **Get Involved** holds the section heading and its text.
+
+The Next up events come from the club's calendars, and the videos are set in
+code. Saving and publishing work as they do for the board list: the first save
+opens a pull request from a `cms/home/<entry>` branch.
 
 ## Edit the board list
 
