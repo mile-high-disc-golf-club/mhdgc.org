@@ -123,6 +123,7 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
       `${page}\n<script>alert(1)</script>`,
       `${page}\n![photo](https://example.com/photo.jpg)`,
       `${page}\n[bad](javascript:alert(1))`,
+      `${page}\n[bad](/\\example.com)`,
       `${page}\n# Wrong heading`,
       page.replace('ogImage', 'features: []\nogImage'),
       page.replace(
@@ -133,6 +134,10 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
       page.replace(
         'ogImage',
         'features:\n  - icon: tag\n    title: T\n    description: D\n    link:\n      text: L\n      href: https://example.com\nogImage',
+      ),
+      page.replace(
+        'ogImage',
+        'features:\n  - icon: tag\n    title: T\n    description: D\n    link:\n      text: L\n      href: /\\example.com\nogImage',
       ),
       // A photo is a repository path, as the CMS writes it, with alt text.
       page.replace('ogImage', 'photo:\n  src: photo.png\n  alt: A\nogImage'),

@@ -28,8 +28,8 @@ The Home page reads `home.md` for its welcome, `home-activities.md` for What We
 Do, and `home-involved.md` for Get Involved. You can also edit them in the content
 editor (see [Edit the Home page](#edit-the-home-page)). `home.md`'s `photo` is the
 photo beside the welcome: `src` is its path in the repository, such as
-`/content/images/home/course.jpg`, and `alt` describes what it shows. The activities are in
-`home-activities.md`'s front matter, under `features`. Each starts with `- icon:`,
+`/content/images/home/course.jpg`, and `alt` describes what it shows. The
+activities are in `home-activities.md`'s front matter, under `features`. Each starts with `- icon:`,
 then `title:` and `description:` on their own lines, indented to line up with
 `icon`. The icon is a name from `app/design-system/components/icons.ts`, such as
 `tag` or `trophy`. A name that isn't there fails the checks. An activity can end

@@ -24,6 +24,9 @@ const repositoryImage = z
     `Use a path in ${imagesFolder}, such as ${imagesFolder}board/jane-doe.jpg`,
   )
   .transform((path) => path.slice(imagesFolder.length))
+// A path on the site, such as /events. Browsers read a backslash as a slash, so
+// neither may follow the first slash: //host and /\host both leave the site.
+const sitePath = /^\/(?![/\\])/
 export const pageSchema = z.strictObject({
   title: text,
   description: text,
@@ -43,7 +46,7 @@ export const pageSchema = z.strictObject({
         link: z
           .strictObject({
             text,
-            href: z.string().regex(/^\/(?!\/)/, 'Use a path on the site, such as /events'),
+            href: z.string().regex(sitePath, 'Use a path on the site, such as /events'),
           })
           .optional(),
       }),
@@ -259,7 +262,7 @@ export async function compileContent(root: string, { images }: { images: ImageMo
         return `<h${depth}>${this.parser.parseInline(tokens)}</h${depth}>\n`
       },
       link({ href, tokens }) {
-        if (!/^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(href))
+        if (!/^(https?:\/\/|mailto:|\/(?![/\\])|#)/i.test(href))
           throw new Error(`Unsupported link: ${href}`)
         const escaped = href
           .replaceAll('&', '&amp;')

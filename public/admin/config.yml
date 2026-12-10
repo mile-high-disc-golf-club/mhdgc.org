@@ -172,7 +172,7 @@ collections:
                   - name: href
                     label: Path
                     widget: string
-                    pattern: ['^/(?!/)', 'Use a path on the site, such as /events']
+                    pattern: ['^/(?![/\\])', 'Use a path on the site, such as /events']
                     hint: Such as /events or /membership#how-to-join.
       - name: involved
         label: Get Involved

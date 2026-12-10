@@ -78,7 +78,8 @@ test('edits the Home page files with the fields their schema allows', () => {
   expect(features).toMatchObject({ widget: 'list', min: 1 })
   const feature = Object.fromEntries((features.fields ?? []).map((field) => [field.name, field]))
   expect(Object.keys(feature)).toEqual(['icon', 'title', 'description', 'link'])
-  // Every icon offered is one the design system has.
+  // Every icon offered is one the design system has. Not every icon is offered: most
+  // are for the site's own UI, such as menu and close.
   const iconNames = Object.keys(icons)
   for (const { value } of feature.icon.options ?? []) expect(iconNames).toContain(value)
   expect(feature.link).toMatchObject({ widget: 'object', required: false })
@@ -86,7 +87,9 @@ test('edits the Home page files with the fields their schema allows', () => {
   const pattern = new RegExp(href?.pattern?.[0] ?? '')
   expect(['/events', '/membership#how-to-join'].every((path) => pattern.test(path))).toBe(true)
   expect(
-    ['https://example.com', '//example.com', 'events'].some((path) => pattern.test(path)),
+    ['https://example.com', '//example.com', '/\\example.com', 'events'].some((path) =>
+      pattern.test(path),
+    ),
   ).toBe(false)
 })
 
