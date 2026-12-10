@@ -22,11 +22,11 @@ it('hides the icons from screen readers', () => {
     expect(svg).toHaveAttribute('aria-hidden', 'true')
 })
 
-it('turns its text and icon tiles light in a Band', () => {
+it('turns its text light and its icons gold in a Band', () => {
   render(<InBand />)
   const item = within(screen.getByRole('list')).getAllByRole('listitem')[0]
   expect(within(item).getByRole('heading')).toHaveClass('text-current')
-  expect(item.querySelector('span')).toHaveClass('bg-primary-hover', 'text-on-primary')
+  expect(item.querySelector('span')).toHaveClass('bg-primary-hover', 'text-accent')
   expect(within(item).getByText(/bag tag numbers/).parentElement).toHaveClass(
     'text-on-primary-muted',
   )

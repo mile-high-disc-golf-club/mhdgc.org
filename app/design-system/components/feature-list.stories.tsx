@@ -57,7 +57,7 @@ export const Default: Story = {}
 // One column.
 export const Phone: Story = { globals: { viewport: { value: 'mobile', isRotated: false } } }
 
-// In a Band, as on the Home page: light text and icons on navy.
+// In a Band, as on the Home page: light text and gold icons on navy.
 export const InBand: Story = {
   args: { on: 'band' },
   render: (args) => (

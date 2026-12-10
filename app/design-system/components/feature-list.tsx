@@ -11,14 +11,15 @@ export interface Feature {
 // The tile behind each icon and the description's color, on the page or in a Band.
 const tones = {
   page: { tile: 'bg-primary-soft text-primary-ink', description: 'text-ink-muted' },
-  band: { tile: 'bg-primary-hover text-on-primary', description: 'text-on-primary-muted' },
+  // In a Band, the icons are the gold accent, so they stand out from the white titles.
+  band: { tile: 'bg-primary-hover text-accent', description: 'text-on-primary-muted' },
 }
 
 /**
  * A few things in a grid, each with an icon in a tinted tile, a title and a line or two
  * about it, such as what the club does. Lighter than a grid of Cards: no box around each
  * one. `heading` is each title's level under the section's own heading. `on` says what
- * it sits on: the page, or a Band, where its text and icons turn light.
+ * it sits on: the page, or a Band, where its text turns light and its icons gold.
  */
 export function FeatureList({
   features,
