@@ -20,6 +20,8 @@ export interface ContentFeature {
   icon: string
   title: string
   description: string
+  /** A call to action after the description: its text, and a path on the site. */
+  link?: { text: string; href: string }
 }
 
 export interface BoardMember {

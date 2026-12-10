@@ -26,6 +26,13 @@ const pageSchema = z.strictObject({
         }),
         title: text,
         description: text,
+        // A call to action after the description, to a page on the site.
+        link: z
+          .strictObject({
+            text,
+            href: z.string().regex(/^\/(?!\/)/, 'Use a path on the site, such as /events'),
+          })
+          .optional(),
       }),
     )
     .min(1)

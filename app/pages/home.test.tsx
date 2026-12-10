@@ -26,6 +26,19 @@ test('leads with the wordmark as the heading, then the section headings and acti
   ])
 })
 
+test('ends activities with a link to the page behind them', () => {
+  render(<Default />)
+  const activities = within(screen.getByRole('region', { name: 'What We Do' }))
+  expect(
+    activities.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')]),
+  ).toEqual([
+    ['How tag matches work', '/membership#how-tag-matches-work'],
+    ['See upcoming tournaments', '/events?cal=tournaments'],
+    ['Become a member', '/membership#how-to-join'],
+    ['Donate to the fundraiser', '/donate'],
+  ])
+})
+
 test('links visitors to events, membership anchors and the Facebook group', () => {
   render(<Default />)
   expect(screen.getByRole('link', { name: 'Club Tags Work' })).toHaveAttribute(
@@ -40,9 +53,7 @@ test('links visitors to events, membership anchors and the Facebook group', () =
     'href',
     'https://www.facebook.com/groups/mhdgc/',
   )
-  expect(screen.getAllByRole('link', { name: 'Events' })).toHaveLength(2)
-  expect(screen.getByRole('link', { name: 'Membership' })).toHaveAttribute('href', '/membership')
-  expect(screen.getByRole('link', { name: 'Donate' })).toHaveAttribute('href', '/donate')
+  expect(screen.getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/events')
   expect(screen.getAllByRole('button', { name: /^Play:/ })).toHaveLength(2)
   expect(document.querySelector('iframe')).toBeNull()
 })

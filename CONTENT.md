@@ -29,7 +29,10 @@ Do, and `home-involved.md` for Get Involved. The activities are in
 `home-activities.md`'s front matter, under `features`. Each starts with `- icon:`,
 then `title:` and `description:` on their own lines, indented to line up with
 `icon`. The icon is a name from `app/design-system/components/icons.ts`, such as
-`tag` or `trophy`. A name that isn't there fails the checks. The About page also reads its Markdown;
+`tag` or `trophy`. A name that isn't there fails the checks. An activity can end
+with a link: add `link:`, then `text:` and `href:` on their own lines, indented two
+more spaces. `href` is a path on the site, such as `/events` or
+`/membership#how-to-join`. The About page also reads its Markdown;
 its full copy and board display come in issue #13.
 Membership reads `membership.md` for the bag tag explainer and pools,
 `membership-join.md` for the How to Join card, and `membership-matches.md` for

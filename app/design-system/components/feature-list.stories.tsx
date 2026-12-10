@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Band } from './band'
 import { FeatureList } from './feature-list'
+import { textLinkClasses } from './text'
 import { Text } from './text'
 
 const meta = {
@@ -73,4 +74,20 @@ export const InBand: Story = {
 export const InBandOnPhone: Story = {
   ...InBand,
   globals: { viewport: { value: 'mobile', isRotated: false } },
+}
+
+// Each ending with a link to read more, as on the Home page. Links in a Band are light.
+export const WithActions: Story = {
+  ...InBand,
+  args: {
+    on: 'band',
+    features: meta.args.features.map((feature) => ({
+      ...feature,
+      action: (
+        <a href="#more" className={textLinkClasses({ standalone: true })}>
+          <Text.Link>Read more about {feature.title}</Text.Link>
+        </a>
+      ),
+    })),
+  },
 }

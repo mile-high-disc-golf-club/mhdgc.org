@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 
 import * as stories from './feature-list.stories'
 
-const { Default, InBand } = composeStories(stories)
+const { Default, InBand, WithActions } = composeStories(stories)
 
 it('lists each feature with its title as a heading and its description', () => {
   render(<Default />)
@@ -30,4 +30,10 @@ it('turns its text light and its icons gold in a Band', () => {
   expect(within(item).getByText(/bag tag numbers/).parentElement).toHaveClass(
     'text-on-primary-muted',
   )
+})
+
+it('ends each feature with its action', () => {
+  render(<WithActions />)
+  const items = within(screen.getByRole('list')).getAllByRole('listitem')
+  expect(within(items[1]).getByRole('link')).toHaveTextContent('Read more about Tournaments')
 })

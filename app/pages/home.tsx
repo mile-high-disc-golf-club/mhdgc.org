@@ -1,12 +1,12 @@
 import { wordmarkUrl } from '~/brand'
-import { ButtonLink, EventCard, ResponsiveImage, YouTubeEmbed } from '~/components'
-import type { ContentImage, ContentPage } from '~/content'
-import { Band, type Feature, FeatureList, LoadingRegion, Prose, Text } from '~/design-system'
+import { EventCard, ResponsiveImage, TextLink, YouTubeEmbed } from '~/components'
+import type { ContentFeature, ContentImage, ContentPage } from '~/content'
+import { Band, FeatureList, type IconName, LoadingRegion, Prose, Text } from '~/design-system'
 import { type Calendar, type EventsState, nextEvents } from '~/lib'
 
 export interface HomePageProps {
   welcome: ContentPage
-  activities: { title: string; features: Feature[] }
+  activities: { title: string; features: (ContentFeature & { icon: IconName })[] }
   involved: ContentPage
   course: ContentImage
   classic: ContentImage
@@ -61,20 +61,17 @@ export function HomePage({
           <Text.H2 id="activities" color="current">
             {activities.title}
           </Text.H2>
-          <FeatureList features={activities.features} on="band" />
-          {/* The same width each, the widest label's. On phones they stack. All
-              secondary, since a primary button is the band's own navy. */}
-          <div className="grid gap-3 sm:w-fit sm:grid-cols-3">
-            <ButtonLink to="/events" variant="secondary">
-              Events
-            </ButtonLink>
-            <ButtonLink to="/membership" variant="secondary">
-              Membership
-            </ButtonLink>
-            <ButtonLink to="/donate" variant="secondary">
-              Donate
-            </ButtonLink>
-          </div>
+          <FeatureList
+            features={activities.features.map(({ link, ...feature }) => ({
+              ...feature,
+              action: link && (
+                <TextLink to={link.href} standalone>
+                  {link.text}
+                </TextLink>
+              ),
+            }))}
+            on="band"
+          />
         </Band>
       </div>
       <section aria-labelledby="involved" className="flex flex-col gap-4">

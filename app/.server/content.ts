@@ -1,6 +1,7 @@
 import { content } from 'virtual:repo-content'
 
-import type { Feature } from '~/design-system'
+import type { ContentFeature } from '~/content'
+import type { IconName } from '~/design-system'
 import type { Calendar } from '~/lib'
 
 export function readPage(slug: string) {
@@ -35,5 +36,5 @@ export function readCalendars() {
 export function readFeatures(slug: string) {
   const { features } = readPage(slug)
   if (!features) throw new Error(`Content page ${slug} has no features`)
-  return features as Feature[]
+  return features as (ContentFeature & { icon: IconName })[]
 }

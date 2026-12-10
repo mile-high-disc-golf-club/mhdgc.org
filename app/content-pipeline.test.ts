@@ -129,16 +129,25 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
         'features:\n  - icon: flag\n    title: T\n    description: D\nogImage',
       ),
       page.replace('ogImage', 'features:\n  - icon: tag\n    title: T\nogImage'),
+      page.replace(
+        'ogImage',
+        'features:\n  - icon: tag\n    title: T\n    description: D\n    link:\n      text: L\n      href: https://example.com\nogImage',
+      ),
     ]) {
       await writeFile(pagePath, invalid)
       await expect(compileContent(root, { images: 'remote' })).rejects.toThrow()
     }
-    const feature = { icon: 'tag', title: 'Tags', description: 'Weekly rounds' }
+    const feature = {
+      icon: 'tag',
+      title: 'Tags',
+      description: 'Weekly rounds',
+      link: { text: 'See the rounds', href: '/events?cal=tags' },
+    }
     await writeFile(
       pagePath,
       page.replace(
         'ogImage',
-        'features:\n  - icon: tag\n    title: Tags\n    description: Weekly rounds\nogImage',
+        'features:\n  - icon: tag\n    title: Tags\n    description: Weekly rounds\n    link:\n      text: See the rounds\n      href: /events?cal=tags\nogImage',
       ),
     )
     expect((await compileContent(root, { images: 'remote' })).data.pages.test.features).toEqual([
