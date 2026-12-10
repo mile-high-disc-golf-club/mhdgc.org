@@ -13,10 +13,23 @@ import { eventColors } from './app/design-system/theme/colors.ts'
 import { contentAssetsOrigin } from './shared/content-assets.ts'
 
 const text = z.string().trim().min(1)
-const pageSchema = z.strictObject({
+// A photo's path in the repository, as the CMS stores it (public/admin/config.yml),
+// such as /content/images/board/jane-doe.jpg. Parsed to its path inside
+// content/images, such as board/jane-doe.jpg, the key in `images`.
+const imagesFolder = '/content/images/'
+const repositoryImage = z
+  .string()
+  .startsWith(
+    imagesFolder,
+    `Use a path in ${imagesFolder}, such as ${imagesFolder}board/jane-doe.jpg`,
+  )
+  .transform((path) => path.slice(imagesFolder.length))
+export const pageSchema = z.strictObject({
   title: text,
   description: text,
   ogImage: text.optional(),
+  // A page's main photo and its alt text, such as the Home page's course photo.
+  photo: z.strictObject({ src: repositoryImage, alt: text }).optional(),
   // A page that lists a few things with an icon each, such as the Home page's What We Do.
   features: z
     .array(
@@ -38,17 +51,6 @@ const pageSchema = z.strictObject({
     .min(1)
     .optional(),
 })
-// A photo's path in the repository, as the CMS stores it (public/admin/config.yml),
-// such as /content/images/board/jane-doe.jpg. Parsed to its path inside
-// content/images, such as board/jane-doe.jpg, the key in `images`.
-const imagesFolder = '/content/images/'
-const repositoryImage = z
-  .string()
-  .startsWith(
-    imagesFolder,
-    `Use a path in ${imagesFolder}, such as ${imagesFolder}board/jane-doe.jpg`,
-  )
-  .transform((path) => path.slice(imagesFolder.length))
 // The fields #13 needs: roles may be empty; tenure is one or more lines. The CMS
 // edits this file too, so its fields in public/admin/config.yml must match. It
 // leaves out an empty roles list, so a missing one means no roles.
@@ -275,6 +277,7 @@ export async function compileContent(root: string, { images }: { images: ImageMo
       title: meta.title,
       description: meta.description,
       ...(meta.ogImage ? { ogImage: image(meta.ogImage) } : {}),
+      ...(meta.photo ? { photo: { image: image(meta.photo.src), alt: meta.photo.alt } } : {}),
       ...(meta.features ? { features: meta.features } : {}),
       html: await markdown.parse(content),
     }

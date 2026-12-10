@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../../node_modules/@sveltia/cms/schema/sveltia-cms.json
 # Sveltia CMS, at /admin (issue #60). Docs: https://sveltiacms.app/en/docs
-# Each collection edits a file in content/, so its fields must match that file's
-# schema in content.config.ts. cms.config.test.ts checks they do.
+# Each collection edits files in content/, so its fields must match their
+# schemas in content.config.ts. cms.config.test.ts checks they do.
 
 backend:
   name: github
@@ -74,3 +74,120 @@ collections:
                 # The formats the image pipeline accepts (content.config.ts).
                 accept: image/jpeg,image/png,image/webp,image/avif
                 hint: A JPEG, PNG, WebP or AVIF original that the club has permission to publish.
+
+  # The Home page's three content files (content/pages/home*.md). Their fields
+  # follow pageSchema in content.config.ts, in the order the files list them.
+  # The Markdown editor offers only what the build renders: no images, HTML or
+  # headings.
+  - name: home
+    label: Home page
+    icon: home
+    files:
+      - name: welcome
+        label: Welcome
+        file: content/pages/home.md
+        fields:
+          - name: title
+            label: Title
+            widget: string
+            readonly: true
+            hint: Not shown on the page, where the club's wordmark is the heading.
+          - name: description
+            label: Search description
+            widget: text
+            hint: Shown in search results and link previews of the Home page.
+          - name: photo
+            label: Photo
+            widget: object
+            hint: Shown beside the welcome.
+            fields:
+              - name: src
+                label: Image
+                widget: image
+                media_folder: /content/images/home
+                public_folder: /content/images/home
+                # The formats the image pipeline accepts (content.config.ts).
+                accept: image/jpeg,image/png,image/webp,image/avif
+                hint: A JPEG, PNG, WebP or AVIF original that the club has permission to publish.
+              - name: alt
+                label: Alt text
+                widget: string
+                hint: What the photo shows, for people who can't see it.
+          - name: body
+            label: Welcome text
+            widget: richtext
+            buttons: [bold, italic, link]
+            editor_components: []
+      - name: activities
+        label: What We Do
+        file: content/pages/home-activities.md
+        fields:
+          - name: title
+            label: Section heading
+            widget: string
+          - name: description
+            label: Description
+            widget: string
+            readonly: true
+            hint: Not shown on the site.
+          - name: features
+            label: Activities
+            label_singular: Activity
+            widget: list
+            min: 1
+            summary: '{{title}}'
+            collapsed: true
+            hint: Shown as cards in this order. Drag to reorder.
+            fields:
+              - name: icon
+                label: Icon
+                widget: select
+                # Names from app/design-system/components/icons.ts. Ask a
+                # developer to add an icon that isn't here.
+                options:
+                  - { label: Bag tag, value: tag }
+                  - { label: Bag tags, value: tags }
+                  - { label: Trophy, value: trophy }
+                  - { label: Group of people, value: users-group }
+                  - { label: School, value: school }
+                  - { label: Heart and handshake, value: heart-handshake }
+                  - { label: Shovel, value: shovel }
+                  - { label: Calendar, value: calendar }
+                  - { label: Map pin, value: location }
+              - name: title
+                label: Title
+                widget: string
+              - name: description
+                label: Description
+                widget: text
+              - name: link
+                label: Link
+                widget: object
+                required: false
+                hint: An optional link after the description, to a page on this site.
+                fields:
+                  - name: text
+                    label: Link text
+                    widget: string
+                  - name: href
+                    label: Path
+                    widget: string
+                    pattern: ['^/(?!/)', 'Use a path on the site, such as /events']
+                    hint: Such as /events or /membership#how-to-join.
+      - name: involved
+        label: Get Involved
+        file: content/pages/home-involved.md
+        fields:
+          - name: title
+            label: Section heading
+            widget: string
+          - name: description
+            label: Description
+            widget: string
+            readonly: true
+            hint: Not shown on the site.
+          - name: body
+            label: Text
+            widget: richtext
+            buttons: [bold, italic, link, bulleted-list, numbered-list]
+            editor_components: []

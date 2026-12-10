@@ -1,5 +1,5 @@
 import { contentAssetsOrigin } from '~/../shared/content-assets'
-import { readCalendars, readFeatures, readImage, readPage } from '~/.server'
+import { readCalendars, readFeatures, readImage, readPage, readPhoto } from '~/.server'
 import { useEvents } from '~/lib'
 import { HomePage } from '~/pages/home'
 import { pageMeta } from '~/seo'
@@ -18,7 +18,7 @@ export function loader() {
       features: readFeatures('home-activities'),
     },
     involved: readPage('home-involved'),
-    course: readImage('home/course.jpg'),
+    photo: readPhoto('home'),
     classic: readImage('videos/bypfs7tfhni.jpg'),
     challenge: readImage('videos/f2dkiwxatsy.jpg'),
     calendars: readCalendars(),

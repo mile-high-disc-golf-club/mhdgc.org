@@ -1,6 +1,6 @@
 import { wordmarkUrl } from '~/brand'
 import { EventCard, ResponsiveImage, TextLink, YouTubeEmbed } from '~/components'
-import type { ContentFeature, ContentImage, ContentPage } from '~/content'
+import type { ContentFeature, ContentImage, ContentPage, ContentPhoto } from '~/content'
 import { FeatureList, type IconName, LoadingRegion, Prose, Text } from '~/design-system'
 import { type Calendar, type EventsState, nextEvents } from '~/lib'
 
@@ -8,7 +8,7 @@ export interface HomePageProps {
   welcome: ContentPage
   activities: { title: string; features: (ContentFeature & { icon: IconName })[] }
   involved: ContentPage
-  course: ContentImage
+  photo: ContentPhoto
   classic: ContentImage
   challenge: ContentImage
   calendars: Calendar[]
@@ -22,7 +22,7 @@ export function HomePage({
   welcome,
   activities,
   involved,
-  course,
+  photo,
   classic,
   challenge,
   calendars,
@@ -46,8 +46,8 @@ export function HomePage({
           <Prose html={welcome.html} />
         </div>
         <ResponsiveImage
-          image={course}
-          alt="Disc golf basket among evergreen trees, with gondolas and mountains beyond"
+          image={photo.image}
+          alt={photo.alt}
           sizes="(min-width: 768px) 480px, 100vw"
           loading="eager"
           fetchPriority="high"

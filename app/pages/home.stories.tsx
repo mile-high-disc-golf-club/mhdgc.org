@@ -14,19 +14,23 @@ import type { Calendar } from '~/lib'
 import { HomePage, type HomePageProps } from './home'
 
 const activitiesPage = page(activities)
+const welcomePage = page(welcome, {
+  '/content/images/home/course.jpg': { src: course, width: 1280, height: 891, sources: [] },
+})
 
 const meta = {
   title: 'Pages/Home',
   component: HomePage,
   args: {
-    welcome: page(welcome),
+    welcome: welcomePage,
     // content.config.ts checks the icons when the site builds.
     activities: {
       title: activitiesPage.title,
       features: (activitiesPage.features ?? []) as HomePageProps['activities']['features'],
     },
     involved: page(involved),
-    course: { src: course, width: 1280, height: 891, sources: [] },
+    // home.md's photo, which the route reads with readPhoto.
+    photo: welcomePage.photo as HomePageProps['photo'],
     classic: { src: classic, width: 1280, height: 720, sources: [] },
     challenge: { src: challenge, width: 1280, height: 720, sources: [] },
     // content.config.ts checks the icons and colors when the site builds.

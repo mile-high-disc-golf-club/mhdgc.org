@@ -29,6 +29,13 @@ export function readCalendars() {
   return content.calendars as Calendar[]
 }
 
+/** A page's main `photo`, for a page whose layout needs one, such as Home. */
+export function readPhoto(slug: string) {
+  const { photo } = readPage(slug)
+  if (!photo) throw new Error(`Content page ${slug} has no photo`)
+  return photo
+}
+
 /**
  * A page's `features`, such as the Home page's activities. content.config.ts has checked
  * each icon against the design system, so they narrow safely.

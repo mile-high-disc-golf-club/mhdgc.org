@@ -10,8 +10,15 @@ export interface ContentPage {
   title: string
   description: string
   ogImage?: ContentImage
+  photo?: ContentPhoto
   features?: ContentFeature[]
   html: string
+}
+
+/** A page's main photo, such as the Home page's course photo, with its alt text. */
+export interface ContentPhoto {
+  image: ContentImage
+  alt: string
 }
 
 /** One of a page's `features`, such as an activity in the Home page's What We Do. */
