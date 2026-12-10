@@ -1,6 +1,8 @@
 import { composeStories } from '@storybook/react-vite'
-import { fireEvent, render, screen, within } from '@testing-library/react'
-import { expect, test } from 'vitest'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
+import { expect, test, vi } from 'vitest'
 
 import * as stories from './blog.stories'
 
@@ -45,6 +47,32 @@ test('shows posts in any of several picked categories', () => {
   expect(chip('Videos')).toHaveAttribute('aria-pressed', 'true')
   expect(chip('Samples')).toHaveAttribute('aria-pressed', 'true')
   expect(postTitles()).toHaveLength(4)
+})
+
+test('hydrates a link to a filtered view without a mismatch, then filters', async () => {
+  // The prerendered HTML has every post and no chip pressed, whatever the query.
+  const html = renderToString(<Filtered />)
+  const container = document.createElement('div')
+  container.innerHTML = html
+  document.body.append(container)
+  expect(container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(0)
+  expect(container.querySelectorAll('ul[aria-label="Posts"] > li')).toHaveLength(4)
+
+  try {
+    const onRecoverableError = vi.fn()
+    const root = await act(() => hydrateRoot(container, <Filtered />, { onRecoverableError }))
+    try {
+      expect(onRecoverableError).not.toHaveBeenCalled()
+      expect(chip('Videos')).toHaveAttribute('aria-pressed', 'true')
+      expect(postTitles()).toHaveLength(2)
+    } finally {
+      act(() => {
+        root.unmount()
+      })
+    }
+  } finally {
+    container.remove()
+  }
 })
 
 test('filters when a chip is pressed, and shows everything again when it is unpressed', () => {

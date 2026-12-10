@@ -140,7 +140,11 @@ const youtubeId = z
 const postDate = z
   .union([z.date(), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date such as 2026-12-10')])
   .transform((value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value))
-  .refine((value) => !Number.isNaN(Date.parse(value)), 'Use a real date')
+  // Some engines roll 2026-02-31 over to March, so the date must survive a round trip.
+  .refine((value) => {
+    const date = new Date(`${value}T00:00:00Z`)
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+  }, 'Use a real date')
 // One blog post's front matter (content/blog/<slug>.md). Its body is the post. The CMS
 // edits these files too, so its fields in public/admin/config.yml must match.
 export const postSchema = z.strictObject({
@@ -429,7 +433,9 @@ export function postExcerpt(markdown: Marked, content: string, max = 200) {
     .trim()
   if (text.length <= max) return text
   const cut = text.slice(0, max - 1)
-  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:.]+$/, '')}…`
+  // At the last space, unless there's none to cut at, as in a long link.
+  const space = cut.lastIndexOf(' ')
+  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.]+$/, '')}…`
 }
 
 /** Node-only Vite plugin: the Worker receives JSON and the client receives HTML. */

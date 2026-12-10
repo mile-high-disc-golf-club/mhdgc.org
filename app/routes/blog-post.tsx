@@ -2,6 +2,7 @@ import { data } from 'react-router'
 
 import { contentAssetsOrigin } from '~/../shared/content-assets'
 import { readPost } from '~/.server'
+import { postImage } from '~/lib'
 import { BlogPostPage } from '~/pages/blog-post'
 import { NotFoundPage } from '~/pages/not-found'
 import { pageMeta } from '~/seo'
@@ -22,12 +23,7 @@ export function loader({ params }: Route.LoaderArgs) {
 export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
   const { post } = loaderData
   if (!post) return [{ title: pageTitle('Page not found') }, { name: 'robots', content: 'noindex' }]
-  const ogImage =
-    post.media?.type === 'video'
-      ? post.media.thumbnail
-      : post.media?.type === 'photos'
-        ? post.media.photos[0].image
-        : undefined
+  const ogImage = postImage(post.media)
   return pageMeta(`/blog/${post.slug}`, {
     title: post.title,
     description: post.excerpt,

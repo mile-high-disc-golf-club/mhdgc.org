@@ -1,6 +1,6 @@
 // The blog's `?category=` filter and post dates. Pure functions, so the page and its
 // tests share them.
-import type { BlogPost, PostSummary } from '~/content'
+import type { BlogPost, ContentImage, PostMedia, PostSummary } from '~/content'
 
 /**
  * The categories picked in `?category=videos,tournaments`, in `available`'s order.
@@ -56,14 +56,18 @@ export function postDate(date: string): string {
   return postDateFormat.format(new Date(`${date}T00:00:00Z`))
 }
 
-// A post as a card shows it, without its body: the video's thumbnail or the first
-// photo leads the card.
+// The image that stands for a post, on its card and in link previews: the video's
+// thumbnail or the first photo.
+export function postImage(media: PostMedia | undefined): ContentImage | undefined {
+  if (media?.type === 'video') return media.thumbnail
+  if (media?.type === 'photos') return media.photos[0].image
+  return undefined
+}
+
+// A post as a card shows it, without its body.
 export function postSummary(post: BlogPost): PostSummary {
   const { slug, title, date, author, categories, excerpt, media } = post
   const summary = { slug, title, date, author, categories, excerpt }
-  if (media?.type === 'video')
-    return { ...summary, thumbnail: { image: media.thumbnail, video: true } }
-  if (media?.type === 'photos')
-    return { ...summary, thumbnail: { image: media.photos[0].image, video: false } }
-  return summary
+  const image = postImage(media)
+  return image ? { ...summary, thumbnail: { image, video: media?.type === 'video' } } : summary
 }

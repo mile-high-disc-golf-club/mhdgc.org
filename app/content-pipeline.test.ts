@@ -302,6 +302,13 @@ test('compiles blog posts newest first, with their categories and media; rejects
     expect(third.excerpt).toMatch(/^word( word)+…$/)
     expect(third.excerpt.length).toBeLessThanOrEqual(200)
     expect(data.posts[1].media).toBeUndefined()
+    // A first paragraph with no space to cut at, such as a long link, is cut short.
+    await writeFile(join(root, 'blog', 'plain.md'), plain.replace('Text', 'x'.repeat(300)))
+    const long = (await compileContent(root, { images: 'remote' })).data.posts.find(
+      ({ slug }) => slug === 'plain',
+    )
+    expect(long?.excerpt).toBe(`${'x'.repeat(199)}…`)
+    await writeFile(join(root, 'blog', 'plain.md'), plain)
     expect(data.blogCategories.map(({ slug }) => slug)).toEqual(['videos', 'tournament-news'])
 
     for (const url of ['https://www.youtube.com/watch?v=BYpfS7tfhNI', 'BYpfS7tfhNI']) {
@@ -313,6 +320,7 @@ test('compiles blog posts newest first, with their categories and media; rejects
       video.replace('title: A video\n', ''),
       video.replace('author: Test Author\n', ''),
       video.replace('date: 2026-12-10', 'date: December 10'),
+      video.replace('date: 2026-12-10', "date: '2026-02-31'"),
       video.replace('[tournament-news, videos]', '[]'),
       video.replace('[tournament-news, videos]', '[news]'),
       video.replace('https://youtu.be/BYpfS7tfhNI?si=share', 'https://vimeo.com/123'),

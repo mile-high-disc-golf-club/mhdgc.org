@@ -4,7 +4,8 @@ import { IconButton } from './icon-button'
 import { Text } from './text'
 
 const dialogPanel = 'max-h-[85dvh] max-w-none rounded-2xl'
-// `wide` is for a dialog that shows something big, such as a photo.
+// `wide` is for a dialog that shows something big, such as a photo. The responsive
+// variant repeats these widths with `lg:` in full below, so Tailwind finds the classes.
 const dialogWidths = {
   default: 'w-[min(32rem,calc(100vw-2rem))]',
   wide: 'w-[min(64rem,calc(100vw-2rem))]',

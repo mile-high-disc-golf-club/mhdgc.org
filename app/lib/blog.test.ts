@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
-import { categoryLink, filterPosts, parseCategories, postDate, toggleCategory } from './blog'
+import { blogPosts, photosPost, textPost, videoPost } from '~/blog.fixtures'
+
+import {
+  categoryLink,
+  filterPosts,
+  parseCategories,
+  postDate,
+  postImage,
+  postSummary,
+  toggleCategory,
+} from './blog'
 
 const available = ['videos', 'tournaments', 'news']
 const category = (slug: string) => ({ name: slug, slug })
@@ -43,5 +53,28 @@ describe('postDate', () => {
   it('shows the calendar date in any time zone', () => {
     expect(postDate('2026-12-10')).toBe('December 10, 2026')
     expect(postDate('2027-01-01')).toBe('January 1, 2027')
+  })
+})
+
+describe('postImage and postSummary', () => {
+  it("lead with the video's thumbnail or the first photo", () => {
+    expect(videoPost.media?.type).toBe('video')
+    expect(postImage(videoPost.media)).toBe(
+      videoPost.media?.type === 'video' ? videoPost.media.thumbnail : undefined,
+    )
+    expect(postSummary(videoPost).thumbnail?.video).toBe(true)
+    expect(postImage(photosPost.media)).toBe(
+      photosPost.media?.type === 'photos' ? photosPost.media.photos[0].image : undefined,
+    )
+    expect(postSummary(photosPost).thumbnail?.video).toBe(false)
+    expect(postImage(textPost.media)).toBeUndefined()
+    expect(postSummary(textPost)).not.toHaveProperty('thumbnail')
+  })
+
+  it('leave the body and media out of a summary', () => {
+    for (const post of blogPosts) {
+      expect(postSummary(post)).not.toHaveProperty('html')
+      expect(postSummary(post)).not.toHaveProperty('media')
+    }
   })
 })

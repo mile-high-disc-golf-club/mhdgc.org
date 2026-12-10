@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 import { PostCard } from '~/components'
 import type { BlogCategory, PostSummary } from '~/content'
 import { Prose, Text, ToggleChip } from '~/design-system'
-import { filterPosts, parseCategories, toggleCategory } from '~/lib'
+import { filterPosts, parseCategories, toggleCategory, useHydrated } from '~/lib'
 
 export interface BlogPageProps {
   title: string
@@ -16,12 +16,14 @@ export interface BlogPageProps {
 /**
  * Every post as a card, newest first, with a chip per category to filter them. Picked
  * categories are in `?category=`, so a filtered view can be shared. None picked shows
- * every post, as the prerendered page does.
+ * every post, as the prerendered page does. The HTML has no query, so a link to a
+ * filtered view shows every post until hydration, then filters.
  */
 export function BlogPage({ title, html, categories, posts }: BlogPageProps) {
   const [params, setParams] = useSearchParams()
+  const hydrated = useHydrated()
   const available = categories.map(({ slug }) => slug)
-  const picked = parseCategories(params, available)
+  const picked = hydrated ? parseCategories(params, available) : []
   const shown = filterPosts(posts, picked)
   // Only categories with posts get a chip.
   const used = categories.filter((category) =>
