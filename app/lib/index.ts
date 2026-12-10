@@ -2,11 +2,13 @@ export {
   addDays,
   type Calendar,
   calendarsParam,
+  type DayEvent,
   type DayGroup,
   dayHeading,
   dayParts,
   denverDay,
   eventDays,
+  eventLink,
   type EventsView,
   eventTime,
   googleCalendarUrl,
@@ -19,6 +21,7 @@ export {
   monthEvents,
   monthLabel,
   monthWeeks,
+  nextEvents,
   parseCalendars,
   parseView,
   startTime,
@@ -27,4 +30,5 @@ export {
   upcomingEvents,
   webcalUrl,
 } from './events'
+export { type EventsState, useEvents } from './use-events'
 export { loadBeacon, webAnalyticsBeacon } from './web-analytics'

@@ -1,6 +1,7 @@
 export { Badge, type BadgeTone } from './badge'
 export { Button, buttonClasses, type ButtonVariant } from './button'
 export { Card } from './card'
+export { type Feature, FeatureList } from './feature-list'
 export { Icon, type IconColor, type IconSize } from './icon'
 export { IconButton, iconButtonClasses, type IconButtonSize } from './icon-button'
 export type { IconName } from './icons'

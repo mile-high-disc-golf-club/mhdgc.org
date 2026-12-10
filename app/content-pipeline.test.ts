@@ -70,6 +70,7 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
     expect(Object.keys(data.images)).toEqual(['board/logo.png', 'photo.png'])
     expect(data.board[0].photo).toBe('board/logo.png')
     expect(data.calendars).toEqual([calendar])
+    expect(data.pages.test.features).toBeUndefined()
     expect(data.images['photo.png'].sources.map((source) => source.type)).toEqual([
       'image/avif',
       'image/webp',
@@ -122,10 +123,37 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
       `${page}\n![photo](https://example.com/photo.jpg)`,
       `${page}\n[bad](javascript:alert(1))`,
       `${page}\n# Wrong heading`,
+      page.replace('ogImage', 'features: []\nogImage'),
+      page.replace(
+        'ogImage',
+        'features:\n  - icon: flag\n    title: T\n    description: D\nogImage',
+      ),
+      page.replace('ogImage', 'features:\n  - icon: tag\n    title: T\nogImage'),
+      page.replace(
+        'ogImage',
+        'features:\n  - icon: tag\n    title: T\n    description: D\n    link:\n      text: L\n      href: https://example.com\nogImage',
+      ),
     ]) {
       await writeFile(pagePath, invalid)
       await expect(compileContent(root, { images: 'remote' })).rejects.toThrow()
     }
+    const feature = {
+      icon: 'tag',
+      title: 'Tags',
+      description: 'Weekly rounds',
+      link: { text: 'See the rounds', href: '/events?cal=tags' },
+    }
+    await writeFile(
+      pagePath,
+      page.replace(
+        'ogImage',
+        'features:\n  - icon: tag\n    title: Tags\n    description: Weekly rounds\n    link:\n      text: See the rounds\n      href: /events?cal=tags\nogImage',
+      ),
+    )
+    expect((await compileContent(root, { images: 'remote' })).data.pages.test.features).toEqual([
+      feature,
+    ])
+    await writeFile(pagePath, page)
     await writeFile(boardPath, '{invalid json')
     await expect(compileContent(root, { images: 'remote' })).rejects.toThrow()
     await writeFile(boardPath, '[]')

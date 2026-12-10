@@ -208,6 +208,15 @@ test.each(['SharedEvent', 'SharedEventInMonth', 'SharedEventWithText'] as const)
     expect(screen.getByRole('button', { name: 'Tournament', pressed: false })).toBeInTheDocument()
   },
 )
+test('opens the event an EventCard links to, with every calendar shown', () => {
+  const { LinkedFromCard } = composeStories(stories)
+  render(<LinkedFromCard />)
+  const dialog = screen.getByRole('dialog', { name: 'High Plains Challenge' })
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Tournament', pressed: true })).toBeInTheDocument()
+})
+
 test('shows a missing shared event and lets the visitor close it', () => {
   const { MissingEvent } = composeStories(stories)
   render(<MissingEvent />)

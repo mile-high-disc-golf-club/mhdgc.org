@@ -10,7 +10,18 @@ export interface ContentPage {
   title: string
   description: string
   ogImage?: ContentImage
+  features?: ContentFeature[]
   html: string
+}
+
+/** One of a page's `features`, such as an activity in the Home page's What We Do. */
+export interface ContentFeature {
+  /** An icon from the design system's `icons.ts`, checked like a calendar's. */
+  icon: string
+  title: string
+  description: string
+  /** A call to action after the description: its text, and a path on the site. */
+  link?: { text: string; href: string }
 }
 
 export interface BoardMember {

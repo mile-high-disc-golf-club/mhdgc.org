@@ -105,6 +105,34 @@ export function upcomingEvents(
   return { groups, more }
 }
 
+export interface DayEvent {
+  day: string
+  event: CalendarEvent
+}
+
+/**
+ * The next event on each of `calendars`, in date order, for the Home page. Like the
+ * list, an event that started before today is under today. Cancelled events are left
+ * out, so a calendar's next event is one that's going ahead. A calendar with no
+ * upcoming events has no entry.
+ */
+export function nextEvents(
+  events: CalendarEvent[],
+  { now, calendars }: { now: Date; calendars: string[] },
+): DayEvent[] {
+  const today = denverDay(now)
+  const wanted = new Set(calendars)
+  const next: DayEvent[] = []
+  for (const event of events
+    .filter((event) => !event.cancelled && !hasEnded(event, now))
+    .sort(compareEvents)) {
+    if (!wanted.delete(event.calendar)) continue
+    const first = eventDays(event).first
+    next.push({ day: first < today ? today : first, event })
+  }
+  return next
+}
+
 // `YYYY-MM` for the months the grid shows, starting with the current one.
 export function gridMonthList(now: Date, count = gridMonths): string[] {
   const [year = 0, month = 1] = denverDay(now).split('-').map(Number)
@@ -156,6 +184,12 @@ export function parseCalendars(params: URLSearchParams, available: string[]): st
   if (value === null) return available
   const asked = new Set(value.split(','))
   return available.filter((slug) => asked.has(slug))
+}
+
+// The link to an event on the Events page, which opens its overlay, as EventCard uses
+// it. `linkedEvent` reads the key back.
+export function eventLink(event: CalendarEvent): string {
+  return `/events?${new URLSearchParams({ event: eventKey(event) })}`
 }
 
 /**

@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
-import { eventKey, type EventsResponse } from '~/../shared/api'
+import { eventKey } from '~/../shared/api'
 import { CalendarLabel, EventList, EventMonth, EventOverlay, TextLink } from '~/components'
 import { Button, Icon, LoadingRegion, Notice, Prose, Text, ToggleChip } from '~/design-system'
 import {
   type Calendar,
+  type EventsState,
   type EventsView,
   googleCalendarUrl,
   linkedEvent,
@@ -17,13 +18,6 @@ import {
   webcalUrl,
 } from '~/lib'
 import { socialLinks } from '~/site'
-
-// Events load in the browser, so the prerendered page starts out loading.
-// `now` is when they loaded, which decides what "today" is.
-export type EventsState =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'ready'; response: EventsResponse; now: Date }
 
 export interface EventsPageProps {
   title: string

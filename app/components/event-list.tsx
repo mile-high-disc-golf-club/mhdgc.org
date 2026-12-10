@@ -1,12 +1,12 @@
 import { useId, useState } from 'react'
 
 import type { CalendarEvent } from '~/../shared/api'
-import { Badge, Button, IconButton, Text } from '~/design-system'
-import { type Calendar, type DayGroup, dayHeading, dayParts, eventTime } from '~/lib'
+import { Button, IconButton } from '~/design-system'
+import type { Calendar, DayGroup } from '~/lib'
 
-import { CalendarLabel } from './calendar-label'
 import { EventActions } from './event-actions'
 import { EventDetails } from './event-details'
+import { DateBox, EventSummary } from './event-summary'
 
 /**
  * Upcoming events in date order, each a card with its date in a box on the left. `more`
@@ -78,18 +78,7 @@ function EventItem({
       className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-3 bg-surface px-4 py-3 sm:gap-x-4 sm:rounded-lg sm:border sm:border-line sm:p-4"
     >
       <DateBox day={day} now={now} />
-      <div className="flex min-w-0 flex-col gap-1">
-        <Text numeric color={event.cancelled ? 'muted' : 'ink'}>
-          {event.cancelled ? <s>{eventTime(event)}</s> : eventTime(event)}
-        </Text>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <Text as="h2" size="xl" weight="semibold" color={event.cancelled ? 'muted' : 'ink'}>
-            {event.cancelled ? <s>{event.title}</s> : event.title}
-          </Text>
-          {event.cancelled && <Badge tone="danger">Cancelled</Badge>}
-        </div>
-        <CalendarLabel calendar={calendar} />
-      </div>
+      <EventSummary event={event} calendar={calendar} heading="h2" />
       {/* Points down while closed and up while open. */}
       <span
         data-open={open || undefined}
@@ -132,33 +121,5 @@ function EventItem({
         </div>
       </div>
     </article>
-  )
-}
-
-// The event's date as a tear-off calendar page: "DEC / 8 / Tue". Screen readers get
-// the full date instead, with Today or Tomorrow.
-function DateBox({ day, now }: { day: string; now: Date }) {
-  const { weekday, month, date } = dayParts(day)
-  const { label, relative } = dayHeading(day, now)
-  return (
-    // A fixed size, centered in the row however tall the summary grows. Its three
-    // lines take 4rem, leaving 0.25rem above and below.
-    <div className="flex h-18 w-16 flex-col items-center justify-center rounded-md bg-primary-soft px-1 text-center text-primary-ink">
-      <span className="sr-only">{relative ? `${relative}, ${label}` : label}</span>
-      <div aria-hidden className="flex flex-col items-center">
-        {/* Flex, so the span takes the month's line height rather than the page's. */}
-        <span className="flex uppercase">
-          <Text as="span" size="xs" weight="semibold">
-            {month}
-          </Text>
-        </span>
-        <Text as="span" size="2xl" weight="bold" numeric>
-          {date}
-        </Text>
-        <Text as="span" size="xs">
-          {weekday}
-        </Text>
-      </div>
-    </div>
   )
 }

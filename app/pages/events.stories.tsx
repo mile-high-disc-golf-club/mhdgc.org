@@ -11,7 +11,7 @@ import {
   fixtureNow,
   partialResponse,
 } from '~/events.fixtures'
-import type { Calendar } from '~/lib'
+import { type Calendar, eventLink } from '~/lib'
 
 import { EventsPage } from './events'
 
@@ -84,6 +84,8 @@ export const SharedEvent: Story = {
 export const SharedEventInMonth: Story = {
   parameters: { path: `/events?view=month&cal=board&event=${eventKey(shared)}` },
 }
+// Followed from an EventCard, such as the Home page's Next up: its link, with no `?cal=`.
+export const LinkedFromCard: Story = { parameters: { path: eventLink(shared) } }
 export const SharedEventOnPhone: Story = { ...SharedEvent, globals: phone }
 // A link copied with macOS's share sheet, pasted into the address bar: the share
 // text runs on after the event's key.

@@ -20,6 +20,7 @@ import {
   IconPlayerPlayFilled,
   IconSchool,
   IconShare,
+  IconShovel,
   IconTag,
   IconTagFilled,
   IconTags,
@@ -50,7 +51,8 @@ export const icons = {
   play: { outline: IconPlayerPlay, filled: IconPlayerPlayFilled },
   // Opens a disclosure, such as a `<details>` summary or a nav submenu.
   chevron: { outline: IconChevronDown },
-  // Move to the previous or next page of something, such as a month.
+  // Move to the previous or next page of something, such as a month. `next` also
+  // ends a card that links to more, such as an event on the Home page.
   previous: { outline: IconChevronLeft },
   next: { outline: IconChevronRight },
   // The Events page's views: the upcoming list and the month grid.
@@ -65,6 +67,8 @@ export const icons = {
   'users-group': { outline: IconUsersGroup },
   school: { outline: IconSchool },
   'heart-handshake': { outline: IconHeartHandshake },
+  // Course cleanups and improvements, on the Home page.
+  shovel: { outline: IconShovel },
 } satisfies Record<string, { outline: TablerIcon; filled?: TablerIcon }>
 
 export type IconName = keyof typeof icons

@@ -9,7 +9,7 @@ export const buttonVariants = {
   primary:
     'bg-primary text-on-primary not-disabled:hover:bg-primary-hover not-disabled:active:bg-primary-hover',
   secondary:
-    'border border-line-strong bg-surface not-disabled:hover:bg-surface-hover not-disabled:active:bg-surface-hover',
+    'border border-line-strong bg-surface text-ink not-disabled:hover:bg-surface-hover not-disabled:active:bg-surface-hover',
   ghost: 'not-disabled:hover:bg-surface-hover not-disabled:active:bg-surface-hover',
 }
 

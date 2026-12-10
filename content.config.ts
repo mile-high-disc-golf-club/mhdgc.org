@@ -17,6 +17,26 @@ const pageSchema = z.strictObject({
   title: text,
   description: text,
   ogImage: text.optional(),
+  // A page that lists a few things with an icon each, such as the Home page's What We Do.
+  features: z
+    .array(
+      z.strictObject({
+        icon: z.enum(Object.keys(icons) as (keyof typeof icons)[], {
+          error: 'Use an icon name from app/design-system/components/icons.ts',
+        }),
+        title: text,
+        description: text,
+        // A call to action after the description, to a page on the site.
+        link: z
+          .strictObject({
+            text,
+            href: z.string().regex(/^\/(?!\/)/, 'Use a path on the site, such as /events'),
+          })
+          .optional(),
+      }),
+    )
+    .min(1)
+    .optional(),
 })
 // A photo's path in the repository, as the CMS stores it (public/admin/config.yml),
 // such as /content/images/board/jane-doe.jpg. Parsed to its path inside
@@ -255,6 +275,7 @@ export async function compileContent(root: string, { images }: { images: ImageMo
       title: meta.title,
       description: meta.description,
       ...(meta.ogImage ? { ogImage: image(meta.ogImage) } : {}),
+      ...(meta.features ? { features: meta.features } : {}),
       html: await markdown.parse(content),
     }
   }

@@ -24,10 +24,15 @@ web editor, without installing software.
 4. Select **Commit changes**, choose **Create a new branch for this commit and
    start a pull request**, and describe what changed.
 
-The Home page reads `home.md` for its welcome, `home-activities.md` for the
-What We Do cards, and `home-involved.md` for Get Involved. Keep the activities
-as a list, with each activity name in bold and its description on the next line,
-indented by two spaces; each becomes a card. The About page also reads its Markdown;
+The Home page reads `home.md` for its welcome, `home-activities.md` for What We
+Do, and `home-involved.md` for Get Involved. The activities are in
+`home-activities.md`'s front matter, under `features`. Each starts with `- icon:`,
+then `title:` and `description:` on their own lines, indented to line up with
+`icon`. The icon is a name from `app/design-system/components/icons.ts`, such as
+`tag` or `trophy`. A name that isn't there fails the checks. An activity can end
+with a link: add `link:`, then `text:` and `href:` on their own lines, indented two
+more spaces. `href` is a path on the site, such as `/events` or
+`/membership#how-to-join`. The About page also reads its Markdown;
 its full copy and board display come in issue #13.
 Membership reads `membership.md` for the bag tag explainer and pools,
 `membership-join.md` for the How to Join card, and `membership-matches.md` for
