@@ -1,8 +1,8 @@
 import { Link } from 'react-router'
 
-import { type CalendarEvent, eventKey } from '~/../shared/api'
+import type { CalendarEvent } from '~/../shared/api'
 import { Icon } from '~/design-system'
-import type { Calendar } from '~/lib'
+import { type Calendar, eventLink } from '~/lib'
 
 import { DateBox, EventSummary } from './event-summary'
 
@@ -27,7 +27,7 @@ export function EventCard({
 }) {
   return (
     <Link
-      to={{ pathname: '/events', search: `?${new URLSearchParams({ event: eventKey(event) })}` }}
+      to={eventLink(event)}
       className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg border border-line bg-surface p-4 hover:bg-surface-hover active:bg-surface-hover motion-safe:transition-colors sm:gap-x-4"
     >
       <DateBox day={day} now={now} />

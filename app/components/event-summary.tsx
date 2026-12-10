@@ -4,13 +4,11 @@ import { type Calendar, dayHeading, dayParts, eventTime } from '~/lib'
 
 import { CalendarLabel } from './calendar-label'
 
-// What EventList's items and EventCard share: the date box, then the time, title and
-// calendar. Lay them out in a grid whose first column is 4rem, so every card's summary
-// starts at the same place whatever the date.
-
 /**
  * An event's time, title and calendar. `heading` is the title's level, under the
- * page's own headings. A cancelled event is struck through, with a badge.
+ * page's own headings. A cancelled event is struck through, with a badge. EventList's
+ * items and EventCard put it after a DateBox, in a grid whose first column is 4rem, so
+ * every summary starts at the same place whatever the date.
  */
 export function EventSummary({
   event,

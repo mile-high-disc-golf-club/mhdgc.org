@@ -121,19 +121,16 @@ export function nextEvents(
   { now, calendars }: { now: Date; calendars: string[] },
 ): DayEvent[] {
   const today = denverDay(now)
-  const upcoming = events
+  const wanted = new Set(calendars)
+  const next: DayEvent[] = []
+  for (const event of events
     .filter((event) => !event.cancelled && !hasEnded(event, now))
-    .sort(compareEvents)
-  return upcoming
-    .filter(
-      (event, index) =>
-        calendars.includes(event.calendar) &&
-        upcoming.findIndex((other) => other.calendar === event.calendar) === index,
-    )
-    .map((event) => {
-      const first = eventDays(event).first
-      return { day: first < today ? today : first, event }
-    })
+    .sort(compareEvents)) {
+    if (!wanted.delete(event.calendar)) continue
+    const first = eventDays(event).first
+    next.push({ day: first < today ? today : first, event })
+  }
+  return next
 }
 
 // `YYYY-MM` for the months the grid shows, starting with the current one.
@@ -187,6 +184,12 @@ export function parseCalendars(params: URLSearchParams, available: string[]): st
   if (value === null) return available
   const asked = new Set(value.split(','))
   return available.filter((slug) => asked.has(slug))
+}
+
+// The link to an event on the Events page, which opens its overlay, as EventCard uses
+// it. `linkedEvent` reads the key back.
+export function eventLink(event: CalendarEvent): string {
+  return `/events?${new URLSearchParams({ event: eventKey(event) })}`
 }
 
 /**

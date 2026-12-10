@@ -8,6 +8,7 @@ export {
   dayParts,
   denverDay,
   eventDays,
+  eventLink,
   type EventsView,
   eventTime,
   googleCalendarUrl,

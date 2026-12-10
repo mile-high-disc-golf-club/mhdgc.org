@@ -96,15 +96,23 @@ export function HomePage({
 // The next event on each of `nextCalendars`, each linking to it on the Events page.
 // They load in the browser, so the prerendered page shows two empty cards until then.
 function NextUp({ calendars, events }: { calendars: Calendar[]; events: EventsState }) {
-  const bySlug = new Map(calendars.map((calendar) => [calendar.slug, calendar]))
+  // An event whose calendar isn't in calendars.json is left out, so the empty state
+  // shows rather than an empty list.
   const next =
     events.status === 'ready'
-      ? nextEvents(events.response.events, { now: events.now, calendars: nextCalendars })
+      ? nextEvents(events.response.events, { now: events.now, calendars: nextCalendars }).flatMap(
+          ({ day, event }) => {
+            const calendar = calendars.find(({ slug }) => slug === event.calendar)
+            return calendar ? [{ day, event, calendar }] : []
+          },
+        )
       : []
   return (
     <div className="flex flex-col gap-4">
       <Text.H3 id="next-up">Next up</Text.H3>
       <LoadingRegion busy={events.status === 'loading'} label="Loading events…">
+        {/* As tall as an EventCard whose title fits on one line, so the page doesn't
+            shift when the cards load. Change it with EventCard's padding or type. */}
         {events.status === 'loading' && (
           <div aria-hidden className="grid gap-4 md:grid-cols-2">
             <div className="h-28.5 rounded-lg border border-line bg-surface" />
@@ -117,20 +125,17 @@ function NextUp({ calendars, events }: { calendars: Calendar[]; events: EventsSt
         {events.status === 'ready' &&
           (next.length > 0 ? (
             <ul aria-labelledby="next-up" className="grid gap-4 md:grid-cols-2">
-              {next.map(({ day, event }) => {
-                const calendar = bySlug.get(event.calendar)
-                return calendar ? (
-                  <li key={`${event.calendar}-${event.id}`} className="flex flex-col">
-                    <EventCard
-                      event={event}
-                      calendar={calendar}
-                      day={day}
-                      now={events.now}
-                      heading="h4"
-                    />
-                  </li>
-                ) : null
-              })}
+              {next.map(({ day, event, calendar }) => (
+                <li key={`${event.calendar}-${event.id}`} className="flex flex-col">
+                  <EventCard
+                    event={event}
+                    calendar={calendar}
+                    day={day}
+                    now={events.now}
+                    heading="h4"
+                  />
+                </li>
+              ))}
             </ul>
           ) : (
             <Text.Body color="muted">No upcoming events, check back soon.</Text.Body>
