@@ -16,6 +16,7 @@ export function pageTitle(page?: string) {
 export const navLinks = [
   { to: '/', label: 'Home' },
   { to: '/events', label: 'Events' },
+  { to: '/blog', label: 'Blog' },
   { to: '/membership', label: 'Membership' },
   { to: '/about', label: 'About' },
   { to: '/donate', label: 'Donate' },

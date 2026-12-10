@@ -63,9 +63,47 @@ in [Edit the board list](#edit-the-board-list). Under **Home page**:
   `/events` or `/membership#how-to-join`.
 - **Get Involved** holds the section heading and its text.
 
-The Next up events come from the club's calendars, and the videos are set in
-code. Saving and publishing work as they do for the board list: the first save
-opens a pull request from a `cms/home/<entry>` branch.
+The Next up events come from the club's calendars, and From the blog shows the two
+newest blog posts (see [Write a blog post](#write-a-blog-post)). Saving and publishing
+work as they do for the board list: the first save opens a pull request from a
+`cms/home/<entry>` branch.
+
+## Write a blog post
+
+Open the content editor at <https://www.mhdgc.org/admin> and sign in as described
+in [Edit the board list](#edit-the-board-list). Under **Blog posts**, select
+**New** and fill in:
+
+- **Title.** The post's address is made from it when the post is first saved,
+  such as `/blog/the-2015-high-plains-challenge`, and stays the same if the title
+  changes later.
+- **Date.** Posts show newest first, on the Blog page and on the Home page.
+- **Author**, a board member. To credit someone else, add them under **Board**
+  first.
+- **Categories**, one or more. To add a category, add it under **Blog
+  categories** first, then pick it here.
+- **Media**, optional: a **YouTube video**, shown above the text, or **Photos**,
+  shown below it as a grid that enlarges when pressed. A video needs its YouTube
+  link and a thumbnail, which shows until someone presses play, so YouTube loads
+  only then. To get the thumbnail, open
+  `https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg` with the ID from the
+  link (the 11 characters after `v=` or `youtu.be/`), save it and upload it. Each
+  photo needs alt text describing what it shows. Uploads are saved in
+  `content/images/blog/`.
+- **Text**, in Markdown. The first paragraph is the post's summary on its card
+  and in search results, so start with a sentence that says what the post is
+  about. Headings are `##` and `###` only, and photos go in Media, not the text.
+
+Saving opens a pull request from a `cms/blog/<post>` branch, as for the board
+list. Posts are files in `content/blog/`, so they can also be edited in GitHub's
+web editor; the file's name is the post's address.
+
+**Blog categories** lists the categories, in the order the Blog page shows them
+as filters. Each has a name and a slug, the lowercase name with hyphens, such as
+`tournament-news`. The slug is in filter links, such as
+`/blog?category=videos`, and posts store it, so changing a slug breaks shared
+links and fails the checks until every post in that category is saved with the
+new one. A category with no posts gets no filter.
 
 ## Edit the board list
 
@@ -215,7 +253,8 @@ the build can write every URL without asking R2. Bump `encodingVersion` in
 `content.config.ts` when the encoding changes. These are build dependencies. No Markdown parser, schema library or image processor
 is included in the browser or Worker runtime.
 
-Import `readPage`, `readBoard`, `readCalendars` and `readImage` from `~/.server` in a route loader.
+Import `readPage`, `readBoard`, `readCalendars`, `readImage`, `readPosts`, `readPost` and
+`readBlogCategories` from `~/.server` in a route loader.
 Pass the result to a page as props. Use `Prose` for the HTML and `ResponsiveImage`
 from `~/components` for images, passing `image`, `alt` and layout-specific `sizes`.
 `readBoard()` resolves photo paths to image build output. Page metadata includes
@@ -225,6 +264,13 @@ srcsets there. `bun run dev`, and a build with `CONTENT_IMAGES=local`, serve the
 unencoded originals from `/content-assets/` with no `sources`, so they need neither
 R2 nor any encoding. Routes must remain prerendered. Content edits trigger a full
 reload during `bun run dev`.
+Blog posts (`content/blog/<slug>.md`) compile to `posts`, newest first, with their
+categories resolved from `content/blog-categories.json` and their images to build
+output. `readPosts()` gives cards a summary without the body. The build checks
+each post's categories and media, but not that its author is still on the board,
+so posts stay up after the board changes. `react-router.config.ts` prerenders a
+page for each file in `content/blog`; any other `/blog/<slug>` reaches the Worker,
+which renders the 404 page.
 The Worker reads `calendars.json` through the same compiled content
 (`worker/calendars.ts`), so the cron refresh and `/api/events` use the validated
 list. Events themselves aren't content: the Worker fetches them from Google
@@ -237,14 +283,12 @@ without a third-party service. Validate changes with the checks in `AGENTS.md`.
 
 ## Video thumbnails
 
-The committed `content/images/videos/bypfs7tfhni.jpg` and
-`content/images/videos/f2dkiwxatsy.jpg` thumbnails were downloaded once from YouTube's
+The committed `content/images/blog/bypfs7tfhni.jpg` and
+`content/images/blog/f2dkiwxatsy.jpg` thumbnails were downloaded once from YouTube's
 `maxresdefault.jpg` endpoint for `BYpfS7tfhNI` and `F2DkIwXATsY` respectively
-(issue #10). They go through the same image pipeline as other photos; visitors make
-no YouTube request until play.
-For the home page, pass `readImage('videos/bypfs7tfhni.jpg')` or
-`readImage('videos/f2dkiwxatsy.jpg')` from the loader to `YouTubeEmbed` as `thumbnail`,
-with the original case-sensitive video ID, title and caption from #10.
+(issue #10). They were on the Home page until #44 moved the videos to blog posts.
+They go through the same image pipeline as other photos; visitors make no YouTube
+request until play.
 
 ## Home course photo
 

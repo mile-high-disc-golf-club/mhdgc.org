@@ -3,7 +3,12 @@ import { type ReactNode, useEffect, useId, useRef } from 'react'
 import { IconButton } from './icon-button'
 import { Text } from './text'
 
-const dialogPanel = 'max-h-[85dvh] w-[min(32rem,calc(100vw-2rem))] max-w-none rounded-2xl'
+const dialogPanel = 'max-h-[85dvh] max-w-none rounded-2xl'
+// `wide` is for a dialog that shows something big, such as a photo.
+const dialogWidths = {
+  default: 'w-[min(32rem,calc(100vw-2rem))]',
+  wide: 'w-[min(64rem,calc(100vw-2rem))]',
+}
 const sheetPanel = 'max-h-[90dvh] w-full max-w-md rounded-t-2xl'
 // The dialog fades in and out. Inside it, a sheet slides up from the bottom and back
 // down, and a dialog grows from 95%. `starting:` is the panel's style as it opens, and
@@ -23,6 +28,7 @@ export function Overlay({
   actions,
   closeButton = true,
   variant,
+  size = 'default',
   children,
 }: {
   open: boolean
@@ -33,6 +39,8 @@ export function Overlay({
   actions?: ReactNode
   closeButton?: boolean
   variant?: 'sheet' | 'dialog'
+  /** The dialog's width. A sheet is always the phone's width. */
+  size?: keyof typeof dialogWidths
   children: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -91,7 +99,7 @@ export function Overlay({
         // Focused on opening only so screen readers and Tab start inside it. It isn't
         // a control, so it has no focus outline, which would otherwise ring the whole
         // panel when it opens from a link.
-        className={`flex flex-col bg-surface shadow-lg outline-none motion-safe:transition-transform motion-safe:duration-200 ${desktop ? `${dialogPanel} ${dialogMotion}` : `${sheetPanel} ${sheetMotion} ${responsive ? `lg:max-h-[85dvh] lg:w-[min(32rem,calc(100vw-2rem))] lg:max-w-none lg:rounded-2xl ${responsiveMotion}` : ''}`}`}
+        className={`flex flex-col bg-surface shadow-lg outline-none motion-safe:transition-transform motion-safe:duration-200 ${desktop ? `${dialogPanel} ${dialogWidths[size]} ${dialogMotion}` : `${sheetPanel} ${sheetMotion} ${responsive ? `lg:max-h-[85dvh] ${size === 'wide' ? 'lg:w-[min(64rem,calc(100vw-2rem))]' : 'lg:w-[min(32rem,calc(100vw-2rem))]'} lg:max-w-none lg:rounded-2xl ${responsiveMotion}` : ''}`}`}
       >
         <header className="flex shrink-0 items-center justify-between gap-4 py-2 pr-2 pl-4">
           <Text as="h2" weight="semibold" id={titleId}>

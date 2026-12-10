@@ -1,8 +1,8 @@
 import { content } from 'virtual:repo-content'
 
-import type { ContentFeature } from '~/content'
+import type { ContentFeature, PostSummary } from '~/content'
 import type { IconName } from '~/design-system'
-import type { Calendar } from '~/lib'
+import { type Calendar, postSummary } from '~/lib'
 
 export function readPage(slug: string) {
   if (!Object.hasOwn(content.pages, slug)) throw new Error(`Unknown content page: ${slug}`)
@@ -44,4 +44,20 @@ export function readFeatures(slug: string) {
   const { features } = readPage(slug)
   if (!features) throw new Error(`Content page ${slug} has no features`)
   return features as (ContentFeature & { icon: IconName })[]
+}
+
+/** The blog's categories, in the order the filter shows them. */
+export function readBlogCategories() {
+  return content.blogCategories
+}
+
+/** Every blog post as a card shows it, newest first, or the newest `limit`. */
+export function readPosts(limit?: number): PostSummary[] {
+  const posts = limit === undefined ? content.posts : content.posts.slice(0, limit)
+  return posts.map(postSummary)
+}
+
+/** One blog post by its slug, or undefined when there's none. */
+export function readPost(slug: string) {
+  return content.posts.find((post) => post.slug === slug)
 }

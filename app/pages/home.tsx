@@ -1,6 +1,6 @@
 import { wordmarkUrl } from '~/brand'
-import { EventCard, ResponsiveImage, TextLink, YouTubeEmbed } from '~/components'
-import type { ContentFeature, ContentImage, ContentPage, ContentPhoto } from '~/content'
+import { EventCard, PostCard, ResponsiveImage, TextLink } from '~/components'
+import type { ContentFeature, ContentPage, ContentPhoto, PostSummary } from '~/content'
 import { FeatureList, type IconName, LoadingRegion, Prose, Text } from '~/design-system'
 import { type Calendar, type EventsState, nextEvents } from '~/lib'
 
@@ -9,8 +9,8 @@ export interface HomePageProps {
   activities: { title: string; features: (ContentFeature & { icon: IconName })[] }
   involved: ContentPage
   photo: ContentPhoto
-  classic: ContentImage
-  challenge: ContentImage
+  /** The newest few blog posts. */
+  posts: PostSummary[]
   calendars: Calendar[]
   events: EventsState
 }
@@ -23,8 +23,7 @@ export function HomePage({
   activities,
   involved,
   photo,
-  classic,
-  challenge,
+  posts,
   calendars,
   events,
 }: HomePageProps) {
@@ -73,22 +72,21 @@ export function HomePage({
         <Prose html={involved.html} />
         <NextUp calendars={calendars} events={events} />
       </section>
-      <div className="grid gap-6 md:grid-cols-2">
-        <YouTubeEmbed
-          id="BYpfS7tfhNI"
-          title="The 2015 Peak One Mile High Classic Round 2 part 1"
-          caption="Mile High Classic"
-          thumbnail={classic}
-          sizes="(min-width: 768px) 480px, 100vw"
-        />
-        <YouTubeEmbed
-          id="F2DkIwXATsY"
-          title="2015 High Plains Challenge round 3 part 1"
-          caption="High Plains Challenge"
-          thumbnail={challenge}
-          sizes="(min-width: 768px) 480px, 100vw"
-        />
-      </div>
+      {posts.length > 0 && (
+        <section aria-labelledby="from-the-blog" className="flex flex-col gap-4">
+          <Text.H2 id="from-the-blog">From the blog</Text.H2>
+          <ul aria-labelledby="from-the-blog" className="grid gap-6 md:grid-cols-2">
+            {posts.map((post) => (
+              <li key={post.slug}>
+                <PostCard post={post} heading="h3" />
+              </li>
+            ))}
+          </ul>
+          <TextLink to="/blog" standalone>
+            All posts
+          </TextLink>
+        </section>
+      )}
     </div>
   )
 }

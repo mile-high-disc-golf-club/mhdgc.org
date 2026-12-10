@@ -33,6 +33,142 @@ output:
   omit_empty_optional_fields: true
 
 collections:
+  # Blog posts (content/blog/<slug>.md). Their fields follow postSchema in
+  # content.config.ts. The file's name is the post's address, /blog/<slug>, made
+  # from the title when the post is first saved. The body allows what the build
+  # renders: no images (use Media) or HTML, and only ## and ### headings.
+  - name: blog
+    label: Blog posts
+    label_singular: Blog post
+    icon: article
+    folder: content/blog
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    summary: '{{title}} · {{date}}'
+    sortable_fields:
+      fields: [date, title]
+      default: { field: date, direction: descending }
+    media_folder: /content/images/blog
+    public_folder: /content/images/blog
+    fields:
+      - name: title
+        label: Title
+        widget: string
+      - name: date
+        label: Date
+        widget: datetime
+        format: YYYY-MM-DD
+        time_format: false
+        default: '{{now}}'
+        hint: Posts show newest first.
+      - name: author
+        label: Author
+        widget: relation
+        collection: board
+        file: members
+        value_field: members.*.name
+        search_fields: [members.*.name]
+        display_fields: [members.*.name]
+        hint: A board member. To add a writer, add them to Board first.
+      - name: categories
+        label: Categories
+        widget: relation
+        collection: blog-categories
+        file: categories
+        value_field: categories.*.slug
+        search_fields: [categories.*.name]
+        display_fields: [categories.*.name]
+        multiple: true
+        min: 1
+        hint: One or more. To add a category, add it under Blog categories first.
+      - name: media
+        label: Media
+        widget: object
+        required: false
+        hint: Optional. One YouTube video, shown above the text, or photos, shown below it.
+        types:
+          - name: video
+            label: YouTube video
+            widget: object
+            fields:
+              - name: url
+                label: YouTube link
+                widget: string
+                pattern:
+                  - '^(https?://)?(www\.|m\.)?(youtube\.com/(watch\?(.*&)?v=|shorts/|embed/)|youtu\.be/)[\w-]{11}([?&#/].*)?$'
+                  - Use a YouTube link, such as https://youtu.be/…
+                hint: The video's link from YouTube's Share button.
+              - name: thumbnail
+                label: Thumbnail
+                widget: image
+                # The formats the image pipeline accepts (content.config.ts).
+                accept: image/jpeg,image/png,image/webp,image/avif
+                hint: >-
+                  Shown until someone presses play, so YouTube loads only then. Save
+                  https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg, with the ID from
+                  the link, and upload it.
+          - name: photos
+            label: Photos
+            widget: object
+            fields:
+              - name: photos
+                label: Photos
+                label_singular: Photo
+                widget: list
+                min: 1
+                summary: '{{alt}}'
+                hint: Shown in this order as a grid that enlarges when pressed. Drag to reorder.
+                fields:
+                  - name: src
+                    label: Image
+                    widget: image
+                    accept: image/jpeg,image/png,image/webp,image/avif
+                    hint: A JPEG, PNG, WebP or AVIF original that the club has permission to publish.
+                  - name: alt
+                    label: Alt text
+                    widget: string
+                    hint: What the photo shows, for people who can't see it.
+      - name: body
+        label: Text
+        widget: richtext
+        buttons:
+          [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+        editor_components: []
+        hint: The first paragraph is the summary on the post's card and in search results.
+
+  # The blog's categories (content/blog-categories.json), offered on each post.
+  - name: blog-categories
+    label: Blog categories
+    icon: sell
+    files:
+      - name: categories
+        label: Blog categories
+        file: content/blog-categories.json
+        format: json
+        fields:
+          - name: categories
+            label: Categories
+            label_singular: Category
+            widget: list
+            # blog-categories.json is a bare array, not an object with a categories key.
+            root: true
+            summary: '{{name}}'
+            hint: Shown as filters on the Blog page in this order. Drag to reorder.
+            fields:
+              - name: name
+                label: Name
+                widget: string
+              - name: slug
+                label: Slug
+                widget: string
+                pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase letters, digits and hyphens']
+                hint: >-
+                  Used in filter links, such as /blog?category=videos. Changing it breaks
+                  links people have shared, and every post in the category must be saved
+                  with it again.
+
   - name: board
     label: Board
     icon: groups

@@ -13,6 +13,8 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
   try {
     await mkdir(join(root, 'images', 'board'), { recursive: true })
     await mkdir(join(root, 'pages'))
+    await mkdir(join(root, 'blog'))
+    await writeFile(join(root, 'blog-categories.json'), '[]')
     await writeFile(join(root, 'images', '.gitkeep'), '')
     await mkdir(join(root, 'images', '.thumbs'))
     await writeFile(join(root, 'images', '.thumbs', 'notes.txt'), '')
@@ -189,6 +191,164 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
       [calendar, { ...calendar, id: 'c_other@group.calendar.google.com' }],
     ]) {
       await writeFile(calendarsPath, JSON.stringify(invalid))
+      await expect(compileContent(root, { images: 'remote' })).rejects.toThrow()
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('compiles blog posts newest first, with their categories and media; rejects bad posts', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'mhdgc-blog-'))
+  try {
+    await mkdir(join(root, 'images', 'blog'), { recursive: true })
+    await mkdir(join(root, 'pages'))
+    await mkdir(join(root, 'blog'))
+    const png = await sharp({
+      create: { width: 160, height: 90, channels: 3, background: '#123456' },
+    })
+      .png()
+      .toBuffer()
+    await writeFile(join(root, 'images', 'blog', 'one.png'), png)
+    await writeFile(join(root, 'images', 'blog', 'two.png'), png)
+    await writeFile(join(root, 'board.json'), '[]')
+    await writeFile(
+      join(root, 'calendars.json'),
+      JSON.stringify([
+        {
+          id: 'c_abc123@group.calendar.google.com',
+          name: 'Test',
+          slug: 'test',
+          icon: 'tag',
+          color: 'event-tags',
+        },
+      ]),
+    )
+    const categoriesPath = join(root, 'blog-categories.json')
+    await writeFile(
+      categoriesPath,
+      JSON.stringify([
+        { name: 'Videos', slug: 'videos' },
+        { name: 'Tournament News', slug: 'tournament-news' },
+      ]),
+    )
+    const video = [
+      '---',
+      'title: A video',
+      'date: 2026-12-10',
+      'author: Test Author',
+      'categories: [tournament-news, videos]',
+      'media:',
+      '  type: video',
+      '  url: https://youtu.be/BYpfS7tfhNI?si=share',
+      '  thumbnail: /content/images/blog/one.png',
+      '---',
+      '',
+      'The **first** paragraph, with [a link](/events) & more.',
+      '',
+      'The second paragraph.',
+    ].join('\n')
+    const photos = [
+      '---',
+      'title: Photos',
+      "date: '2026-11-01'",
+      'author: Test Author',
+      'categories: [videos]',
+      'media:',
+      '  type: photos',
+      '  photos:',
+      '    - src: /content/images/blog/two.png',
+      '      alt: Two',
+      '    - src: /content/images/blog/one.png',
+      '      alt: One',
+      '---',
+      '',
+      `${'word '.repeat(60)}end`,
+    ].join('\n')
+    const plain =
+      '---\ntitle: Plain\ndate: 2026-12-10\nauthor: A\ncategories: [videos]\n---\n\nText'
+    const videoPath = join(root, 'blog', 'a-video.md')
+    await writeFile(videoPath, video)
+    await writeFile(join(root, 'blog', 'photos.md'), photos)
+    await writeFile(join(root, 'blog', 'plain.md'), plain)
+    await writeFile(join(root, 'blog', 'notes.txt'), 'ignored')
+
+    const { data } = await compileContent(root, { images: 'remote' })
+    // Newest first; the same day by title.
+    expect(data.posts.map(({ slug }) => slug)).toEqual(['a-video', 'plain', 'photos'])
+    const [first, , third] = data.posts
+    expect(first).toMatchObject({
+      title: 'A video',
+      date: '2026-12-10',
+      author: 'Test Author',
+      categories: [
+        { name: 'Tournament News', slug: 'tournament-news' },
+        { name: 'Videos', slug: 'videos' },
+      ],
+      media: { type: 'video', id: 'BYpfS7tfhNI', thumbnail: data.images['blog/one.png'] },
+      excerpt: 'The first paragraph, with a link & more.',
+    })
+    expect(first.html).toContain('<strong>first</strong>')
+    expect(first.html).toContain('The second paragraph.')
+    expect(third.date).toBe('2026-11-01')
+    expect(third.media).toEqual({
+      type: 'photos',
+      photos: [
+        { image: data.images['blog/two.png'], alt: 'Two' },
+        { image: data.images['blog/one.png'], alt: 'One' },
+      ],
+    })
+    // Cut at a word, under 200 characters.
+    expect(third.excerpt).toMatch(/^word( word)+…$/)
+    expect(third.excerpt.length).toBeLessThanOrEqual(200)
+    expect(data.posts[1].media).toBeUndefined()
+    expect(data.blogCategories.map(({ slug }) => slug)).toEqual(['videos', 'tournament-news'])
+
+    for (const url of ['https://www.youtube.com/watch?v=BYpfS7tfhNI', 'BYpfS7tfhNI']) {
+      await writeFile(videoPath, video.replace('https://youtu.be/BYpfS7tfhNI?si=share', url))
+      const compiled = await compileContent(root, { images: 'remote' })
+      expect(compiled.data.posts[0].media).toMatchObject({ id: 'BYpfS7tfhNI' })
+    }
+    for (const invalid of [
+      video.replace('title: A video\n', ''),
+      video.replace('author: Test Author\n', ''),
+      video.replace('date: 2026-12-10', 'date: December 10'),
+      video.replace('[tournament-news, videos]', '[]'),
+      video.replace('[tournament-news, videos]', '[news]'),
+      video.replace('https://youtu.be/BYpfS7tfhNI?si=share', 'https://vimeo.com/123'),
+      video.replace('/content/images/blog/one.png', '/content/images/blog/missing.png'),
+      video.replace('/content/images/blog/one.png', 'blog/one.png'),
+      video.replace('  type: video', '  type: audio'),
+      video.replace('  thumbnail: /content/images/blog/one.png\n', ''),
+      // No text, only a heading: nothing for the card's excerpt.
+      video.replace(/The \*\*first[\s\S]*/, '## Only a heading'),
+      `${video}\n\n![photo](/content/images/blog/one.png)`,
+      video.replace('author: Test Author', 'author: Test Author\nsummary: Extra'),
+    ]) {
+      await writeFile(videoPath, invalid)
+      await expect(compileContent(root, { images: 'remote' })).rejects.toThrow()
+    }
+    await writeFile(videoPath, video)
+    await writeFile(join(root, 'blog', 'Bad Name.md'), plain)
+    await expect(compileContent(root, { images: 'remote' })).rejects.toThrow('lowercase')
+    await rm(join(root, 'blog', 'Bad Name.md'))
+    await writeFile(
+      join(root, 'blog', 'photos.md'),
+      photos.replace(/ {2}photos:[\s\S]*?---/, '  photos: []\n---'),
+    )
+    await expect(compileContent(root, { images: 'remote' })).rejects.toThrow()
+    await writeFile(join(root, 'blog', 'photos.md'), photos.replace('      alt: Two\n', ''))
+    await expect(compileContent(root, { images: 'remote' })).rejects.toThrow()
+    await writeFile(join(root, 'blog', 'photos.md'), photos)
+    for (const invalid of [
+      [{ name: 'Videos', slug: 'Videos' }],
+      [{ name: '', slug: 'videos' }],
+      [
+        { name: 'Videos', slug: 'videos' },
+        { name: 'More videos', slug: 'videos' },
+      ],
+    ]) {
+      await writeFile(categoriesPath, JSON.stringify(invalid))
       await expect(compileContent(root, { images: 'remote' })).rejects.toThrow()
     }
   } finally {

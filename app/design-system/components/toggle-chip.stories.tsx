@@ -14,12 +14,12 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-// Each event color, pressed and not.
+// Each event color and primary, pressed and not.
 export const Overview: Story = {
   render: (args) => (
     <StoryGrid
       columns={['pressed', 'not pressed', 'hover']}
-      rows={eventColors.map((color) => ({
+      rows={[...eventColors, 'primary' as const].map((color) => ({
         label: color,
         cells: [
           <ToggleChip key="on" {...args} color={color} pressed />,

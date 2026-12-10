@@ -65,6 +65,7 @@ it('lists the nav links in order and marks the current page', () => {
   expect(links.map((link) => link.textContent)).toEqual([
     'Home',
     'Events',
+    'Blog',
     'Membership',
     'About',
     'Donate',
