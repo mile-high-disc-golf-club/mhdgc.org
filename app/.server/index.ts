@@ -1,1 +1,1 @@
-export { readBoard, readCalendars, readImage, readPage } from './content'
+export { readBoard, readCalendars, readFeatures, readImage, readPage } from './content'

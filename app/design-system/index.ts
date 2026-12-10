@@ -1,6 +1,7 @@
 export type {
   BadgeTone,
   ButtonVariant,
+  Feature,
   IconButtonSize,
   IconColor,
   IconName,
@@ -16,6 +17,7 @@ export {
   Button,
   buttonClasses,
   Card,
+  FeatureList,
   Icon,
   IconButton,
   iconButtonClasses,

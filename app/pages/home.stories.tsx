@@ -8,17 +8,24 @@ import challenge from '~/../content/images/videos/f2dkiwxatsy.jpg'
 import welcome from '~/../content/pages/home.md?raw'
 import activities from '~/../content/pages/home-activities.md?raw'
 import involved from '~/../content/pages/home-involved.md?raw'
+import type { Feature } from '~/design-system'
 import { emptyResponse, eventsResponse, fixtureNow } from '~/events.fixtures'
 import type { Calendar } from '~/lib'
 
 import { HomePage } from './home'
+
+const activitiesPage = page(activities)
 
 const meta = {
   title: 'Pages/Home',
   component: HomePage,
   args: {
     welcome: page(welcome),
-    activities: page(activities),
+    // content.config.ts checks the icons when the site builds.
+    activities: {
+      title: activitiesPage.title,
+      features: (activitiesPage.features ?? []) as Feature[],
+    },
     involved: page(involved),
     course: { src: course, width: 1280, height: 891, sources: [] },
     classic: { src: classic, width: 1280, height: 720, sources: [] },

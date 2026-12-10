@@ -1,5 +1,5 @@
 import { contentAssetsOrigin } from '~/../shared/content-assets'
-import { readCalendars, readImage, readPage } from '~/.server'
+import { readCalendars, readFeatures, readImage, readPage } from '~/.server'
 import { useEvents } from '~/lib'
 import { HomePage } from '~/pages/home'
 import { pageMeta } from '~/seo'
@@ -13,7 +13,10 @@ export const links: Route.LinksFunction = () => [{ rel: 'preconnect', href: cont
 export function loader() {
   return {
     welcome: readPage('home'),
-    activities: readPage('home-activities'),
+    activities: {
+      title: readPage('home-activities').title,
+      features: readFeatures('home-activities'),
+    },
     involved: readPage('home-involved'),
     course: readImage('home/course.jpg'),
     classic: readImage('videos/bypfs7tfhni.jpg'),

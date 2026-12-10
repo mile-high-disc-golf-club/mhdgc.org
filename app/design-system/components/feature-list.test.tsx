@@ -1,0 +1,23 @@
+import { composeStories } from '@storybook/react-vite'
+import { render, screen, within } from '@testing-library/react'
+import { expect, it } from 'vitest'
+
+import * as stories from './feature-list.stories'
+
+const { Default } = composeStories(stories)
+
+it('lists each feature with its title as a heading and its description', () => {
+  render(<Default />)
+  const items = within(screen.getByRole('list')).getAllByRole('listitem')
+  expect(items).toHaveLength(5)
+  expect(
+    within(items[0]).getByRole('heading', { level: 3, name: 'Weekly Tag Matches' }),
+  ).toBeInTheDocument()
+  expect(items[0]).toHaveTextContent('bag tag numbers and bragging rights')
+})
+
+it('hides the icons from screen readers', () => {
+  render(<Default />)
+  for (const svg of document.querySelectorAll('li svg'))
+    expect(svg).toHaveAttribute('aria-hidden', 'true')
+})

@@ -1,5 +1,6 @@
 import { content } from 'virtual:repo-content'
 
+import type { Feature } from '~/design-system'
 import type { Calendar } from '~/lib'
 
 export function readPage(slug: string) {
@@ -25,4 +26,14 @@ export function readImage(name: string) {
  */
 export function readCalendars() {
   return content.calendars as Calendar[]
+}
+
+/**
+ * A page's `features`, such as the Home page's activities. content.config.ts has checked
+ * each icon against the design system, so they narrow safely.
+ */
+export function readFeatures(slug: string) {
+  const { features } = readPage(slug)
+  if (!features) throw new Error(`Content page ${slug} has no features`)
+  return features as Feature[]
 }

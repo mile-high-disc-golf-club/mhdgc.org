@@ -20,6 +20,7 @@ import {
   IconPlayerPlayFilled,
   IconSchool,
   IconShare,
+  IconShovel,
   IconTag,
   IconTagFilled,
   IconTags,
@@ -66,6 +67,8 @@ export const icons = {
   'users-group': { outline: IconUsersGroup },
   school: { outline: IconSchool },
   'heart-handshake': { outline: IconHeartHandshake },
+  // Course cleanups and improvements, on the Home page.
+  shovel: { outline: IconShovel },
 } satisfies Record<string, { outline: TablerIcon; filled?: TablerIcon }>
 
 export type IconName = keyof typeof icons
