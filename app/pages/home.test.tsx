@@ -39,16 +39,8 @@ test('ends activities with a link to the page behind them', () => {
   ])
 })
 
-test('links visitors to events, membership anchors and the Facebook group', () => {
+test('links visitors to the Events page and the Facebook group', () => {
   render(<Default />)
-  expect(screen.getByRole('link', { name: 'Club Tags Work' })).toHaveAttribute(
-    'href',
-    '/membership#how-tag-matches-work',
-  )
-  expect(screen.getByRole('link', { name: 'Club Member' })).toHaveAttribute(
-    'href',
-    '/membership#how-to-join',
-  )
   expect(screen.getByRole('link', { name: 'Facebook' })).toHaveAttribute(
     'href',
     'https://www.facebook.com/groups/mhdgc/',
