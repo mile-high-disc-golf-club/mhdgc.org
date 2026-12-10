@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+import { Band } from './band'
 import { FeatureList } from './feature-list'
 import { Text } from './text'
 
@@ -55,3 +56,21 @@ export const Default: Story = {}
 
 // One column.
 export const Phone: Story = { globals: { viewport: { value: 'mobile', isRotated: false } } }
+
+// In a Band, as on the Home page: light text and icons on navy.
+export const InBand: Story = {
+  args: { on: 'band' },
+  render: (args) => (
+    <div className="mx-auto max-w-5xl">
+      <Band>
+        <Text.H2 color="current">What We Do</Text.H2>
+        <FeatureList {...args} />
+      </Band>
+    </div>
+  ),
+}
+
+export const InBandOnPhone: Story = {
+  ...InBand,
+  globals: { viewport: { value: 'mobile', isRotated: false } },
+}

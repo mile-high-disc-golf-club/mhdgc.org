@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 
 import * as stories from './feature-list.stories'
 
-const { Default } = composeStories(stories)
+const { Default, InBand } = composeStories(stories)
 
 it('lists each feature with its title as a heading and its description', () => {
   render(<Default />)
@@ -20,4 +20,14 @@ it('hides the icons from screen readers', () => {
   render(<Default />)
   for (const svg of document.querySelectorAll('li svg'))
     expect(svg).toHaveAttribute('aria-hidden', 'true')
+})
+
+it('turns its text and icon tiles light in a Band', () => {
+  render(<InBand />)
+  const item = within(screen.getByRole('list')).getAllByRole('listitem')[0]
+  expect(within(item).getByRole('heading')).toHaveClass('text-current')
+  expect(item.querySelector('span')).toHaveClass('bg-primary-hover', 'text-on-primary')
+  expect(within(item).getByText(/bag tag numbers/).parentElement).toHaveClass(
+    'text-on-primary-muted',
+  )
 })

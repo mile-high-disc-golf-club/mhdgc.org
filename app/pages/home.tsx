@@ -1,7 +1,7 @@
 import { wordmarkUrl } from '~/brand'
 import { ButtonLink, EventCard, ResponsiveImage, YouTubeEmbed } from '~/components'
 import type { ContentImage, ContentPage } from '~/content'
-import { type Feature, FeatureList, LoadingRegion, Prose, Text } from '~/design-system'
+import { Band, type Feature, FeatureList, LoadingRegion, Prose, Text } from '~/design-system'
 import { type Calendar, type EventsState, nextEvents } from '~/lib'
 
 export interface HomePageProps {
@@ -54,20 +54,29 @@ export function HomePage({
           className="rounded-lg"
         />
       </section>
-      <section aria-labelledby="activities" className="flex flex-col gap-4">
-        <Text.H2 id="activities">{activities.title}</Text.H2>
-        <FeatureList features={activities.features} />
-        {/* The same width each, the widest label's. On phones they stack. */}
-        <div className="grid gap-3 sm:w-fit sm:grid-cols-3">
-          <ButtonLink to="/events">Events</ButtonLink>
-          <ButtonLink to="/membership" variant="secondary">
-            Membership
-          </ButtonLink>
-          <ButtonLink to="/donate" variant="secondary">
-            Donate
-          </ButtonLink>
-        </div>
-      </section>
+      {/* On phones, the band runs to the screen's edges: -mx-4 reaches past SiteLayout's
+          px-4, so the two must stay the same size. */}
+      <div className="-mx-4 sm:mx-0">
+        <Band as="section" aria-labelledby="activities">
+          <Text.H2 id="activities" color="current">
+            {activities.title}
+          </Text.H2>
+          <FeatureList features={activities.features} on="band" />
+          {/* The same width each, the widest label's. On phones they stack. All
+              secondary, since a primary button is the band's own navy. */}
+          <div className="grid gap-3 sm:w-fit sm:grid-cols-3">
+            <ButtonLink to="/events" variant="secondary">
+              Events
+            </ButtonLink>
+            <ButtonLink to="/membership" variant="secondary">
+              Membership
+            </ButtonLink>
+            <ButtonLink to="/donate" variant="secondary">
+              Donate
+            </ButtonLink>
+          </div>
+        </Band>
+      </div>
       <section aria-labelledby="involved" className="flex flex-col gap-4">
         <Text.H2 id="involved">{involved.title}</Text.H2>
         <Prose html={involved.html} />

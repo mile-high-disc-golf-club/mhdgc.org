@@ -30,6 +30,10 @@ const pairs: [ColorToken, ColorToken, number][] = [
   ]),
   ...backgrounds.map((bg): [ColorToken, ColorToken, number] => ['link', bg, TEXT]),
   ['danger', 'surface', CONTROL],
+  // A Band: text, muted text and the focus outline on the fill, and icons on its tiles.
+  ['on-primary', 'primary', BODY],
+  ['on-primary-muted', 'primary', MUTED],
+  ['on-primary', 'primary-hover', CONTROL],
   // Event colors have no hover, and share `on-event`. A shown calendar's chip
   // is the fill on the page, so it must stand out from the background.
   ...eventColors.flatMap((name): [ColorToken, ColorToken, number][] => [
