@@ -85,10 +85,7 @@ export const SharedEventInMonth: Story = {
   parameters: { path: `/events?view=month&cal=board&event=${eventKey(shared)}` },
 }
 // Followed from an EventCard, such as the Home page's Next up: its link, with no `?cal=`.
-export const LinkedFromCard: Story = {
-  args: AllCalendars.args,
-  parameters: { path: eventLink(shared) },
-}
+export const LinkedFromCard: Story = { parameters: { path: eventLink(shared) } }
 export const SharedEventOnPhone: Story = { ...SharedEvent, globals: phone }
 // A link copied with macOS's share sheet, pasted into the address bar: the share
 // text runs on after the event's key.
