@@ -74,7 +74,7 @@ export function HomePage({
       </section>
       {posts.length > 0 && (
         <section aria-labelledby="from-the-blog" className="flex flex-col gap-4">
-          <Text.H2 id="from-the-blog">From the blog</Text.H2>
+          <Text.H2 id="from-the-blog">From the Blog</Text.H2>
           <ul aria-labelledby="from-the-blog" className="grid gap-6 md:grid-cols-2">
             {posts.map((post) => (
               <li key={post.slug}>

@@ -63,7 +63,7 @@ in [Edit the board list](#edit-the-board-list). Under **Home page**:
   `/events` or `/membership#how-to-join`.
 - **Get Involved** holds the section heading and its text.
 
-The Next up events come from the club's calendars, and From the blog shows the two
+The Next up events come from the club's calendars, and From the Blog shows the two
 newest blog posts (see [Write a blog post](#write-a-blog-post)). Saving and publishing
 work as they do for the board list: the first save opens a pull request from a
 `cms/home/<entry>` branch.
