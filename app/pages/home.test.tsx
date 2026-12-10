@@ -50,8 +50,8 @@ test('links visitors to the Events page and the Facebook group', () => {
 
 test('ends with the newest posts and a link to the blog', () => {
   render(<Default />)
-  const blog = within(screen.getByRole('region', { name: 'From the blog' }))
-  const posts = blog.getByRole('list', { name: 'From the blog' })
+  const blog = within(screen.getByRole('region', { name: 'From the Blog' }))
+  const posts = blog.getByRole('list', { name: 'From the Blog' })
   expect(
     within(posts)
       .getAllByRole('link')
@@ -65,7 +65,7 @@ test('ends with the newest posts and a link to the blog', () => {
 
 test('leaves the blog section out before the first post', () => {
   render(<NoPosts />)
-  expect(screen.queryByRole('region', { name: 'From the blog' })).toBeNull()
+  expect(screen.queryByRole('region', { name: 'From the Blog' })).toBeNull()
 })
 
 test('shows the next tag round and tournament, each linking to its overlay on the Events page', () => {
