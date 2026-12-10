@@ -1,10 +1,27 @@
 import { marked } from 'marked'
 import { parse } from 'yaml'
 
-import type { ContentImage, ContentPage } from '../app/content'
+import type { ContentImage, ContentPage, ContentSection } from '../app/content'
 
-interface FrontMatter extends Omit<Partial<ContentPage>, 'photo'> {
-  photo?: { src: string; alt: string }
+type Photo = { src: string; alt: string }
+// A section as the file stores it: Markdown, and a photo's path in the repository.
+type SectionSource =
+  | (Omit<Extract<ContentSection, { type: 'text' }>, 'html' | 'style'> & {
+      body: string
+      style?: 'plain' | 'card'
+    })
+  | (Omit<Extract<ContentSection, { type: 'photo-text' }>, 'html' | 'photo' | 'photoPosition'> & {
+      body: string
+      photo: Photo
+      photoPosition?: 'left' | 'right'
+    })
+  | (Omit<Extract<ContentSection, { type: 'steps' }>, 'introHtml' | 'noteHtml'> & {
+      intro?: string
+      note?: string
+    })
+interface FrontMatter extends Omit<Partial<ContentPage>, 'photo' | 'sections'> {
+  photo?: Photo
+  sections?: SectionSource[]
 }
 
 /**
@@ -22,14 +39,40 @@ export function contentPage(
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(source)
   if (!match) throw new Error('Content page has no front matter')
   const fields = parse(match[1]) as FrontMatter | null
-  const photo = fields?.photo
-  if (photo && !Object.hasOwn(images, photo.src))
-    throw new Error(`Pass the image for ${photo.src} to contentPage`)
+  function photoOf({ src, alt }: Photo) {
+    if (!Object.hasOwn(images, src)) throw new Error(`Pass the image for ${src} to contentPage`)
+    return { image: images[src], alt }
+  }
+  const html = (markdown: string) => marked.parse(markdown, { async: false })
   return {
     title: fields?.title ?? '',
     description: fields?.description ?? '',
-    ...(photo ? { photo: { image: images[photo.src], alt: photo.alt } } : {}),
+    ...(fields?.photo ? { photo: photoOf(fields.photo) } : {}),
     ...(fields?.features ? { features: fields.features } : {}),
-    html: marked.parse(source.slice(match[0].length), { async: false }),
+    ...(fields?.sections
+      ? {
+          sections: fields.sections.map((section): ContentSection => {
+            switch (section.type) {
+              case 'text': {
+                const { body, style = 'plain', ...rest } = section
+                return { ...rest, style, html: html(body) }
+              }
+              case 'photo-text': {
+                const { body, photo, photoPosition = 'left', ...rest } = section
+                return { ...rest, photoPosition, html: html(body), photo: photoOf(photo) }
+              }
+              case 'steps': {
+                const { intro, note, ...rest } = section
+                return {
+                  ...rest,
+                  ...(intro === undefined ? {} : { introHtml: html(intro) }),
+                  ...(note === undefined ? {} : { noteHtml: html(note) }),
+                }
+              }
+            }
+          }),
+        }
+      : {}),
+    html: html(source.slice(match[0].length)),
   }
 }

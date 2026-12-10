@@ -25,7 +25,8 @@ const meta = {
   component: AboutPage,
   args: {
     title: 'Meet the Board',
-    html: '',
+    // About has no sections yet; PageSections' stories show each type.
+    sections: [],
     board: board.map(({ photo, ...member }) => ({
       ...member,
       ...(photo

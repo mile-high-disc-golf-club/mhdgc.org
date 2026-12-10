@@ -1,10 +1,18 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from 'vitest'
 import { parse } from 'yaml'
+import { z } from 'zod'
 
 import { icons } from './app/design-system/components/icons'
 import { listCmsFiles } from './cms.config'
-import { blogCategoriesSchema, boardSchema, pageSchema, postSchema } from './content.config'
+import {
+  blogCategoriesSchema,
+  boardSchema,
+  pageSchema,
+  postSchema,
+  sectionPages,
+  sectionSchema,
+} from './content.config'
 
 interface CmsField {
   name: string
@@ -14,7 +22,8 @@ interface CmsField {
   file?: string
   value_field?: string
   multiple?: boolean
-  types?: { name: string; fields?: CmsField[] }[]
+  types?: { name: string; widget: string; fields?: CmsField[] }[]
+  default?: string
   required?: boolean
   min?: number
   root?: boolean
@@ -32,7 +41,13 @@ interface CmsConfig {
     media_folder?: string
     public_folder?: string
     fields?: CmsField[]
-    files?: { name: string; file: string; fields: CmsField[] }[]
+    files?: {
+      name: string
+      file: string
+      media_folder?: string
+      public_folder?: string
+      fields: CmsField[]
+    }[]
   }[]
 }
 
@@ -172,6 +187,70 @@ test('edits blog-categories.json with the fields its schema allows', () => {
   const pattern = new RegExp(fields.slug.pattern?.[0] ?? '')
   expect(pattern.test('tournament-news')).toBe(true)
   expect(['Videos', 'tournament news', '-videos'].some((slug) => pattern.test(slug))).toBe(false)
+})
+
+test('edits each section page with the section types and fields their schema allows', () => {
+  const files = config.collections.flatMap((collection) => collection.files ?? [])
+  for (const slug of Object.keys(sectionPages)) {
+    const file = `content/pages/${slug}.md`
+    const entry = files.find((candidate) => candidate.file === file)
+    if (!entry) throw new Error(`The CMS doesn't edit ${file}`)
+    // Photo uploads land in content/images/<page>/, where the build finds them.
+    expect(entry).toMatchObject({
+      media_folder: `/content/images/${slug}`,
+      public_folder: `/content/images/${slug}`,
+    })
+    // The text is in sections, so the page's Markdown body isn't offered.
+    const fields = byName(entry.fields)
+    expect(Object.keys(fields)).toEqual(['title', 'description', 'sections'])
+    for (const name of Object.keys(fields)) expect(Object.keys(pageSchema.shape)).toContain(name)
+    expect(fields.sections.widget).toBe('list')
+
+    // Each type is one of the schema's, with the same fields, optional in the CMS
+    // exactly where the schema allows them to be missing.
+    const { types = [] } = fields.sections
+    expect(types.map(({ name }) => name)).toEqual(
+      sectionSchema.options.map((option) => option.shape.type.value),
+    )
+    for (const option of sectionSchema.options) {
+      const type = types.find(({ name }) => name === option.shape.type.value)
+      expect(type?.widget).toBe('object')
+      const typeFields = byName(type?.fields)
+      expect(['type', ...Object.keys(typeFields)]).toEqual(Object.keys(option.shape))
+      for (const [name, field] of Object.entries(typeFields)) {
+        const schema = (option.shape as Record<string, z.ZodType>)[name]
+        expect([name, field.required === false]).toEqual([name, schema instanceof z.ZodOptional])
+        // A field with a default in the schema is a select that starts on it.
+        if (schema instanceof z.ZodDefault) {
+          const values = (schema.unwrap() as z.ZodEnum).options
+          expect(field.widget).toBe('select')
+          expect(field.options?.map(({ value }) => value)).toEqual(values)
+          expect(field.default).toBe(schema.def.defaultValue)
+        }
+      }
+      // An anchor is a slug, the same as the schema's.
+      const id = new RegExp(typeFields.id.pattern?.[0] ?? '')
+      expect(['how-to-join', 'tags2'].every((value) => id.test(value))).toBe(true)
+      expect(['How to Join', 'how_to_join', '-join', '#join'].some((value) => id.test(value))).toBe(
+        false,
+      )
+    }
+    const text = byName(types.find(({ name }) => name === 'text')?.fields)
+    const href = new RegExp(byName(text.button.fields).href.pattern?.[0] ?? '')
+    expect(['/events', '/about#contact-us'].every((value) => href.test(value))).toBe(true)
+    expect(
+      ['https://example.com', '//example.com', 'events'].some((value) => href.test(value)),
+    ).toBe(false)
+    const photoText = byName(types.find(({ name }) => name === 'photo-text')?.fields)
+    expect(photoText.photoPosition.options).toEqual([
+      { label: 'Left', value: 'left' },
+      { label: 'Right', value: 'right' },
+    ])
+    expect(Object.keys(byName(photoText.photo.fields))).toEqual(['src', 'alt'])
+    const steps = byName(types.find(({ name }) => name === 'steps')?.fields)
+    expect(steps.steps).toMatchObject({ widget: 'list', min: 1 })
+    expect(Object.keys(byName(steps.steps.fields))).toEqual(['title', 'description'])
+  }
 })
 
 test('serves the CMS script and the chunks it loads, without source maps', async () => {

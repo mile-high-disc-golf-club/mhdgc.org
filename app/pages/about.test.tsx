@@ -54,3 +54,19 @@ test('provides a lazy contact embed and an accessible fallback link', () => {
   // The embedded form comes first, with the new-tab link below it as the fallback.
   expect(form.compareDocumentPosition(fallback) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
+
+test('shows its sections between the title and the board, and nothing there without any', () => {
+  const { container, unmount } = render(<Default />)
+  // Without sections, the board follows the title, as before About had them.
+  expect(container.querySelector('h1')?.nextElementSibling?.tagName).toBe('UL')
+  unmount()
+
+  render(
+    <Default
+      sections={[{ type: 'text', heading: 'Section', html: '<p>Text</p>', style: 'plain' }]}
+    />,
+  )
+  const region = screen.getByRole('region', { name: 'Section' })
+  expect(region.previousElementSibling?.tagName).toBe('H1')
+  expect(region.nextElementSibling?.tagName).toBe('UL')
+})

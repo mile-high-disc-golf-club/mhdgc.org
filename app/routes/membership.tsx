@@ -1,5 +1,5 @@
 import { contentAssetsOrigin } from '~/../shared/content-assets'
-import { readImage, readPage } from '~/.server'
+import { readPage, readSections } from '~/.server'
 import { MembershipPage } from '~/pages/membership'
 import { pageMeta } from '~/seo'
 
@@ -10,16 +10,12 @@ import type { Route } from './+types/membership'
 export const links: Route.LinksFunction = () => [{ rel: 'preconnect', href: contentAssetsOrigin }]
 
 export function loader() {
-  return {
-    membership: readPage('membership'),
-    join: readPage('membership-join'),
-    matches: readPage('membership-matches'),
-    tags: readImage('membership/bag-tags.jpg'),
-  }
+  const { title, description, ogImage } = readPage('membership')
+  return { title, description, ogImage, sections: readSections('membership') }
 }
 
 export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
-  return pageMeta('/membership', loaderData.membership)
+  return pageMeta('/membership', loaderData)
 }
 
 export default function MembershipRoute({ loaderData }: Route.ComponentProps) {

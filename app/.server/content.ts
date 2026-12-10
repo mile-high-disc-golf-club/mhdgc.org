@@ -46,6 +46,11 @@ export function readFeatures(slug: string) {
   return features as (ContentFeature & { icon: IconName })[]
 }
 
+/** A page's `sections`, in order, or none when it has none yet, such as About. */
+export function readSections(slug: string) {
+  return readPage(slug).sections ?? []
+}
+
 /** The blog's categories, in the order the filter shows them. */
 export function readBlogCategories() {
   return content.blogCategories

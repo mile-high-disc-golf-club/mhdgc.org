@@ -8,4 +8,5 @@ export {
   readPhoto,
   readPost,
   readPosts,
+  readSections,
 } from './content'
