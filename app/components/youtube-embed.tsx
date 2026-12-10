@@ -5,7 +5,10 @@ import { Icon, Text } from '~/design-system'
 
 import { ResponsiveImage } from './responsive-image'
 
-/** Pass a locally compiled thumbnail from readImage; no YouTube request until play. */
+/**
+ * Pass a locally compiled thumbnail from readImage; no YouTube request until play.
+ * `caption` is optional, for a video whose heading already names it, such as a post's.
+ */
 export function YouTubeEmbed({
   id,
   title,
@@ -15,7 +18,7 @@ export function YouTubeEmbed({
 }: {
   id: string
   title: string
-  caption: string
+  caption?: string
   thumbnail: ContentImage
   sizes?: string
 }) {
@@ -64,9 +67,11 @@ export function YouTubeEmbed({
           </button>
         )}
       </div>
-      <figcaption>
-        <Text.Caption>{caption}</Text.Caption>
-      </figcaption>
+      {caption && (
+        <figcaption>
+          <Text.Caption>{caption}</Text.Caption>
+        </figcaption>
+      )}
     </figure>
   )
 }

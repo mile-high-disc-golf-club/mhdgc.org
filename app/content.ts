@@ -54,9 +54,46 @@ export interface CalendarConfig {
   color: string
 }
 
+/** A blog category, from `content/blog-categories.json`. */
+export interface BlogCategory {
+  name: string
+  /** Used in `/blog?category=`, so changing one breaks shared links. */
+  slug: string
+}
+
+/** A post's optional media: one YouTube video, or one or more photos. */
+export type PostMedia =
+  | { type: 'video'; /** The YouTube video ID. */ id: string; thumbnail: ContentImage }
+  | { type: 'photos'; photos: ContentPhoto[] }
+
+/** A blog post, from `content/blog/<slug>.md`. */
+export interface BlogPost {
+  /** The file's name and the post's path: `/blog/<slug>`. */
+  slug: string
+  title: string
+  /** `YYYY-MM-DD`. */
+  date: string
+  /** A board member's name. */
+  author: string
+  categories: BlogCategory[]
+  media?: PostMedia
+  /** The first paragraph as plain text, for cards and search results. */
+  excerpt: string
+  html: string
+}
+
+/** A post as a card shows it: no body, and only the photo its card leads with. */
+export interface PostSummary extends Omit<BlogPost, 'media' | 'html'> {
+  /** The video's thumbnail or the first photo, when the post has media. */
+  thumbnail?: { image: ContentImage; video: boolean }
+}
+
 export interface ContentData {
   pages: Record<string, ContentPage>
   board: BoardMember[]
   calendars: CalendarConfig[]
+  blogCategories: BlogCategory[]
+  /** Newest first. */
+  posts: BlogPost[]
   images: Record<string, ContentImage>
 }

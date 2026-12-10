@@ -11,6 +11,7 @@ export type {
   TextColor,
   TextSize,
   TextWeight,
+  ToggleChipColor,
 } from './components'
 export {
   Badge,

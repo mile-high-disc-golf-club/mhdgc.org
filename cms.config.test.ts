@@ -4,11 +4,17 @@ import { parse } from 'yaml'
 
 import { icons } from './app/design-system/components/icons'
 import { listCmsFiles } from './cms.config'
-import { boardSchema, pageSchema } from './content.config'
+import { blogCategoriesSchema, boardSchema, pageSchema, postSchema } from './content.config'
 
 interface CmsField {
   name: string
+  label?: string
   widget: string
+  collection?: string
+  file?: string
+  value_field?: string
+  multiple?: boolean
+  types?: { name: string; fields?: CmsField[] }[]
   required?: boolean
   min?: number
   root?: boolean
@@ -20,14 +26,21 @@ interface CmsField {
   fields?: CmsField[]
 }
 interface CmsConfig {
-  collections: { name: string; files: { file: string; fields: CmsField[] }[] }[]
+  collections: {
+    name: string
+    folder?: string
+    media_folder?: string
+    public_folder?: string
+    fields?: CmsField[]
+    files?: { name: string; file: string; fields: CmsField[] }[]
+  }[]
 }
 
 const config = parse(await readFile('public/admin/config.yml', 'utf8')) as CmsConfig
 
 function fieldsOf(file: string) {
   const entry = config.collections
-    .flatMap((collection) => collection.files)
+    .flatMap((collection) => collection.files ?? [])
     .find((candidate) => candidate.file === file)
   if (!entry) throw new Error(`The CMS doesn't edit ${file}`)
   return Object.fromEntries(entry.fields.map((field) => [field.name, field]))
@@ -35,7 +48,7 @@ function fieldsOf(file: string) {
 
 test('edits board.json with the fields its schema allows', () => {
   const [list] = config.collections
-    .flatMap((collection) => collection.files)
+    .flatMap((collection) => collection.files ?? [])
     .filter(({ file }) => file === 'content/board.json')
     .map(({ fields }) => fields)
     .flat()
@@ -91,6 +104,74 @@ test('edits the Home page files with the fields their schema allows', () => {
       pattern.test(path),
     ),
   ).toBe(false)
+})
+
+function byName(fields: CmsField[] = []) {
+  return Object.fromEntries(fields.map((field) => [field.name, field]))
+}
+
+test('edits blog posts with the fields their schema allows', () => {
+  const blog = config.collections.find(({ folder }) => folder === 'content/blog')
+  if (!blog) throw new Error("The CMS doesn't edit content/blog")
+  // Uploads land where the build finds them.
+  expect(blog).toMatchObject({
+    media_folder: '/content/images/blog',
+    public_folder: '/content/images/blog',
+  })
+  const fields = byName(blog.fields)
+  expect(Object.keys(fields)).toEqual([...Object.keys(postSchema.shape), 'body'])
+  expect(fields.media.required).toBe(false)
+  for (const name of ['title', 'date', 'author', 'categories', 'body'])
+    expect(fields[name].required).toBeUndefined()
+
+  // Authors are board members, and categories come from the categories file, by slug.
+  const board = config.collections.find(({ name }) => name === fields.author.collection)
+  const members = board?.files?.find(({ name }) => name === fields.author.file)
+  expect(members?.file).toBe('content/board.json')
+  expect(fields.author).toMatchObject({ widget: 'relation', value_field: 'members.*.name' })
+  expect(members?.fields[0].name).toBe('members')
+  const categories = config.collections.find(({ name }) => name === fields.categories.collection)
+  const list = categories?.files?.find(({ name }) => name === fields.categories.file)
+  expect(list?.file).toBe('content/blog-categories.json')
+  expect(fields.categories).toMatchObject({
+    widget: 'relation',
+    value_field: 'categories.*.slug',
+    multiple: true,
+    min: 1,
+  })
+
+  // Media is one of the schema's types, with the same fields.
+  const media = postSchema.shape.media.unwrap().options
+  expect(fields.media.types?.map(({ name }) => name)).toEqual(
+    media.map((option) => option.shape.type.value),
+  )
+  for (const option of media) {
+    const type = fields.media.types?.find(({ name }) => name === option.shape.type.value)
+    expect(['type', ...Object.keys(byName(type?.fields))]).toEqual(Object.keys(option.shape))
+  }
+  const video = byName(fields.media.types?.find(({ name }) => name === 'video')?.fields)
+  const pattern = new RegExp(video.url.pattern?.[0] ?? '')
+  for (const url of [
+    'https://www.youtube.com/watch?v=BYpfS7tfhNI',
+    'https://youtu.be/BYpfS7tfhNI?si=abc',
+    'youtube.com/shorts/BYpfS7tfhNI',
+  ])
+    expect(pattern.test(url)).toBe(true)
+  for (const url of ['https://vimeo.com/123', 'BYpfS7tfhNI', 'https://youtu.be/short'])
+    expect(pattern.test(url)).toBe(false)
+  const photos = byName(fields.media.types?.find(({ name }) => name === 'photos')?.fields)
+  expect(photos.photos).toMatchObject({ widget: 'list', min: 1 })
+  expect(Object.keys(byName(photos.photos.fields))).toEqual(['src', 'alt'])
+})
+
+test('edits blog-categories.json with the fields its schema allows', () => {
+  const [list] = Object.values(fieldsOf('content/blog-categories.json'))
+  expect(list).toMatchObject({ widget: 'list', root: true })
+  const fields = byName(list.fields)
+  expect(Object.keys(fields)).toEqual(Object.keys(blogCategoriesSchema.element.shape))
+  const pattern = new RegExp(fields.slug.pattern?.[0] ?? '')
+  expect(pattern.test('tournament-news')).toBe(true)
+  expect(['Videos', 'tournament news', '-videos'].some((slug) => pattern.test(slug))).toBe(false)
 })
 
 test('serves the CMS script and the chunks it loads, without source maps', async () => {

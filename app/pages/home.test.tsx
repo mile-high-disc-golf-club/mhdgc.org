@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 
 import * as stories from './home.stories'
 
-const { Default, Loading, EventsError, NoEvents } = composeStories(stories)
+const { Default, Loading, EventsError, NoEvents, NoPosts } = composeStories(stories)
 
 test('leads with the wordmark as the heading, then the section headings and activity cards', () => {
   render(<Default />)
@@ -46,8 +46,26 @@ test('links visitors to the Events page and the Facebook group', () => {
     'https://www.facebook.com/groups/mhdgc/',
   )
   expect(screen.getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/events')
-  expect(screen.getAllByRole('button', { name: /^Play:/ })).toHaveLength(2)
-  expect(document.querySelector('iframe')).toBeNull()
+})
+
+test('ends with the newest posts and a link to the blog', () => {
+  render(<Default />)
+  const blog = within(screen.getByRole('region', { name: 'From the blog' }))
+  const posts = blog.getByRole('list', { name: 'From the blog' })
+  expect(
+    within(posts)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href')),
+  ).toEqual(['/blog/the-2015-high-plains-challenge', '/blog/the-2015-peak-one-mile-high-classic'])
+  expect(within(posts).getAllByRole('heading', { level: 3 })).toHaveLength(2)
+  expect(blog.getByRole('link', { name: 'All posts' })).toHaveAttribute('href', '/blog')
+  // Videos play on their posts, not here.
+  expect(screen.queryByRole('button', { name: /^Play:/ })).toBeNull()
+})
+
+test('leaves the blog section out before the first post', () => {
+  render(<NoPosts />)
+  expect(screen.queryByRole('region', { name: 'From the blog' })).toBeNull()
 })
 
 test('shows the next tag round and tournament, each linking to its overlay on the Events page', () => {

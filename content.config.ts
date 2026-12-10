@@ -1,5 +1,5 @@
 import matter from 'gray-matter'
-import { Marked } from 'marked'
+import { Marked, type Token, type Tokens } from 'marked'
 import { createHash } from 'node:crypto'
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
@@ -105,6 +105,71 @@ const calendarsSchema = z
       })
     }
   })
+
+// The blog's categories, in the order the filter shows them. Posts name them by slug,
+// which is also in /blog?category= links, so changing one breaks shared links.
+export const blogCategoriesSchema = z
+  .array(z.strictObject({ name: text, slug }))
+  .superRefine((categories, context) => {
+    const seen = new Set<string>()
+    categories.forEach((category, index) => {
+      if (seen.has(category.slug))
+        context.addIssue({
+          code: 'custom',
+          path: [index, 'slug'],
+          message: `Duplicate category slug: ${category.slug}`,
+        })
+      seen.add(category.slug)
+    })
+  })
+
+// A YouTube video's ID, from its watch, share, Shorts or embed link, or the ID alone.
+const youtubeId = z
+  .string()
+  .trim()
+  .transform((value, context) => {
+    const id =
+      /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})(?:[?&#/].*)?$/.exec(
+        value,
+      )?.[1] ?? (/^[\w-]{11}$/.test(value) ? value : undefined)
+    if (id) return id
+    context.addIssue({ code: 'custom', message: 'Use a YouTube link, such as https://youtu.be/…' })
+    return z.NEVER
+  })
+// A post's date, as the CMS saves it: YYYY-MM-DD, which YAML reads as a Date.
+const postDate = z
+  .union([z.date(), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date such as 2026-12-10')])
+  .transform((value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value))
+  // Some engines roll 2026-02-31 over to March, so the date must survive a round trip.
+  .refine((value) => {
+    const date = new Date(`${value}T00:00:00Z`)
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+  }, 'Use a real date')
+// One blog post's front matter (content/blog/<slug>.md). Its body is the post. The CMS
+// edits these files too, so its fields in public/admin/config.yml must match.
+export const postSchema = z.strictObject({
+  title: text,
+  date: postDate,
+  // A board member's name. The CMS offers only board members, but the build doesn't
+  // check, so a post stays up after its author leaves the board.
+  author: text,
+  categories: z.array(slug).min(1),
+  // Optional: one YouTube video, or one or more photos.
+  media: z
+    .discriminatedUnion('type', [
+      z.strictObject({
+        type: z.literal('video'),
+        url: youtubeId,
+        // Shown until someone presses play, so nothing loads from YouTube before then.
+        thumbnail: repositoryImage,
+      }),
+      z.strictObject({
+        type: z.literal('photos'),
+        photos: z.array(z.strictObject({ src: repositoryImage, alt: text })).min(1),
+      }),
+    ])
+    .optional(),
+})
 
 /**
  * `remote`: image URLs point at the R2 bucket, which `bun run images:upload`
@@ -219,7 +284,14 @@ function remoteImage(plan: ImagePlan): ContentImage {
 }
 
 export async function compileContent(root: string, { images }: { images: ImageMode }) {
-  const data: ContentData = { pages: {}, board: [], calendars: [], images: {} }
+  const data: ContentData = {
+    pages: {},
+    board: [],
+    calendars: [],
+    blogCategories: [],
+    posts: [],
+    images: {},
+  }
   // Only `local` mode serves files from the site itself: path to bytes.
   const assets = new Map<string, Buffer>()
   for (const file of await listContentImages(root)) {
@@ -285,7 +357,85 @@ export async function compileContent(root: string, { images }: { images: ImageMo
       html: await markdown.parse(content),
     }
   }
+  // The blog: its categories, then a post per Markdown file, newest first.
+  data.blogCategories = blogCategoriesSchema.parse(
+    JSON.parse(await readFile(join(root, 'blog-categories.json'), 'utf8')),
+  )
+  const categories = new Map(data.blogCategories.map((category) => [category.slug, category]))
+  for (const file of (await readdir(join(root, 'blog'))).sort()) {
+    if (!file.endsWith('.md')) continue
+    const postSlug = file.slice(0, -3)
+    const where = `content/blog/${file}`
+    if (!slug.safeParse(postSlug).success)
+      throw new Error(`${where}: name it with lowercase letters, digits and hyphens`)
+    const { data: frontmatter, content } = matter(await readFile(join(root, 'blog', file), 'utf8'))
+    const meta = postSchema.parse(frontmatter)
+    const html = await markdown.parse(content)
+    const excerpt = postExcerpt(markdown, content)
+    if (!excerpt) throw new Error(`${where}: write the post's text`)
+    data.posts.push({
+      slug: postSlug,
+      title: meta.title,
+      date: meta.date,
+      author: meta.author,
+      categories: meta.categories.map((name) => {
+        const category = categories.get(name)
+        if (!category) throw new Error(`${where}: unknown category ${name}`)
+        return category
+      }),
+      ...(meta.media?.type === 'video'
+        ? { media: { type: 'video', id: meta.media.url, thumbnail: image(meta.media.thumbnail) } }
+        : meta.media?.type === 'photos'
+          ? {
+              media: {
+                type: 'photos',
+                photos: meta.media.photos.map(({ src, alt }) => ({ image: image(src), alt })),
+              },
+            }
+          : {}),
+      excerpt,
+      html,
+    })
+  }
+  // Newest first; posts from the same day by title.
+  data.posts.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title))
   return { data, assets }
+}
+
+/**
+ * A post's summary for cards and search results: the text of its first paragraph,
+ * cut at a word under `max` characters.
+ */
+export function postExcerpt(markdown: Marked, content: string, max = 200) {
+  const paragraph = markdown
+    .lexer(content)
+    .find((token): token is Tokens.Paragraph => token.type === 'paragraph')
+  if (!paragraph) return ''
+  function plain(tokens: Token[] = []): string {
+    return tokens
+      .map((token) =>
+        'tokens' in token && token.tokens
+          ? plain(token.tokens)
+          : token.type === 'br'
+            ? ' '
+            : 'text' in token
+              ? String(token.text)
+              : '',
+      )
+      .join('')
+  }
+  const text = plain(paragraph.tokens)
+    .replace(
+      /&(amp|lt|gt|quot|#39);/g,
+      (_, name: string) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[name] ?? '',
+    )
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (text.length <= max) return text
+  const cut = text.slice(0, max - 1)
+  // At the last space, unless there's none to cut at, as in a long link.
+  const space = cut.lastIndexOf(' ')
+  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.]+$/, '')}…`
 }
 
 /** Node-only Vite plugin: the Worker receives JSON and the client receives HTML. */

@@ -27,6 +27,8 @@ test('uploads every file the build links to, once', async () => {
   try {
     await mkdir(join(root, 'images', 'board'), { recursive: true })
     await mkdir(join(root, 'pages'))
+    await mkdir(join(root, 'blog'))
+    await writeFile(join(root, 'blog-categories.json'), '[]')
     await writeFile(join(root, 'board.json'), '[]')
     await writeFile(
       join(root, 'calendars.json'),

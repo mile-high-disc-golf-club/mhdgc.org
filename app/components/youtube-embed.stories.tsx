@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import classicThumbnail from '~/../content/images/videos/bypfs7tfhni.jpg'
-import challengeThumbnail from '~/../content/images/videos/f2dkiwxatsy.jpg'
+import classicThumbnail from '~/../content/images/blog/bypfs7tfhni.jpg'
+import challengeThumbnail from '~/../content/images/blog/f2dkiwxatsy.jpg'
 
 import { YouTubeEmbed } from './youtube-embed'
 

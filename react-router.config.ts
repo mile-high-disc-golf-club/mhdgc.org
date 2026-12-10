@@ -7,11 +7,16 @@ import { buildStaticHeaders } from './security-headers.config'
 
 const config: Config = {
   // The Worker can render pages, but every page is prerendered to static HTML at
-  // build time (`prerender: true` covers every path in routes.ts without a
-  // parameter), so page views are served as static assets. The Worker only
-  // renders what isn't a file: the 404 page, and any future dynamic route.
+  // build time: every path in routes.ts without a parameter, and a page for each
+  // blog post in content/blog. Page views are served as static assets. The Worker
+  // only renders what isn't a file: the 404 page, and any future dynamic route.
   ssr: true,
-  prerender: true,
+  async prerender({ getStaticPaths }) {
+    const posts = (await readdir('content/blog'))
+      .filter((file) => file.endsWith('.md'))
+      .map((file) => `/blog/${file.slice(0, -'.md'.length)}`)
+    return [...getStaticPaths(), ...posts]
+  },
   // The 404 page isn't prerendered, and /home is a redirect.
   async buildEnd({ reactRouterConfig }) {
     const client = join(reactRouterConfig.buildDirectory, 'client')

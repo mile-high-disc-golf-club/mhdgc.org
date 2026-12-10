@@ -21,6 +21,8 @@ type Story = StoryObj<typeof meta>
 // Overlays are modal, so their two looks are shown separately rather than in a grid.
 export const Sheet: Story = { args: { variant: 'sheet' } }
 export const Dialog: Story = { args: { variant: 'dialog' } }
+// For something big, such as a photo.
+export const WideDialog: Story = { args: { variant: 'dialog', size: 'wide' } }
 export const LongContent: Story = {
   args: {
     children: Array.from({ length: 60 }, (_, i) => (

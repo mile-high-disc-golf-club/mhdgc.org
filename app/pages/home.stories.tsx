@@ -3,11 +3,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { contentPage as page } from '~/../.storybook/content-page'
 import calendarsJson from '~/../content/calendars.json'
 import course from '~/../content/images/home/course.jpg'
-import classic from '~/../content/images/videos/bypfs7tfhni.jpg'
-import challenge from '~/../content/images/videos/f2dkiwxatsy.jpg'
 import welcome from '~/../content/pages/home.md?raw'
 import activities from '~/../content/pages/home-activities.md?raw'
 import involved from '~/../content/pages/home-involved.md?raw'
+import { postSummaries } from '~/blog.fixtures'
 import { emptyResponse, eventsResponse, fixtureNow } from '~/events.fixtures'
 import type { Calendar } from '~/lib'
 
@@ -31,8 +30,8 @@ const meta = {
     involved: page(involved),
     // home.md's photo, which the route reads with readPhoto.
     photo: welcomePage.photo as HomePageProps['photo'],
-    classic: { src: classic, width: 1280, height: 720, sources: [] },
-    challenge: { src: challenge, width: 1280, height: 720, sources: [] },
+    // The newest two, as the route reads them.
+    posts: postSummaries.slice(0, 2),
     // content.config.ts checks the icons and colors when the site builds.
     calendars: calendarsJson as Calendar[],
     events: { status: 'ready', response: eventsResponse, now: fixtureNow },
@@ -55,3 +54,6 @@ export const EventsError: Story = { args: { events: { status: 'error' } } }
 export const NoEvents: Story = {
   args: { events: { status: 'ready', response: emptyResponse, now: fixtureNow } },
 }
+
+// Before the first post is published, the section is left out.
+export const NoPosts: Story = { args: { posts: [] } }
