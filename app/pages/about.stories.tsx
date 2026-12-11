@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+import { contentPage } from '~/../.storybook/content-page'
 import boardJson from '~/../content/board.json'
+import about from '~/../content/pages/about.md?raw'
 import type { BoardMember } from '~/content'
 
 import { AboutPage } from './about'
@@ -20,13 +22,14 @@ function photoSource(name: string) {
   return entry[1].default
 }
 
+const { title, sections = [] } = contentPage(about)
+
 const meta = {
   title: 'Pages/About',
   component: AboutPage,
   args: {
-    title: 'Meet the Board',
-    // About has no sections yet; PageSections' stories show each type.
-    sections: [],
+    title,
+    sections,
     board: board.map(({ photo, ...member }) => ({
       ...member,
       ...(photo

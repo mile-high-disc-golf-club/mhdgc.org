@@ -119,7 +119,7 @@ export const pageSchema = z.strictObject({
  */
 export const sectionPages: Record<string, { path: string; fixedAnchors: string[] }> = {
   membership: { path: '/membership', fixedAnchors: [] },
-  about: { path: '/about', fixedAnchors: ['contact-us'] },
+  about: { path: '/about', fixedAnchors: ['meet-the-board', 'contact-us'] },
 }
 // The fields #13 needs: roles may be empty; tenure is one or more lines. The CMS
 // edits this file too, so its fields in public/admin/config.yml must match. It
