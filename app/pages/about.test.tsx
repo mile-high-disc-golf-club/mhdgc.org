@@ -19,7 +19,9 @@ const initials = (name: string) =>
 
 test('renders every board member in order, with their roles, tenure and photo', () => {
   render(<Default />)
-  const cards = screen.getAllByRole('listitem')
+  const cards = within(screen.getByRole('region', { name: 'Meet the Board' })).getAllByRole(
+    'listitem',
+  )
   expect(board.length).toBeGreaterThan(0)
   expect(cards).toHaveLength(board.length)
   board.forEach((member, index) => {
@@ -38,7 +40,9 @@ test('renders every board member in order, with their roles, tenure and photo', 
 
 test("shows a member's initials in place of a missing photo", () => {
   render(<WithoutPhotos />)
-  const cards = screen.getAllByRole('listitem')
+  const cards = within(screen.getByRole('region', { name: 'Meet the Board' })).getAllByRole(
+    'listitem',
+  )
   board.forEach((member, index) => {
     expect(within(cards[index]).getByText(initials(member.name))).toBeInTheDocument()
     expect(within(cards[index]).queryByRole('img')).not.toBeInTheDocument()
