@@ -35,12 +35,10 @@ then `title:` and `description:` on their own lines, indented to line up with
 `tag` or `trophy`. A name that isn't there fails the checks. An activity can end
 with a link: add `link:`, then `text:` and `href:` on their own lines, indented two
 more spaces. `href` is a path on the site, such as `/events` or
-`/membership#how-to-join`. The About page also reads its Markdown;
-its full copy and board display come in issue #13.
-Membership reads `membership.md` for the bag tag explainer and pools,
-`membership-join.md` for the How to Join card, and `membership-matches.md` for
-the ordered match steps and scoring note. Keep the steps as an ordered list, and
-start each step with its name in bold; the page shows that name on its own line.
+`/membership#how-to-join`.
+Membership and About are built from sections in `membership.md` and `about.md`,
+which have no Markdown body; see
+[Edit the Membership and About pages](#edit-the-membership-and-about-pages).
 Donate reads `donate.md` for the text above the Donate Now button and
 `donate-club.md` for the section on donating to the club directly. The button's
 link to the Food Bank of the Rockies fundraiser is in `app/pages/donate.tsx`.
@@ -67,6 +65,47 @@ The Next up events come from the club's calendars, and From the Blog shows the t
 newest blog posts (see [Write a blog post](#write-a-blog-post)). Saving and publishing
 work as they do for the board list: the first save opens a pull request from a
 `cms/home/<entry>` branch.
+
+## Edit the Membership and About pages
+
+Open the content editor at <https://www.mhdgc.org/admin> and sign in as described
+in [Edit the board list](#edit-the-board-list). Under **Pages**, choose
+**Membership** or **About**. Each has a **Title**, the page's main heading, a
+**Search description**, and **Sections**, shown on the page in the order listed.
+Select **Add Section** and pick a type, drag a section to move it, or delete one.
+There are three types:
+
+- **Text**: a heading and text, with an optional **Button** to a page on this
+  site, such as `/events`. **Style** is **Plain**, or **Card** to set it on a
+  raised panel, like How to Join.
+- **Photo and text**: a photo beside the text, with an optional heading. **Photo
+  side** puts the photo on the **Left** or **Right** on larger screens. On phones
+  it's above the text either way. The photo needs alt text describing what it
+  shows. Uploads are saved in `content/images/membership/` or
+  `content/images/about/`.
+- **Steps**: a heading, optional intro text, numbered steps with a title and a
+  description each, and an optional note after them, like How Do Tag Matches Work?
+  Step titles and descriptions are plain text, without bold or links.
+
+Text is Markdown: headings inside it are `###` only, since the section's heading
+is already a `##`, and photos go in a Photo and text section.
+
+A section's optional **Anchor** lets a link go straight to it, such as
+`/membership#how-to-join`, which the Home page's What We Do links to. Use
+lowercase letters, digits and hyphens. Changing or removing an anchor breaks links
+to it, so the checks fail until every link in the site's content is updated. The
+checks read links in `content/pages/` and `content/blog/` only, so a link in the
+site's code still needs a developer to update it.
+Anchors must be unique on a page, and About's `contact-us` belongs to Contact Us.
+
+On About, the board and Contact Us always follow the sections. Edit the board under
+**Board**; the contact form isn't edited here. Saving and publishing work as they
+do for the board list: the first save opens a pull request from a
+`cms/pages/<page>` branch.
+
+In GitHub's web editor, the sections are under `sections:` in the file's front
+matter, one entry per section starting with `- type:`. Keep the file's body below
+the second `---` empty: the checks fail if it has text.
 
 ## Write a blog post
 
@@ -253,8 +292,8 @@ the build can write every URL without asking R2. Bump `encodingVersion` in
 `content.config.ts` when the encoding changes. These are build dependencies. No Markdown parser, schema library or image processor
 is included in the browser or Worker runtime.
 
-Import `readPage`, `readBoard`, `readCalendars`, `readImage`, `readPosts`, `readPost` and
-`readBlogCategories` from `~/.server` in a route loader.
+Import `readPage`, `readSections`, `readBoard`, `readCalendars`, `readImage`, `readPosts`,
+`readPost` and `readBlogCategories` from `~/.server` in a route loader.
 Pass the result to a page as props. Use `Prose` for the HTML and `ResponsiveImage`
 from `~/components` for images, passing `image`, `alt` and layout-specific `sizes`.
 `readBoard()` resolves photo paths to image build output. Page metadata includes
@@ -264,6 +303,15 @@ srcsets there. `bun run dev`, and a build with `CONTENT_IMAGES=local`, serve the
 unencoded originals from `/content-assets/` with no `sources`, so they need neither
 R2 nor any encoding. Routes must remain prerendered. Content edits trigger a full
 reload during `bun run dev`.
+A page in `sectionPages` (`content.config.ts`) is built from its `sections`, which
+compile to `ContentSection`s with their Markdown as HTML and photos as images, and
+`PageSections` in `~/components` renders them. Its `fixedAnchors` are the ids the
+page's own code adds, such as About's `contact-us`, which no section may take. The
+build also fails when any page or post links to a section page's anchor that
+doesn't exist, as a site path or a full mhdgc.org URL. Links in the app's code aren't
+checked, so keep those to `fixedAnchors`, which the About test checks the page has. To give another page sections, add it there, render `PageSections`
+in its page component, and add it to the CMS's **Pages** with the shared
+`*section-types`.
 Blog posts (`content/blog/<slug>.md`) compile to `posts`, newest first, with their
 categories resolved from `content/blog-categories.json` and their images to build
 output. `readPosts()` gives cards a summary without the body. The build checks

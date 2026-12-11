@@ -363,3 +363,207 @@ test('compiles blog posts newest first, with their categories and media; rejects
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('compiles section pages, checks their anchors and links to them; rejects bad sections', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'mhdgc-sections-'))
+  try {
+    await mkdir(join(root, 'images', 'membership'), { recursive: true })
+    await mkdir(join(root, 'pages'))
+    await mkdir(join(root, 'blog'))
+    await writeFile(
+      join(root, 'images', 'membership', 'tags.png'),
+      await sharp({ create: { width: 160, height: 90, channels: 3, background: '#123456' } })
+        .png()
+        .toBuffer(),
+    )
+    await writeFile(join(root, 'board.json'), '[]')
+    await writeFile(join(root, 'blog-categories.json'), '[]')
+    await writeFile(
+      join(root, 'calendars.json'),
+      JSON.stringify([
+        {
+          id: 'c_abc123@group.calendar.google.com',
+          name: 'Test',
+          slug: 'test',
+          icon: 'tag',
+          color: 'event-tags',
+        },
+      ]),
+    )
+    const membership = [
+      '---',
+      'title: Membership',
+      'description: D',
+      'sections:',
+      '  - type: text',
+      '    id: how-to-join',
+      '    heading: How to Join',
+      '    style: card',
+      '    body: |',
+      '      **Come** and [contact us](/about#contact-us).',
+      '    button:',
+      '      text: Find a Tag Match',
+      '      href: /events',
+      '  - type: photo-text',
+      '    photo:',
+      '      src: /content/images/membership/tags.png',
+      '      alt: Tags',
+      '    body: Your bag tag.',
+      '  - type: steps',
+      '    id: how-tag-matches-work',
+      '    heading: How Do Tag Matches Work?',
+      '    intro: Here’s how.',
+      '    steps:',
+      '      - title: Check In',
+      '        description: Sign in.',
+      '    note: A **note**.',
+      '---',
+      '',
+    ].join('\n')
+    const membershipPath = join(root, 'pages', 'membership.md')
+    const aboutPath = join(root, 'pages', 'about.md')
+    const homePath = join(root, 'pages', 'home.md')
+    const about = '---\ntitle: Meet the Board\ndescription: D\n---\n'
+    const home =
+      '---\ntitle: Home\ndescription: D\nfeatures:\n  - icon: tag\n    title: T\n    description: D\n    link:\n      text: Join\n      href: /membership#how-to-join\n---\n\nSee [matches](/membership#how-tag-matches-work).\n'
+    await writeFile(membershipPath, membership)
+    await writeFile(aboutPath, about)
+    await writeFile(homePath, home)
+
+    const { data } = await compileContent(root, { images: 'remote' })
+    expect(data.pages.membership.sections).toEqual([
+      {
+        type: 'text',
+        id: 'how-to-join',
+        heading: 'How to Join',
+        html: '<p><strong>Come</strong> and <a href="/about#contact-us">contact us</a>.</p>\n',
+        button: { text: 'Find a Tag Match', href: '/events' },
+        style: 'card',
+      },
+      {
+        type: 'photo-text',
+        html: '<p>Your bag tag.</p>\n',
+        photo: { image: data.images['membership/tags.png'], alt: 'Tags' },
+        // Left unless the section says otherwise.
+        photoPosition: 'left',
+      },
+      {
+        type: 'steps',
+        id: 'how-tag-matches-work',
+        heading: 'How Do Tag Matches Work?',
+        introHtml: '<p>Here’s how.</p>\n',
+        steps: [{ title: 'Check In', description: 'Sign in.' }],
+        noteHtml: '<p>A <strong>note</strong>.</p>\n',
+      },
+    ])
+    // About has no sections yet, so it has none, and pages without them have no field.
+    expect(data.pages.about.sections).toBeUndefined()
+    expect(data.pages.home.sections).toBeUndefined()
+    const plain = membership.replace('    style: card\n', '')
+    await writeFile(
+      membershipPath,
+      plain.replace('    body: Your', '    photoPosition: right\n    body: Your'),
+    )
+    const defaults = (await compileContent(root, { images: 'remote' })).data.pages.membership
+    expect(
+      defaults.sections?.map((section) => ('style' in section ? section.style : section.type)),
+    ).toEqual(['plain', 'photo-text', 'steps'])
+    expect(defaults.sections?.[1]).toMatchObject({ photoPosition: 'right' })
+
+    const invalid: [string, string, string?][] = [
+      // An unknown type, a misspelled field or a missing required one.
+      [membershipPath, membership.replace('type: steps', 'type: video')],
+      [membershipPath, membership.replace('    heading: How to Join\n', '')],
+      [membershipPath, membership.replace('heading: How to Join', 'title: How to Join')],
+      [membershipPath, membership.replace('style: card', 'style: panel')],
+      [
+        membershipPath,
+        membership.replace('    body: Your', '    photoPosition: top\n    body: Your'),
+      ],
+      [
+        membershipPath,
+        membership.replace(
+          '      - title: Check In\n        description: Sign in.\n',
+          '      []\n',
+        ),
+      ],
+      [membershipPath, membership.replace('href: /events', 'href: https://example.com')],
+      // Anchors are unique slugs, and can't take a fixed section's.
+      [
+        membershipPath,
+        membership.replace('id: how-tag-matches-work', 'id: how-to-join'),
+        'Duplicate section id',
+      ],
+      [membershipPath, membership.replace('id: how-to-join', 'id: How to Join')],
+      [
+        aboutPath,
+        about.replace(
+          '---\n',
+          '---\nsections:\n  - type: text\n    id: contact-us\n    heading: H\n    body: B\n',
+        ),
+        'already has the anchor contact-us',
+      ],
+      // Photos are repository paths the build has, with alt text.
+      [
+        membershipPath,
+        membership.replace('/content/images/membership/tags.png', '/content/images/missing.png'),
+        'Unknown content image',
+      ],
+      [membershipPath, membership.replace('      alt: Tags\n', '')],
+      // Section Markdown follows the page body's rules.
+      [membershipPath, membership.replace('body: Your bag tag.', 'body: <b>Your</b> bag tag.')],
+      [membershipPath, membership.replace('body: Your bag tag.', "body: '# Your bag tag'")],
+      [
+        membershipPath,
+        membership.replace('note: A **note**.', 'note: "![t](https://example.com/t.png)"'),
+      ],
+      // A section page's text is in sections, and other pages don't show them.
+      [membershipPath, `${membership}\nStray text.\n`, 'write the page'],
+      [homePath, home.replace('features:', 'sections: []\nfeatures:'), "doesn't show sections"],
+      // A link to a section page's anchor must name one it has.
+      [
+        homePath,
+        home.replace('#how-to-join', '#join'),
+        '/membership has no section with the id join',
+      ],
+      [
+        membershipPath,
+        membership.replace('/about#contact-us', '/about#contact'),
+        '/about has no section with the id contact',
+      ],
+      [
+        membershipPath,
+        membership.replace('    id: how-tag-matches-work\n', ''),
+        'how-tag-matches-work',
+      ],
+    ]
+    for (const [path, source, message] of invalid) {
+      const original = await readFile(path, 'utf8')
+      await writeFile(path, source)
+      await expect(compileContent(root, { images: 'remote' }), source).rejects.toThrow(message)
+      await writeFile(path, original)
+    }
+    // Full mhdgc.org URLs and trailing slashes are checked too.
+    for (const link of [
+      'https://www.mhdgc.org/membership#join',
+      'https://mhdgc.org/membership#join',
+      '/membership/#join',
+    ]) {
+      await writeFile(homePath, home.replace('/membership#how-tag-matches-work', link))
+      await expect(compileContent(root, { images: 'remote' }), link).rejects.toThrow(
+        '/membership has no section with the id join',
+      )
+    }
+    // Punctuation after an anchor in prose isn't part of it.
+    await writeFile(
+      homePath,
+      `${home}\nSee /membership#how-to-join. Or [this](https://www.mhdgc.org/membership/#how-to-join).\n`,
+    )
+    await expect(compileContent(root, { images: 'remote' })).resolves.toBeDefined()
+    // Only section pages' anchors are checked: other pages' come from their code.
+    await writeFile(homePath, home.replace('/membership#how-to-join', '/events#anything'))
+    await expect(compileContent(root, { images: 'remote' })).resolves.toBeDefined()
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})

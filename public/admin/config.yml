@@ -327,3 +327,180 @@ collections:
             widget: richtext
             buttons: [bold, italic, link, bulleted-list, numbered-list]
             editor_components: []
+
+  # Pages built from sections (content/pages/membership.md and about.md). Their
+  # fields follow pageSchema in content.config.ts, and each section type's follow
+  # sectionSchema. The page's Markdown body isn't edited: its text is in sections.
+  - name: pages
+    label: Pages
+    icon: description
+    files:
+      - name: membership
+        label: Membership
+        file: content/pages/membership.md
+        media_folder: /content/images/membership
+        public_folder: /content/images/membership
+        fields:
+          - name: title
+            label: Title
+            widget: string
+            hint: The page's main heading.
+          - name: description
+            label: Search description
+            widget: text
+            hint: Shown in search results and link previews of the page.
+          - name: sections
+            label: Sections
+            label_singular: Section
+            widget: list
+            summary: '{{heading}}'
+            collapsed: true
+            hint: Shown in this order. Add one from the menu, drag to reorder.
+            # The About page's sections offer the same types, from this anchor.
+            types: &section-types
+              - name: text
+                label: Text
+                widget: object
+                description: A heading and text, with an optional button.
+                fields:
+                  - &section-id
+                    name: id
+                    label: Anchor
+                    widget: string
+                    required: false
+                    pattern:
+                      ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase letters, digits and hyphens']
+                    hint: >-
+                      Optional. Lets a link go straight to the section, such as
+                      /membership#how-to-join. Changing it breaks links like that one,
+                      and the checks fail until they're updated.
+                  - name: heading
+                    label: Heading
+                    widget: string
+                  - &section-markdown
+                    name: body
+                    label: Text
+                    widget: richtext
+                    buttons:
+                      [bold, italic, link, heading-three, bulleted-list, numbered-list, quote]
+                    editor_components: []
+                  - name: button
+                    label: Button
+                    widget: object
+                    required: false
+                    hint: An optional button after the text, to a page on this site.
+                    fields:
+                      - name: text
+                        label: Button text
+                        widget: string
+                      - name: href
+                        label: Path
+                        widget: string
+                        pattern: ['^/(?![/\\])', 'Use a path on the site, such as /events']
+                        hint: Such as /events or /about#contact-us.
+                  - name: style
+                    label: Style
+                    widget: select
+                    default: plain
+                    options:
+                      - { label: Plain, value: plain }
+                      - { label: Card, value: card }
+                    hint: A card sets the section on a raised panel, like How to Join.
+              - name: photo-text
+                label: Photo and text
+                widget: object
+                description: A photo beside text, such as the bag tag explainer.
+                fields:
+                  - *section-id
+                  - name: heading
+                    label: Heading
+                    widget: string
+                    required: false
+                    hint: Optional.
+                  - *section-markdown
+                  - name: photo
+                    label: Photo
+                    widget: object
+                    fields:
+                      - name: src
+                        label: Image
+                        widget: image
+                        # The formats the image pipeline accepts (content.config.ts).
+                        accept: image/jpeg,image/png,image/webp,image/avif
+                        hint: A JPEG, PNG, WebP or AVIF original that the club has permission to publish.
+                      - name: alt
+                        label: Alt text
+                        widget: string
+                        hint: What the photo shows, for people who can't see it.
+                  - name: photoPosition
+                    label: Photo side
+                    widget: select
+                    default: left
+                    options:
+                      - { label: Left, value: left }
+                      - { label: Right, value: right }
+                    hint: On phones, the photo is above the text either way.
+              - name: steps
+                label: Steps
+                widget: object
+                description: Numbered steps, each with a title and a description.
+                fields:
+                  - *section-id
+                  - name: heading
+                    label: Heading
+                    widget: string
+                  - name: intro
+                    label: Intro
+                    widget: richtext
+                    required: false
+                    buttons: [bold, italic, link]
+                    editor_components: []
+                    hint: Optional text before the steps.
+                  - name: steps
+                    label: Steps
+                    label_singular: Step
+                    widget: list
+                    min: 1
+                    summary: '{{title}}'
+                    hint: Numbered in this order. Drag to reorder.
+                    fields:
+                      - name: title
+                        label: Title
+                        widget: string
+                      - name: description
+                        label: Description
+                        widget: text
+                        hint: Plain text, without bold or links.
+                  - name: note
+                    label: Note
+                    widget: richtext
+                    required: false
+                    buttons: [bold, italic, link]
+                    editor_components: []
+                    hint: Optional text after the steps.
+      - name: about
+        label: About
+        file: content/pages/about.md
+        media_folder: /content/images/about
+        public_folder: /content/images/about
+        fields:
+          - name: title
+            label: Title
+            widget: string
+            hint: The page's main heading.
+          - name: description
+            label: Search description
+            widget: text
+            hint: Shown in search results and link previews of the page.
+          - name: sections
+            label: Sections
+            label_singular: Section
+            widget: list
+            required: false
+            summary: '{{heading}}'
+            collapsed: true
+            hint: >-
+              Shown in this order, before the board and Contact Us, which always
+              follow them. Edit the board under **Board**. The anchor contact-us is
+              taken by Contact Us.
+            types: *section-types

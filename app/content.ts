@@ -12,8 +12,44 @@ export interface ContentPage {
   ogImage?: ContentImage
   photo?: ContentPhoto
   features?: ContentFeature[]
+  /** The blocks of a page built from sections, such as Membership, in order. */
+  sections?: ContentSection[]
   html: string
 }
+
+/**
+ * One of a page's `sections`, which the CMS adds, edits, reorders and removes. Each
+ * renders its heading as an `h2`, and its `id` is its anchor, such as `how-to-join`.
+ */
+export type ContentSection =
+  | {
+      type: 'text'
+      id?: string
+      heading: string
+      html: string
+      /** A call to action after the text: its text, and a path on the site. */
+      button?: { text: string; href: string }
+      /** `card` sets the section on a raised panel. */
+      style: 'plain' | 'card'
+    }
+  | {
+      type: 'photo-text'
+      id?: string
+      heading?: string
+      html: string
+      photo: ContentPhoto
+      /** The photo's side from `md` up. On phones it's above the text either way. */
+      photoPosition: 'left' | 'right'
+    }
+  | {
+      type: 'steps'
+      id?: string
+      heading: string
+      introHtml?: string
+      /** Numbered in order, each with its title on its own line above its description. */
+      steps: { title: string; description: string }[]
+      noteHtml?: string
+    }
 
 /** A page's main photo, such as the Home page's course photo, with its alt text. */
 export interface ContentPhoto {

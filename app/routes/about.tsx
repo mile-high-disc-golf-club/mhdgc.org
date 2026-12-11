@@ -1,5 +1,5 @@
 import { contentAssetsOrigin } from '~/../shared/content-assets'
-import { readBoard, readPage } from '~/.server'
+import { readBoard, readPage, readSections } from '~/.server'
 import { AboutPage } from '~/pages/about'
 import { pageMeta } from '~/seo'
 
@@ -10,7 +10,8 @@ import type { Route } from './+types/about'
 export const links: Route.LinksFunction = () => [{ rel: 'preconnect', href: contentAssetsOrigin }]
 
 export function loader() {
-  return { ...readPage('about'), board: readBoard() }
+  const { title, description, ogImage } = readPage('about')
+  return { title, description, ogImage, sections: readSections('about'), board: readBoard() }
 }
 
 export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {

@@ -1,21 +1,22 @@
-import { ResponsiveImage, TextLink } from '~/components'
-import type { BoardMember, ContentImage } from '~/content'
-import { Prose, Text } from '~/design-system'
+import { PageSections, ResponsiveImage, TextLink } from '~/components'
+import type { BoardMember, ContentImage, ContentSection } from '~/content'
+import { Text } from '~/design-system'
 
 export interface AboutPageProps {
   title: string
-  html: string
+  /** Before the board, which the page always shows, then Contact Us. */
+  sections: ContentSection[]
   board: (Omit<BoardMember, 'photo'> & { photo?: ContentImage })[]
 }
 
 const contactForm =
   'https://docs.google.com/forms/d/e/1FAIpQLSc0KoS-zrkc6I30_LKWGoo2UfleaFUKlvqCKgLZQz80FcKHuA/viewform'
 
-export function AboutPage({ title, html, board }: AboutPageProps) {
+export function AboutPage({ title, sections, board }: AboutPageProps) {
   return (
     <div className="flex flex-col gap-10">
       <Text.H1>{title}</Text.H1>
-      {html && <Prose html={html} />}
+      <PageSections sections={sections} />
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {board.map((member, index) => (
           <li

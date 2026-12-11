@@ -174,14 +174,16 @@ To set it up, add `www.mhdgc.org` as a site in **Web Analytics**. If the dashboa
 See [CONTENT.md](CONTENT.md) for editing pages and board data in GitHub, adding photos,
 and checking PR previews.
 
-The board list, the Home page and the blog can also be edited at `/admin`, in
-[Sveltia CMS](https://sveltiacms.app/en/docs) (#60). It's a form over
-`content/board.json`, `content/pages/home*.md`, `content/blog/` and
-`content/blog-categories.json` that signs in to GitHub and opens a PR
+The board list, the Home, Membership and About pages and the blog can also be
+edited at `/admin`, in [Sveltia CMS](https://sveltiacms.app/en/docs) (#60). It's a
+form over `content/board.json`, `content/pages/home*.md`, `content/pages/membership.md`,
+`content/pages/about.md`, `content/blog/` and `content/blog-categories.json` that
+signs in to GitHub and opens a PR
 for each entry it saves (`publish_mode: editorial_workflow`), so CMS edits get the
 same checks, preview and review as any other change. `public/admin/config.yml` maps
 the files to form fields, and `cms.config.test.ts` checks they match the schema in
-`content.config.ts`. The script is the version pinned in `package.json`, served from
+`content.config.ts`. Membership and About are lists of typed sections (text, photo and
+text, steps) that the editor adds, edits, reorders and removes (#79). The script is the version pinned in `package.json`, served from
 this site instead of a CDN. `/admin` gets its own CSP (`adminPolicy` in
 `shared/security-headers.ts`) and `X-Robots-Tag: noindex`, and stays out of the
 sitemap. In `bun run dev`, open `http://localhost:5173/admin/index.html` in a

@@ -7,7 +7,7 @@ import sharp from 'sharp'
 import type { Plugin } from 'vite'
 import { z } from 'zod'
 
-import type { ContentData, ContentImage } from './app/content'
+import type { ContentData, ContentImage, ContentSection } from './app/content'
 import { icons } from './app/design-system/components/icons.ts'
 import { eventColors } from './app/design-system/theme/colors.ts'
 import { contentAssetsOrigin } from './shared/content-assets.ts'
@@ -27,6 +27,51 @@ const repositoryImage = z
 // A path on the site, such as /events. Browsers read a backslash as a slash, so
 // neither may follow the first slash: //host and /\host both leave the site.
 const sitePath = /^\/(?![/\\])/
+const siteLink = z.strictObject({
+  text,
+  href: z.string().regex(sitePath, 'Use a path on the site, such as /events'),
+})
+const slug = z
+  .string()
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use lowercase letters, digits and hyphens')
+// A section's anchor, such as how-to-join in /membership#how-to-join.
+const sectionId = slug.optional()
+// One of the blocks the CMS adds, edits, reorders and removes on a page with
+// sections. The CMS edits these too, so the types and their fields in
+// public/admin/config.yml must match.
+export const sectionSchema = z.discriminatedUnion(
+  'type',
+  [
+    z.strictObject({
+      type: z.literal('text'),
+      id: sectionId,
+      heading: text,
+      // Markdown, rendered with the same rules as a page's body, as are intro and note.
+      body: text,
+      // A call to action after the text, to a page on the site.
+      button: siteLink.optional(),
+      style: z.enum(['plain', 'card']).default('plain'),
+    }),
+    z.strictObject({
+      type: z.literal('photo-text'),
+      id: sectionId,
+      heading: text.optional(),
+      body: text,
+      photo: z.strictObject({ src: repositoryImage, alt: text }),
+      // The photo's side from md up. On phones it's above the text either way.
+      photoPosition: z.enum(['left', 'right']).default('left'),
+    }),
+    z.strictObject({
+      type: z.literal('steps'),
+      id: sectionId,
+      heading: text,
+      intro: text.optional(),
+      steps: z.array(z.strictObject({ title: text, description: text })).min(1),
+      note: text.optional(),
+    }),
+  ],
+  { error: 'Use a section type of text, photo-text or steps' },
+)
 export const pageSchema = z.strictObject({
   title: text,
   description: text,
@@ -43,17 +88,39 @@ export const pageSchema = z.strictObject({
         title: text,
         description: text,
         // A call to action after the description, to a page on the site.
-        link: z
-          .strictObject({
-            text,
-            href: z.string().regex(sitePath, 'Use a path on the site, such as /events'),
-          })
-          .optional(),
+        link: siteLink.optional(),
       }),
     )
     .min(1)
     .optional(),
+  // The blocks of a page in `sectionPages`, in order.
+  sections: z
+    .array(sectionSchema)
+    .optional()
+    .superRefine((sections = [], context) => {
+      const seen = new Set<string>()
+      sections.forEach(({ id }, index) => {
+        if (id === undefined) return
+        if (seen.has(id))
+          context.addIssue({
+            code: 'custom',
+            path: [index, 'id'],
+            message: `Duplicate section id: ${id}`,
+          })
+        seen.add(id)
+      })
+    }),
 })
+
+/**
+ * The pages built from `sections`, by file in content/pages: the path each is served
+ * at, for checking links to its anchors, and the anchors its own code adds after the
+ * sections, which a section's `id` can't take.
+ */
+export const sectionPages: Record<string, { path: string; fixedAnchors: string[] }> = {
+  membership: { path: '/membership', fixedAnchors: [] },
+  about: { path: '/about', fixedAnchors: ['contact-us'] },
+}
 // The fields #13 needs: roles may be empty; tenure is one or more lines. The CMS
 // edits this file too, so its fields in public/admin/config.yml must match. It
 // leaves out an empty roles list, so a missing one means no roles.
@@ -68,9 +135,6 @@ export const boardSchema = z.array(
 
 // The club's public Google Calendars, in display order, for /api/events (#18)
 // and the Events page (#19).
-const slug = z
-  .string()
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use lowercase letters, digits and hyphens')
 const calendarsSchema = z
   .array(
     z.strictObject({
@@ -344,16 +408,45 @@ export async function compileContent(root: string, { images }: { images: ImageMo
       },
     },
   })
+  // Every content file's source, to check its links to section anchors at the end.
+  const sources: { where: string; source: string }[] = []
+  // Each section page's anchors, by its path: its sections' ids and its fixed anchors.
+  const anchors = new Map<string, Set<string>>()
   for (const file of (await readdir(join(root, 'pages'))).sort()) {
     if (!file.endsWith('.md')) continue
-    const { data: frontmatter, content } = matter(await readFile(join(root, 'pages', file), 'utf8'))
+    const pageSlug = file.slice(0, -3)
+    const where = `content/pages/${file}`
+    const source = await readFile(join(root, 'pages', file), 'utf8')
+    sources.push({ where, source })
+    const { data: frontmatter, content } = matter(source)
     const meta = pageSchema.parse(frontmatter)
-    data.pages[file.slice(0, -3)] = {
+    const sectionPage = Object.hasOwn(sectionPages, pageSlug) ? sectionPages[pageSlug] : undefined
+    if (sectionPage) {
+      // Its text is in sections, which the CMS edits, so a body would go unseen there.
+      if (content.trim()) throw new Error(`${where}: write the page's text in a section`)
+      const ids = new Set(sectionPage.fixedAnchors)
+      for (const { id } of meta.sections ?? []) {
+        if (id === undefined) continue
+        if (ids.has(id)) throw new Error(`${where}: the page already has the anchor ${id}`)
+        ids.add(id)
+      }
+      anchors.set(sectionPage.path, ids)
+    } else if (meta.sections) {
+      throw new Error(`${where}: this page doesn't show sections`)
+    }
+    data.pages[pageSlug] = {
       title: meta.title,
       description: meta.description,
       ...(meta.ogImage ? { ogImage: image(meta.ogImage) } : {}),
       ...(meta.photo ? { photo: { image: image(meta.photo.src), alt: meta.photo.alt } } : {}),
       ...(meta.features ? { features: meta.features } : {}),
+      ...(meta.sections
+        ? {
+            sections: await Promise.all(
+              meta.sections.map((section) => compileSection(section, markdown, image)),
+            ),
+          }
+        : {}),
       html: await markdown.parse(content),
     }
   }
@@ -368,7 +461,9 @@ export async function compileContent(root: string, { images }: { images: ImageMo
     const where = `content/blog/${file}`
     if (!slug.safeParse(postSlug).success)
       throw new Error(`${where}: name it with lowercase letters, digits and hyphens`)
-    const { data: frontmatter, content } = matter(await readFile(join(root, 'blog', file), 'utf8'))
+    const source = await readFile(join(root, 'blog', file), 'utf8')
+    sources.push({ where, source })
+    const { data: frontmatter, content } = matter(source)
     const meta = postSchema.parse(frontmatter)
     const html = await markdown.parse(content)
     const excerpt = postExcerpt(markdown, content)
@@ -399,7 +494,59 @@ export async function compileContent(root: string, { images }: { images: ImageMo
   }
   // Newest first; posts from the same day by title.
   data.posts.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title))
+  // A link to a section page's anchor, such as Home's /membership#how-to-join, must
+  // name one the page has, so renaming a section's id can't silently break it. Only
+  // content is checked: links in the site's code, such as the 404 page's
+  // /about#contact-us, go to fixed anchors. A link is a site path or a full
+  // mhdgc.org URL, with or without a trailing slash, after a space, quote or bracket.
+  // Anchors are slugs, so punctuation after one, as in "see /membership#how-to-join.",
+  // isn't part of it.
+  const sectionLink = /(?<=^|[\s("'[])(?:https?:\/\/(?:www\.)?mhdgc\.org)?(\/[\w/-]*?)\/?#([\w-]+)/g
+  for (const { where, source } of sources)
+    for (const [, path, anchor] of source.matchAll(sectionLink)) {
+      const ids = anchors.get(path)
+      if (ids && !ids.has(anchor))
+        throw new Error(`${where}: ${path} has no section with the id ${anchor}`)
+    }
   return { data, assets }
+}
+
+/** A section as the page renders it: Markdown as HTML, and its photo as an image. */
+async function compileSection(
+  section: z.output<typeof sectionSchema>,
+  markdown: Marked,
+  image: (name: string) => ContentImage,
+): Promise<ContentSection> {
+  const id = section.id === undefined ? {} : { id: section.id }
+  switch (section.type) {
+    case 'text':
+      return {
+        type: 'text',
+        ...id,
+        heading: section.heading,
+        html: await markdown.parse(section.body),
+        ...(section.button ? { button: section.button } : {}),
+        style: section.style,
+      }
+    case 'photo-text':
+      return {
+        type: 'photo-text',
+        ...id,
+        ...(section.heading === undefined ? {} : { heading: section.heading }),
+        html: await markdown.parse(section.body),
+        photo: { image: image(section.photo.src), alt: section.photo.alt },
+        photoPosition: section.photoPosition,
+      }
+    case 'steps':
+      return {
+        type: 'steps',
+        ...id,
+        heading: section.heading,
+        ...(section.intro === undefined ? {} : { introHtml: await markdown.parse(section.intro) }),
+        steps: section.steps,
+        ...(section.note === undefined ? {} : { noteHtml: await markdown.parse(section.note) }),
+      }
+  }
 }
 
 /**
