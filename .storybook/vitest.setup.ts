@@ -23,3 +23,20 @@ if (!('close' in dialog))
     this.removeAttribute('open')
     this.dispatchEvent(new Event('close'))
   }
+
+// jsdom has an empty matchMedia: this one matches nothing, such as reduced motion. A
+// test that needs a match stubs its own.
+if (typeof window.matchMedia !== 'function')
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false,
+    }),
+  })

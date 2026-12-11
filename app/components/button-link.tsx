@@ -9,23 +9,33 @@ import { buttonClasses, type ButtonVariant, Icon, Text } from '~/design-system'
  * such as the club's fundraiser: it opens in a new tab and says so with an icon that
  * screen readers read as "opens in a new tab". `newTabIcon={false}` keeps that text for
  * screen readers but hides the icon, for an action that plainly leaves the site and
- * already leads with an icon, such as Directions.
+ * already leads with an icon, such as Directions. `stretched` makes the whole of its
+ * nearest positioned ancestor clickable, such as a banner slide, while the link stays
+ * one tab stop with its own name.
  */
 export function ButtonLink({
   variant = 'primary',
   newTab = false,
   newTabIcon = true,
+  stretched = false,
   children,
   ...props
 }: Omit<ComponentProps<typeof Link>, 'className' | 'target' | 'rel'> & {
   variant?: ButtonVariant
   newTab?: boolean
   newTabIcon?: boolean
+  stretched?: boolean
 }) {
   return (
     <Link
       {...props}
-      className={buttonClasses({ variant })}
+      className={
+        // A stretched link doesn't shrink when pressed: its stretched area would shrink
+        // with it, out from under the pointer, and the press wouldn't click.
+        stretched
+          ? `${buttonClasses({ variant, shrink: false })} after:absolute after:inset-0`
+          : buttonClasses({ variant })
+      }
       {...(newTab && { target: '_blank', rel: 'noopener noreferrer' })}
     >
       <Text.Button>

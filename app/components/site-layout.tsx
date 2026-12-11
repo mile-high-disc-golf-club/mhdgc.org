@@ -11,8 +11,9 @@ import { SiteHeader } from './site-header'
  */
 export function SiteLayout({ year, children }: { year?: number; children: ReactNode }) {
   return (
-    // The target of the footer's "Back to top" link.
-    <div id="top" className="flex min-h-dvh flex-col">
+    // The target of the footer's "Back to top" link. `overflow-x-clip` hides the
+    // scrollbar's width when a full-width block, such as the Home banner, spans 100vw.
+    <div id="top" className="flex min-h-dvh flex-col overflow-x-clip">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-20 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-surface focus:px-4"

@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 
 import * as stories from './home.stories'
 
-const { Default, Loading, EventsError, NoEvents, NoPosts } = composeStories(stories)
+const { Default, Loading, EventsError, NoBanner, NoEvents, NoPosts } = composeStories(stories)
 
 test('leads with the wordmark as the heading, then the section headings and activity cards', () => {
   render(<Default />)
@@ -41,11 +41,13 @@ test('ends activities with a link to the page behind them', () => {
 
 test('links visitors to the Events page and the Facebook group', () => {
   render(<Default />)
-  expect(screen.getByRole('link', { name: 'Facebook' })).toHaveAttribute(
+  // The page, not the site's header and footer around it in the story.
+  const page = within(screen.getByRole('main'))
+  expect(page.getByRole('link', { name: 'Facebook' })).toHaveAttribute(
     'href',
     'https://www.facebook.com/groups/mhdgc/',
   )
-  expect(screen.getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/events')
+  expect(page.getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/events')
 })
 
 test('ends with the newest posts and a link to the blog', () => {
@@ -88,4 +90,14 @@ test('says when events are loading, failed or none are coming up', () => {
   expect(screen.getByText("Events couldn't load. Try again later.")).toBeInTheDocument()
   render(<NoEvents />)
   expect(screen.getByText('No upcoming events, check back soon.')).toBeInTheDocument()
+})
+
+test('starts with the banner, above the heading, or with the welcome when there is none', () => {
+  const { unmount } = render(<Default />)
+  const banner = screen.getByRole('region', { name: 'Announcements' })
+  const heading = screen.getByRole('heading', { level: 1 })
+  expect(banner.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  unmount()
+  render(<NoBanner />)
+  expect(screen.queryByRole('region', { name: 'Announcements' })).toBeNull()
 })

@@ -1,10 +1,12 @@
 import { wordmarkUrl } from '~/brand'
-import { EventCard, PostCard, ResponsiveImage, TextLink } from '~/components'
+import { EventCard, HomeBanner, PostCard, ResponsiveImage, TextLink } from '~/components'
 import type { ContentFeature, ContentPage, ContentPhoto, PostSummary } from '~/content'
 import { FeatureList, type IconName, LoadingRegion, Prose, Text } from '~/design-system'
-import { type Calendar, type EventsState, nextEvents } from '~/lib'
+import { type Banner, type Calendar, type EventsState, nextEvents } from '~/lib'
 
 export interface HomePageProps {
+  /** The banner's slides that haven't ended, in order. With none, there's no banner. */
+  banners: Banner[]
   welcome: ContentPage
   activities: { title: string; features: (ContentFeature & { icon: IconName })[] }
   involved: ContentPage
@@ -19,6 +21,7 @@ export interface HomePageProps {
 const nextCalendars = ['tags', 'tournaments']
 
 export function HomePage({
+  banners,
   welcome,
   activities,
   involved,
@@ -29,6 +32,14 @@ export function HomePage({
 }: HomePageProps) {
   return (
     <div className="flex flex-col gap-12">
+      {banners.length > 0 && (
+        // The full width of the window, flush under the header: the negative margins
+        // undo SiteLayout's `main` padding and width. SiteLayout clips the few pixels
+        // a scrollbar adds to 100vw.
+        <div className="mx-[calc(50%-50vw)] -mt-8 -mb-4">
+          <HomeBanner banners={banners} />
+        </div>
+      )}
       <section aria-labelledby="welcome" className="grid items-center gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-6">
           {/* The wordmark is the page's heading, so it reads as the club's name. The

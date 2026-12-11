@@ -17,6 +17,7 @@
     "allowImportingTsExtensions": true
   },
   "include": [
+    "app/banner-art/names.ts",
     "app/content.ts",
     "app/design-system/components/icons.ts",
     "app/design-system/theme/colors.ts",

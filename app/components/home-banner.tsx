@@ -1,0 +1,129 @@
+import { useId } from 'react'
+
+import { bannerArt } from '~/banner-art'
+import { Carousel, Text } from '~/design-system'
+import { type Banner, currentBanners, denverDay, useHydrated } from '~/lib'
+
+import { ButtonLink } from './button-link'
+import { ResponsiveImage } from './responsive-image'
+
+// The art's size as drawn (app/banner-art), so the browser saves its space before it
+// loads. Both versions are 3:1.
+const wide = { width: 900, height: 300 }
+const narrow = { width: 750, height: 250 }
+
+/**
+ * The Home page's banner: a carousel of announcements, such as the next tournaments,
+ * edited in content/banners.json. It runs the full width of the window, so the page
+ * places it. The build leaves out slides that have ended, and once the page loads it
+ * hides any that have ended since. With none left, it renders nothing.
+ */
+export function HomeBanner({ banners }: { banners: Banner[] }) {
+  // The prerendered page has the build's slides. Today's date is read once hydrated,
+  // so the HTML matches.
+  const hydrated = useHydrated()
+  const shown = hydrated ? currentBanners(banners, denverDay(new Date())) : banners
+  return (
+    <Carousel
+      label="Announcements"
+      slides={shown.map((banner, position) => ({
+        id: `${banner.title} ${banner.link.href}`,
+        label: banner.title,
+        content: <BannerSlide banner={banner} first={position === 0} />,
+      }))}
+    />
+  )
+}
+
+/**
+ * One slide. Phones and tablets get its picture above the text. From desktop width
+ * the text sits on the left, lined up with the page below, and the picture fills the
+ * right half. The whole slide is its link.
+ */
+function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
+  const titleId = useId()
+  const { text, href } = banner.link
+  return (
+    // `isolate` lets the art sit behind the text with a negative z-index, so the
+    // link's stretched area covers the whole slide. The focus outline is white on the
+    // navy, as in FeatureList's navy cards.
+    <div className="relative isolate flex h-full flex-col bg-primary text-on-primary [--c-focus:var(--c-on-primary)] lg:min-h-72">
+      <SlidePicture banner={banner} first={first} />
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-start justify-center gap-4 px-4 pt-5 pb-4 lg:py-10">
+        <div className="flex flex-col gap-1 lg:w-1/2 lg:pr-8">
+          {banner.details && (
+            <div className="text-accent">
+              <Text size="sm" weight="semibold">
+                {banner.details}
+              </Text>
+            </div>
+          )}
+          <Text id={titleId} size="3xl" weight="bold">
+            {banner.title}
+          </Text>
+          {banner.tagline && (
+            <div className="text-on-primary-muted">
+              <Text.Body>{banner.tagline}</Text.Body>
+            </div>
+          )}
+        </div>
+        {/* Below desktop width the carousel's controls share this row, on the right. */}
+        <div className="self-stretch pr-54 lg:pr-0">
+          <ButtonLink
+            to={href}
+            variant="secondary"
+            newTab={href.startsWith('https://')}
+            stretched
+            aria-describedby={titleId}
+          >
+            {text}
+          </ButtonLink>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The slide's picture, behind its text and decorative. Drawn art fills its area,
+ * cropped to fit, narrow on phones and wide from desktop width, its left edge fading
+ * into the navy. An uploaded image, such as a tournament's badge, sits whole in the
+ * middle of the navy, square, so a round badge on a transparent background suits it
+ * best. Only the first slide's picture loads at once.
+ */
+function SlidePicture({ banner, first }: { banner: Banner; first: boolean }) {
+  const loading = first ? 'eager' : 'lazy'
+  if (banner.image)
+    return (
+      <div className="-z-10 flex justify-center py-3 lg:absolute lg:inset-y-0 lg:right-0 lg:left-1/2 lg:items-center lg:py-4">
+        <ResponsiveImage
+          image={banner.image.image}
+          alt={banner.image.alt}
+          sizes="(min-width: 64rem) 256px, 144px"
+          loading={loading}
+          className="aspect-square w-36 object-contain lg:w-64"
+        />
+      </div>
+    )
+  if (!banner.art) return null
+  const art = bannerArt[banner.art]
+  return (
+    <>
+      <picture className="-z-10 lg:absolute lg:inset-y-0 lg:right-0 lg:left-1/2">
+        <source media="(min-width: 64rem)" srcSet={art.wide} {...wide} />
+        <img
+          src={art.narrow}
+          {...narrow}
+          alt=""
+          loading={loading}
+          decoding="async"
+          className="aspect-3/1 max-h-52 w-full object-cover lg:aspect-auto lg:h-full lg:max-h-none"
+        />
+      </picture>
+      <div
+        aria-hidden
+        className="absolute inset-y-0 left-1/2 -z-10 hidden w-24 bg-linear-to-r from-primary lg:block"
+      />
+    </>
+  )
+}

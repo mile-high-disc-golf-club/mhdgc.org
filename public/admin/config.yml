@@ -211,14 +211,103 @@ collections:
                 accept: image/jpeg,image/png,image/webp,image/avif
                 hint: A JPEG, PNG, WebP or AVIF original that the club has permission to publish.
 
-  # The Home page's three content files (content/pages/home*.md). Their fields
-  # follow pageSchema in content.config.ts, in the order the files list them.
-  # The Markdown editor offers only what the build renders: no images, HTML or
-  # headings.
+  # The Home page's banner (content/banners.json), whose fields follow
+  # bannersSchema, and its three content files (content/pages/home*.md), whose
+  # fields follow pageSchema in content.config.ts, in the order the files list
+  # them. The Markdown editor offers only what the build renders: no images, HTML
+  # or headings.
   - name: home
     label: Home page
     icon: home
     files:
+      - name: banners
+        label: Banner
+        file: content/banners.json
+        format: json
+        fields:
+          - name: banners
+            label: Slides
+            label_singular: Slide
+            widget: list
+            # banners.json is a bare array, not an object with a banners key.
+            root: true
+            summary: '{{title}}'
+            collapsed: true
+            hint: >-
+              Shown at the top of the Home page, one at a time, in this order. Drag
+              to reorder. With no slides, there's no banner.
+            fields:
+              - name: title
+                label: Title
+                widget: string
+                hint: Such as the event's name.
+              - name: details
+                label: Details
+                widget: string
+                required: false
+                hint: An optional line above the title, such as the date and course.
+              - name: tagline
+                label: Tagline
+                widget: string
+                required: false
+                hint: An optional short line below the title.
+              - name: art
+                label: Illustration
+                widget: select
+                required: false
+                hint: Pick an illustration or upload an image below, not both.
+                # Names from app/banner-art/names.ts. Ask a developer for new art.
+                options:
+                  - { label: First Tags (bag tags and fireworks), value: first-tags }
+                  - { label: Ice Bowl (a snowy basket), value: ice-bowl }
+                  - { label: Club (a disc flying to a basket), value: club }
+              - name: image
+                label: Image
+                widget: object
+                required: false
+                hint: >-
+                  In place of an illustration, such as the tournament's badge. It shows
+                  whole and square on the navy, so a round badge on a transparent PNG
+                  suits it best.
+                fields:
+                  - name: src
+                    label: Image
+                    widget: image
+                    media_folder: /content/images/banners
+                    public_folder: /content/images/banners
+                    # The formats the image pipeline accepts (content.config.ts).
+                    accept: image/jpeg,image/png,image/webp,image/avif
+                    hint: A JPEG, PNG, WebP or AVIF original that the club has permission to publish.
+                  - name: alt
+                    label: Alt text
+                    widget: string
+                    hint: What the image shows, including any words in it.
+              - name: link
+                label: Button
+                widget: object
+                fields:
+                  - name: text
+                    label: Button text
+                    widget: string
+                    hint: Such as Register.
+                  - name: href
+                    label: Link
+                    widget: string
+                    pattern:
+                      - '^(?:https://[\w-]+(?:\.[\w-]+)+(?:[/?#]\S*)?|/(?![/\\])\S*)$'
+                      - Use a path on the site, such as /events, or a full https:// link
+                    hint: >-
+                      A path on this site, such as /events, or a full https:// link to
+                      another site, which opens in a new tab.
+              - name: ends
+                label: Last day
+                widget: datetime
+                format: YYYY-MM-DD
+                time_format: false
+                required: false
+                hint: >-
+                  The slide disappears after this day, such as the event's date.
+                  Leave it empty to show the slide until it's removed.
       - name: welcome
         label: Welcome
         file: content/pages/home.md

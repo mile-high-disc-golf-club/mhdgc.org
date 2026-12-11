@@ -1,6 +1,6 @@
 import { contentAssetsOrigin } from '~/../shared/content-assets'
-import { readCalendars, readFeatures, readPage, readPhoto, readPosts } from '~/.server'
-import { useEvents } from '~/lib'
+import { readBanners, readCalendars, readFeatures, readPage, readPhoto, readPosts } from '~/.server'
+import { denverDay, useEvents } from '~/lib'
 import { HomePage } from '~/pages/home'
 import { pageMeta } from '~/seo'
 
@@ -12,6 +12,8 @@ export const links: Route.LinksFunction = () => [{ rel: 'preconnect', href: cont
 
 export function loader() {
   return {
+    // Runs at build time, so the build leaves out slides that have already ended.
+    banners: readBanners(denverDay(new Date())),
     welcome: readPage('home'),
     activities: {
       title: readPage('home-activities').title,

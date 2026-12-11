@@ -1,0 +1,27 @@
+[
+  {
+    "title": "2027 MHDGC First Tags",
+    "details": "Friday, January 1, 2027 · Bird's Nest Disc Park",
+    "tagline": "Tags are Fun, Always Encouraged, Never Required!",
+    "art": "first-tags",
+    "link": {
+      "text": "Register",
+      "href": "https://www.discgolfscene.com/tournament/2027_MHDGC_First_Tags"
+    },
+    "ends": "2027-01-01"
+  },
+  {
+    "title": "24th Annual MHDGC Ice Bowl",
+    "details": "Saturday, February 20, 2027 · Bird's Nest Disc Park",
+    "tagline": "This event is a 100% charity event.",
+    "image": {
+      "src": "/content/images/banners/ice-bowl-2027.png",
+      "alt": "The 2027 Ice Bowl badge: a penguin in a beanie carrying a disc golf bag through the snow, beside the words Ice Bowl, No Wimps, No Whiners"
+    },
+    "link": {
+      "text": "Register",
+      "href": "https://www.discgolfscene.com/tournament/23rd_Annual_MHDGC_Ice_Bowl_2026_2027"
+    },
+    "ends": "2027-02-20"
+  }
+]
