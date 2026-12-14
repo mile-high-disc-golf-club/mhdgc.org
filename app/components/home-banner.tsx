@@ -83,31 +83,49 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
 }
 
 /**
- * The slide's picture, behind its text and decorative. Drawn art fills its area,
- * cropped to fit, narrow on phones and wide from desktop width, its left edge fading
- * into the navy. An uploaded image, such as a tournament's badge, sits whole in the
- * middle of the navy, square, so a round badge on a transparent background suits it
- * best. Only the first slide's picture loads at once.
+ * The slide's picture, behind its text and decorative. Drawn art and a wide uploaded
+ * image fill the picture's area, cropped to fit, so what matters should sit in the
+ * middle: the full width on phones, above the text, and the right half from desktop
+ * width, its left edge fading into the navy. A square uploaded image, such as a round
+ * badge on a transparent background, sits whole in the middle of the navy instead.
+ * Only the first slide's picture loads at once.
  */
 function SlidePicture({ banner, first }: { banner: Banner; first: boolean }) {
   const loading = first ? 'eager' : 'lazy'
-  if (banner.image)
+  if (banner.image) {
+    const { image, alt } = banner.image
+    if (image.width < image.height * wideRatio)
+      return (
+        <div className="-z-10 flex justify-center py-3 lg:absolute lg:inset-y-0 lg:right-0 lg:left-1/2 lg:items-center lg:py-4">
+          <ResponsiveImage
+            image={image}
+            alt={alt}
+            sizes="(min-width: 64rem) 256px, 144px"
+            loading={loading}
+            className="aspect-square w-36 object-contain lg:w-64"
+          />
+        </div>
+      )
     return (
-      <div className="-z-10 flex justify-center py-3 lg:absolute lg:inset-y-0 lg:right-0 lg:left-1/2 lg:items-center lg:py-4">
-        <ResponsiveImage
-          image={banner.image.image}
-          alt={banner.image.alt}
-          sizes="(min-width: 64rem) 256px, 144px"
-          loading={loading}
-          className="aspect-square w-36 object-contain lg:w-64"
-        />
-      </div>
+      <>
+        <div className={pictureArea}>
+          <ResponsiveImage
+            image={image}
+            alt={alt}
+            sizes="(min-width: 64rem) 50vw, 100vw"
+            loading={loading}
+            className={`${filled} lg:absolute lg:inset-0 lg:size-full`}
+          />
+        </div>
+        <Fade />
+      </>
     )
+  }
   if (!banner.art) return null
   const art = bannerArt[banner.art]
   return (
     <>
-      <picture className="-z-10 lg:absolute lg:inset-y-0 lg:right-0 lg:left-1/2">
+      <picture className={pictureArea}>
         <source media="(min-width: 64rem)" srcSet={art.wide} {...wide} />
         <img
           src={art.narrow}
@@ -115,13 +133,29 @@ function SlidePicture({ banner, first }: { banner: Banner; first: boolean }) {
           alt=""
           loading={loading}
           decoding="async"
-          className="aspect-3/1 max-h-52 w-full object-cover lg:aspect-auto lg:h-full lg:max-h-none"
+          className={`${filled} lg:h-full`}
         />
       </picture>
-      <div
-        aria-hidden
-        className="absolute inset-y-0 left-1/2 -z-10 hidden w-24 bg-linear-to-r from-primary lg:block"
-      />
+      <Fade />
     </>
+  )
+}
+
+// An uploaded image at least this many times as wide as it is tall fills the
+// picture's area. A narrower one, such as a square badge, shows whole.
+const wideRatio = 1.25
+
+// Where a picture that fills its area sits: above the text, then the right half.
+const pictureArea = '-z-10 lg:absolute lg:inset-y-0 lg:right-0 lg:left-1/2'
+// 3:1 on phones, no taller than 13rem, then as tall as the slide.
+const filled = 'aspect-3/1 max-h-52 w-full object-cover lg:aspect-auto lg:max-h-none'
+
+// Blends a filled picture's left edge into the navy behind the text.
+function Fade() {
+  return (
+    <div
+      aria-hidden
+      className="absolute inset-y-0 left-1/2 -z-10 hidden w-24 bg-linear-to-r from-primary lg:block"
+    />
   )
 }

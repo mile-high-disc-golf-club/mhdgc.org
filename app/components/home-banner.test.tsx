@@ -7,8 +7,17 @@ import { firstTags, iceBowl } from '~/banners.fixtures'
 
 import * as stories from './home-banner.stories'
 
-const { ClubArt, Default, Ended, Minimal, OneSlide, Phone, UploadedImage, WithTagline } =
-  composeStories(stories)
+const {
+  ClubArt,
+  Default,
+  Ended,
+  Minimal,
+  OneSlide,
+  Phone,
+  SquareImage,
+  UploadedImage,
+  WithTagline,
+} = composeStories(stories)
 
 afterEach(() => {
   vi.useRealTimers()
@@ -65,11 +74,17 @@ it('shows its illustration, decorative, wide from desktop width and narrow below
   expect(img).toHaveAttribute('loading', 'eager')
 })
 
-it('shows an uploaded image whole, with its alt text, in place of an illustration', () => {
+it('fills the picture area with a wide uploaded image, with its alt text', () => {
   const { container } = render(<UploadedImage />)
+  const artwork = screen.getByRole('img', { name: /^The 2027 Ice Bowl artwork/ })
+  expect(artwork).toHaveClass('aspect-3/1', 'object-cover')
+  expect(container.querySelector('picture source[media]')).toBeNull()
+})
+
+it('shows a square uploaded image whole', () => {
+  render(<SquareImage />)
   const badge = screen.getByRole('img', { name: /^The 2027 Ice Bowl badge/ })
   expect(badge).toHaveClass('aspect-square', 'object-contain')
-  expect(container.querySelector('picture source[media]')).toBeNull()
 })
 
 it('renders the same slides on a phone', () => {

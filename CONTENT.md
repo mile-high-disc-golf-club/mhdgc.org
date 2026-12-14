@@ -59,9 +59,12 @@ in [Edit the board list](#edit-the-board-list). Under **Home page**:
   site, such as the event's Disc Golf Scene page, which opens in a new tab. The
   slide's picture is either an **Illustration** drawn for the site (First Tags,
   Ice Bowl, or Club for anything else; ask a developer for a new one) or an
-  uploaded **Image**, such as the tournament's badge, with alt text describing it
-  and any words in it. An image shows whole and square on the navy, so a round
-  badge on a transparent PNG suits it best. Uploads are saved in
+  uploaded **Image**, such as the tournament's artwork, with alt text describing
+  it and any words in it. A wide image fills the picture's area like the
+  illustrations: make it 3:1, at least 1800 by 600 pixels, with what matters in
+  the middle, since phones and desktops crop its sides and the left edge fades
+  into the navy. A square one, such as a round badge on a transparent PNG, shows
+  whole on the navy instead. Uploads are saved in
   `content/images/banners/`. Set **Last day** to the event's
   date and the slide disappears after it, Denver time. With no slides left, the
   page has no banner.
@@ -336,8 +339,9 @@ so posts stay up after the board changes. `react-router.config.ts` prerenders a
 page for each file in `content/blog`; any other `/blog/<slug>` reaches the Worker,
 which renders the 404 page.
 The Home banner's slides (`content/banners.json`) compile to `banners`. A missing
-file means no banner. Each has an uploaded `image`, resolved like any content photo,
-or names an illustration from
+file means no banner. Each has an uploaded `image`, resolved like any content photo
+(one at least 1.25 times as wide as it is tall fills the picture's area; a squarer
+one shows whole), or names an illustration from
 [`app/banner-art`](app/banner-art/index.ts), a wide SVG for desktop and a narrow one
 for phones, both 3:1 and cropped to fit, so keep what matters in the middle. To add
 one, draw both, add its name to `names.ts` and its files to `index.ts`, and offer it

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { banners, firstTags, iceBowl } from '~/banners.fixtures'
+import { banners, firstTags, iceBowl, iceBowlBadgeImage } from '~/banners.fixtures'
 
 import { HomeBanner } from './home-banner'
 
@@ -38,8 +38,14 @@ export const IceBowlArt: Story = {
   args: { banners: [{ ...iceBowl, image: undefined, art: 'ice-bowl' }] },
 }
 
-// An uploaded image in place of an illustration: the tournament's badge.
+// A wide uploaded image in place of an illustration: the tournament's artwork,
+// filling the picture's area like the drawn art.
 export const UploadedImage: Story = { args: { banners: [iceBowl] } }
+
+// A square uploaded image, the tournament's round badge, shown whole on the navy.
+export const SquareImage: Story = {
+  args: { banners: [{ ...iceBowl, image: iceBowlBadgeImage }] },
+}
 
 // A slide with only a title and a button, linking to a page on the site.
 export const Minimal: Story = {
