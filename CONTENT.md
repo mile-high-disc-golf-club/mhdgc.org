@@ -344,9 +344,11 @@ file means no banner. Each has an uploaded `image`, resolved like any content ph
 (one at least 1.25 times as wide as it is tall fills the picture's area; a squarer
 one shows whole), or names an illustration from
 [`app/banner-art`](app/banner-art/index.ts), a wide SVG for desktop and a narrow one
-for phones, both 3:1 and cropped to fit, so keep what matters in the middle. To add
-one, draw both, add its name to `names.ts` and its files to `index.ts`, and offer it
-in the CMS's **Banner** select. `readBanners(today)` leaves out slides whose `ends`
+for phones, both 3:1 and cropped to fit, so keep what matters in the middle.
+[`scripts/draw-banner-art.py`](scripts/draw-banner-art.py) draws them, including the
+year on First Tags' gold tag; its docstring says how to run it. To add one, draw both
+there, add its name to `names.ts` and its files to `index.ts`, and offer it in the
+CMS's **Banner** select. `readBanners(today)` leaves out slides whose `ends`
 is before `today`, a Denver day, so the build drops ended slides and `HomeBanner`
 hides any that end before the next deploy.
 The Worker reads `calendars.json` through the same compiled content

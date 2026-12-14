@@ -1,4 +1,5 @@
-// The Home page banners' illustrations, drawn for the site in the logo's colors.
+// The Home page banners' illustrations, drawn for the site in the logo's colors by
+// scripts/draw-banner-art.py. Edit that and rerun it rather than these files.
 // Each is decorative: the banner's own text says what it's for. Vite gives each
 // a hashed URL. `wide` sits to the right of the text from desktop width up, and
 // is drawn at 3:1. `narrow` fills the slide behind the text on phones and
