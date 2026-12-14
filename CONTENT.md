@@ -61,9 +61,10 @@ in [Edit the board list](#edit-the-board-list). Under **Home page**:
   Ice Bowl, or Club for anything else; ask a developer for a new one) or an
   uploaded **Image**, such as the tournament's artwork, with alt text describing
   it and any words in it. A wide image fills the picture's area like the
-  illustrations: make it 3:1, at least 1800 by 600 pixels, with what matters in
-  the middle, since phones and desktops crop its sides and the left edge fades
-  into the navy. A square one, such as a round badge on a transparent PNG, shows
+  illustrations: the right half on desktops, with its left edge fading into the
+  navy, and the whole slide behind the text on phones, dimmed with navy. Make it
+  3:1, at least 1800 by 600 pixels, with what matters in the middle, since both
+  crop its sides. A square one, such as a round badge on a transparent PNG, shows
   whole on the navy instead. Uploads are saved in
   `content/images/banners/`. Set **Last day** to the event's
   date and the slide disappears after it, Denver time. With no slides left, the

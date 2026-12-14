@@ -35,8 +35,8 @@ export function HomeBanner({ banners }: { banners: Banner[] }) {
 }
 
 /**
- * One slide. Phones and tablets get its picture above the text and button, centered.
- * From desktop width the text sits on the left, lined up with the page below, and the
+ * One slide. On phones and tablets its picture fills the slide behind the text and
+ * button, which are centered, under navy so they read. From desktop width the text sits on the left, lined up with the page below, and the
  * picture fills the right half. The whole slide is its link. The text keeps clear of
  * the carousel's chevrons at each side, until the window is wide enough that the page's
  * width leaves room for them.
@@ -50,7 +50,7 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
     // navy, as in FeatureList's navy cards.
     <div className="relative isolate flex h-full flex-col bg-primary text-on-primary [--c-focus:var(--c-on-primary)] lg:min-h-72">
       <SlidePicture banner={banner} first={first} />
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-4 px-14 pt-5 pb-6 text-center lg:items-start lg:py-10 lg:text-left min-[72rem]:px-4">
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-4 px-14 py-8 text-center lg:items-start lg:py-10 lg:text-left min-[72rem]:px-4">
         <div className="flex flex-col gap-1 lg:w-1/2 lg:pr-8">
           {banner.details && (
             <div className="text-accent">
@@ -85,10 +85,11 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
 /**
  * The slide's picture, behind its text and decorative. Drawn art and a wide uploaded
  * image fill the picture's area, cropped to fit, so what matters should sit in the
- * middle: the full width on phones, above the text, and the right half from desktop
- * width, its left edge fading into the navy. A square uploaded image, such as a round
- * badge on a transparent background, sits whole in the middle of the navy instead.
- * Only the first slide's picture loads at once.
+ * middle. On phones and tablets that's the whole slide, under translucent navy; from
+ * desktop width it's the right half, its left edge fading into the navy. A square
+ * uploaded image, such as a round badge on a transparent background, sits whole on the
+ * navy instead, above the text and then on the right. Only the first slide's picture
+ * loads at once.
  */
 function SlidePicture({ banner, first }: { banner: Banner; first: boolean }) {
   const loading = first ? 'eager' : 'lazy'
@@ -96,7 +97,7 @@ function SlidePicture({ banner, first }: { banner: Banner; first: boolean }) {
     const { image, alt } = banner.image
     if (image.width < image.height * wideRatio)
       return (
-        <div className="-z-10 flex justify-center py-3 lg:absolute lg:inset-y-0 lg:right-0 lg:left-1/2 lg:items-center lg:py-4">
+        <div className="-z-10 flex justify-center pt-6 lg:absolute lg:inset-y-0 lg:right-0 lg:left-1/2 lg:items-center lg:py-4">
           <ResponsiveImage
             image={image}
             alt={alt}
@@ -114,10 +115,12 @@ function SlidePicture({ banner, first }: { banner: Banner; first: boolean }) {
             alt={alt}
             sizes="(min-width: 64rem) 50vw, 100vw"
             loading={loading}
-            className={`${filled} lg:absolute lg:inset-0 lg:size-full`}
+            // ResponsiveImage's `h-auto` wins over `size-full`, so the min and max hold
+            // it to the slide's height, which is otherwise its own at that width.
+            className="absolute inset-0 size-full max-h-full min-h-full object-cover"
           />
         </div>
-        <Fade />
+        <Scrim />
       </>
     )
   }
@@ -133,10 +136,10 @@ function SlidePicture({ banner, first }: { banner: Banner; first: boolean }) {
           alt=""
           loading={loading}
           decoding="async"
-          className={`${filled} lg:h-full`}
+          className="size-full object-cover"
         />
       </picture>
-      <Fade />
+      <Scrim />
     </>
   )
 }
@@ -145,17 +148,17 @@ function SlidePicture({ banner, first }: { banner: Banner; first: boolean }) {
 // picture's area. A narrower one, such as a square badge, shows whole.
 const wideRatio = 1.25
 
-// Where a picture that fills its area sits: above the text, then the right half.
-const pictureArea = '-z-10 lg:absolute lg:inset-y-0 lg:right-0 lg:left-1/2'
-// 3:1 on phones, no taller than 13rem, then as tall as the slide.
-const filled = 'aspect-3/1 max-h-52 w-full object-cover lg:aspect-auto lg:max-h-none'
+// Where a picture that fills its area sits: the whole slide, then the right half.
+const pictureArea = 'absolute inset-0 -z-10 lg:left-1/2'
 
-// Blends a filled picture's left edge into the navy behind the text.
-function Fade() {
+// Keeps the text readable over a filled picture: translucent navy over all of it on
+// phones and tablets, then a fade from the navy into its left edge. At 85%, even over
+// white the gold details keep 4.8:1 contrast and the white title 9:1.
+function Scrim() {
   return (
     <div
       aria-hidden
-      className="absolute inset-y-0 left-1/2 -z-10 hidden w-24 bg-linear-to-r from-primary lg:block"
+      className="absolute inset-0 -z-10 bg-primary/85 lg:left-1/2 lg:w-24 lg:bg-transparent lg:bg-linear-to-r lg:from-primary"
     />
   )
 }

@@ -17,7 +17,8 @@ type Story = StoryObj<typeof meta>
 // First Tags, then the Ice Bowl with its badge, turning every six seconds.
 export const Default: Story = {}
 
-// The narrow art above the text and button, centered, with a chevron at each side.
+// The narrow art behind the text and button, dimmed with navy, which are centered,
+// with a chevron at each side.
 export const Phone: Story = { globals: { viewport: { value: 'mobile', isRotated: false } } }
 
 // One slide shows alone, with no controls.

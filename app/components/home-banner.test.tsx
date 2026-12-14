@@ -77,7 +77,7 @@ it('shows its illustration, decorative, wide from desktop width and narrow below
 it('fills the picture area with a wide uploaded image, with its alt text', () => {
   const { container } = render(<UploadedImage />)
   const artwork = screen.getByRole('img', { name: /^The 2027 Ice Bowl artwork/ })
-  expect(artwork).toHaveClass('aspect-3/1', 'object-cover')
+  expect(artwork).toHaveClass('size-full', 'object-cover')
   expect(container.querySelector('picture source[media]')).toBeNull()
 })
 
