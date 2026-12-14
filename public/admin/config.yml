@@ -259,8 +259,6 @@ collections:
                 # Names from app/banner-art/names.ts. Ask a developer for new art.
                 options:
                   - { label: First Tags (bag tags and fireworks), value: first-tags }
-                  - { label: Ice Bowl (a snowy basket), value: ice-bowl }
-                  - { label: Club (a disc flying to a basket), value: club }
               - name: image
                 label: Image
                 widget: object

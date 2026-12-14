@@ -31,14 +31,6 @@ export const WithTagline: Story = {
   },
 }
 
-// The illustration for any other announcement.
-export const ClubArt: Story = { args: { banners: [{ ...firstTags, art: 'club' }] } }
-
-// The Ice Bowl's drawn illustration, for a slide without the tournament's artwork.
-export const IceBowlArt: Story = {
-  args: { banners: [{ ...iceBowl, image: undefined, art: 'ice-bowl' }] },
-}
-
 // A wide uploaded image in place of an illustration: the tournament's artwork,
 // filling the picture's area like the drawn art.
 export const UploadedImage: Story = { args: { banners: [iceBowl] } }
@@ -52,7 +44,11 @@ export const SquareImage: Story = {
 export const Minimal: Story = {
   args: {
     banners: [
-      { title: firstTags.title, art: 'club', link: { text: 'See the events', href: '/events' } },
+      {
+        title: firstTags.title,
+        art: 'first-tags',
+        link: { text: 'See the events', href: '/events' },
+      },
     ],
   },
 }

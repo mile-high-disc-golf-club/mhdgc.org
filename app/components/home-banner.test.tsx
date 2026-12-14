@@ -7,17 +7,8 @@ import { firstTags, iceBowl } from '~/banners.fixtures'
 
 import * as stories from './home-banner.stories'
 
-const {
-  ClubArt,
-  Default,
-  Ended,
-  Minimal,
-  OneSlide,
-  Phone,
-  SquareImage,
-  UploadedImage,
-  WithTagline,
-} = composeStories(stories)
+const { Default, Ended, Minimal, OneSlide, Phone, SquareImage, UploadedImage, WithTagline } =
+  composeStories(stories)
 
 afterEach(() => {
   vi.useRealTimers()
@@ -67,19 +58,19 @@ it.each([
   ['https://mhdgc.org', false],
   ['https://mhdgc.org.example.com/events', true],
 ])('opens %s in a new tab: %s', (href, newTab) => {
-  render(<Minimal banners={[{ title: 'Events', art: 'club', link: { text: 'Go', href } }]} />)
+  render(<Minimal banners={[{ title: 'Events', art: 'first-tags', link: { text: 'Go', href } }]} />)
   const link = screen.getByRole('link', { name: /^Go/ })
   if (newTab) expect(link).toHaveAttribute('target', '_blank')
   else expect(link).not.toHaveAttribute('target')
 })
 
 it('shows its illustration, decorative, wide from desktop width and narrow below', () => {
-  const { container } = render(<ClubArt />)
+  const { container } = render(<Minimal />)
   const source = container.querySelector('picture source')
   const img = container.querySelector('picture img')
   expect(source).toHaveAttribute('media', '(min-width: 64rem)')
-  expect(source?.getAttribute('srcset')).toMatch(/club-wide/)
-  expect(img?.getAttribute('src')).toMatch(/club-narrow/)
+  expect(source?.getAttribute('srcset')).toMatch(/first-tags-wide/)
+  expect(img?.getAttribute('src')).toMatch(/first-tags-narrow/)
   expect(img).toHaveAttribute('alt', '')
   // Only the first slide's art loads at once.
   expect(img).toHaveAttribute('loading', 'eager')

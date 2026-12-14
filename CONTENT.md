@@ -57,8 +57,8 @@ in [Edit the board list](#edit-the-board-list). Under **Home page**:
   a tagline below it. The button's link is a path on this site, such as
   `/events`, which opens in the same tab, as does a full link to this site, or a
   full `https://` link to another site, such as the event's Disc Golf Scene page, which opens in a new tab. The
-  slide's picture is either an **Illustration** drawn for the site (First Tags,
-  Ice Bowl, or Club for anything else; ask a developer for a new one) or an
+  slide's picture is either an **Illustration** drawn for the site (only First Tags
+  so far; ask a developer for a new one) or an
   uploaded **Image**, such as the tournament's artwork, with alt text describing
   it and any words in it. A wide image fills the picture's area like the
   illustrations: the right half on desktops, with its left edge fading into the
