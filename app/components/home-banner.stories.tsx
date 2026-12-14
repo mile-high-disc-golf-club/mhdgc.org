@@ -17,11 +17,18 @@ type Story = StoryObj<typeof meta>
 // First Tags, then the Ice Bowl with its badge, turning every six seconds.
 export const Default: Story = {}
 
-// The narrow art above the text, and the controls beside the button.
+// The narrow art above the text and button, centered, with a chevron at each side.
 export const Phone: Story = { globals: { viewport: { value: 'mobile', isRotated: false } } }
 
 // One slide shows alone, with no controls.
 export const OneSlide: Story = { args: { banners: [iceBowl] } }
+
+// A short line below the title, here from First Tags' Disc Golf Scene page.
+export const WithTagline: Story = {
+  args: {
+    banners: [{ ...firstTags, tagline: 'Tags are Fun, Always Encouraged, Never Required!' }],
+  },
+}
 
 // The illustration for any other announcement.
 export const ClubArt: Story = { args: { banners: [{ ...firstTags, art: 'club' }] } }

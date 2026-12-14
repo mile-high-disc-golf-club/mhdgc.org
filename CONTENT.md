@@ -52,7 +52,7 @@ in [Edit the board list](#edit-the-board-list). Under **Home page**:
 
 - **Banner** holds the slides at the top of the page, such as the next
   tournaments, in the order they show; drag one to move it. They turn every six
-  seconds, and visitors can pause them. Each slide has a title and a button, and
+  seconds until a visitor uses the arrows at its sides. Each slide has a title and a button, and
   optionally a line of details above the title (such as the date and course) and
   a tagline below it. The button's link is a path on this site, such as
   `/events`, which opens in the same tab, or a full `https://` link to another

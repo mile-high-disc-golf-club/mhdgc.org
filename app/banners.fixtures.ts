@@ -6,7 +6,6 @@ import type { Banner } from '~/lib'
 export const firstTags: Banner = {
   title: '2027 MHDGC First Tags',
   details: "Friday, January 1, 2027 · Bird's Nest Disc Park",
-  tagline: 'Tags are Fun, Always Encouraged, Never Required!',
   art: 'first-tags',
   link: {
     text: 'Register',
@@ -17,7 +16,6 @@ export const firstTags: Banner = {
 export const iceBowl: Banner = {
   title: '24th Annual MHDGC Ice Bowl',
   details: "Saturday, February 20, 2027 · Bird's Nest Disc Park",
-  tagline: 'This event is a 100% charity event.',
   image: {
     image: { src: iceBowlBadge, width: 826, height: 826, sources: [] },
     alt: 'The 2027 Ice Bowl badge: a penguin in a beanie carrying a disc golf bag through the snow, beside the words Ice Bowl, No Wimps, No Whiners',

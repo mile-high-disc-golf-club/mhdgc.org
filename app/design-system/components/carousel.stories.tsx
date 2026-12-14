@@ -7,11 +7,10 @@ import { Text } from './text'
 function panel(id: string, title: string, tone: string): CarouselSlide {
   return {
     id,
-    label: title,
     content: (
-      <div className={`flex h-48 flex-col justify-center gap-2 px-6 ${tone}`}>
+      <div className={`flex h-48 flex-col justify-center gap-2 px-14 ${tone}`}>
         <Text.H2 as="p">{title}</Text.H2>
-        <Text.Body>Keep the bottom-right corner clear for the controls.</Text.Body>
+        <Text.Body>Keep the sides clear for the chevrons.</Text.Body>
       </div>
     ),
   }
@@ -33,7 +32,8 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-// Turns every six seconds until the pointer or keyboard focus is over it.
+// Turns every six seconds, waiting while a mouse is over it, until someone changes
+// or focuses a slide.
 export const Default: Story = {}
 
 // One slide: no controls, and nothing turns.

@@ -28,7 +28,6 @@ export function HomeBanner({ banners }: { banners: Banner[] }) {
       label="Announcements"
       slides={shown.map((banner, position) => ({
         id: `${banner.title} ${banner.link.href}`,
-        label: banner.title,
         content: <BannerSlide banner={banner} first={position === 0} />,
       }))}
     />
@@ -36,9 +35,11 @@ export function HomeBanner({ banners }: { banners: Banner[] }) {
 }
 
 /**
- * One slide. Phones and tablets get its picture above the text. From desktop width
- * the text sits on the left, lined up with the page below, and the picture fills the
- * right half. The whole slide is its link.
+ * One slide. Phones and tablets get its picture above the text and button, centered.
+ * From desktop width the text sits on the left, lined up with the page below, and the
+ * picture fills the right half. The whole slide is its link. The text keeps clear of
+ * the carousel's chevrons at each side, until the window is wide enough that the page's
+ * width leaves room for them.
  */
 function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
   const titleId = useId()
@@ -49,7 +50,7 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
     // navy, as in FeatureList's navy cards.
     <div className="relative isolate flex h-full flex-col bg-primary text-on-primary [--c-focus:var(--c-on-primary)] lg:min-h-72">
       <SlidePicture banner={banner} first={first} />
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-start justify-center gap-4 px-4 pt-5 pb-4 lg:py-10">
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-4 px-14 pt-5 pb-6 text-center lg:items-start lg:py-10 lg:text-left min-[72rem]:px-4">
         <div className="flex flex-col gap-1 lg:w-1/2 lg:pr-8">
           {banner.details && (
             <div className="text-accent">
@@ -67,18 +68,15 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
             </div>
           )}
         </div>
-        {/* Below desktop width the carousel's controls share this row, on the right. */}
-        <div className="self-stretch pr-54 lg:pr-0">
-          <ButtonLink
-            to={href}
-            variant="secondary"
-            newTab={href.startsWith('https://')}
-            stretched
-            aria-describedby={titleId}
-          >
-            {text}
-          </ButtonLink>
-        </div>
+        <ButtonLink
+          to={href}
+          variant="secondary"
+          newTab={href.startsWith('https://')}
+          stretched
+          aria-describedby={titleId}
+        >
+          {text}
+        </ButtonLink>
       </div>
     </div>
   )

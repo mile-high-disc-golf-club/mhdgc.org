@@ -58,36 +58,26 @@ it('turns every six seconds, back to the first after the last, without announcin
   expect(shown()).toHaveTextContent('First slide')
 })
 
-it('pauses and plays from its first control, and announces slides while paused', () => {
+it('has only a chevron at each side for controls', () => {
   render(<Default />)
-  const pause = screen.getByRole('button', { name: 'Pause slides' })
-  // The rotation control comes before the others, as the WAI-ARIA pattern asks.
-  expect(screen.getAllByRole('button')[0]).toBe(pause)
-  fireEvent.click(pause)
-  advance(20000)
-  expect(shown()).toHaveTextContent('First slide')
-  expect(shown().parentElement).toHaveAttribute('aria-live', 'polite')
-  fireEvent.click(screen.getByRole('button', { name: 'Play slides' }))
-  advance(6000)
-  expect(shown()).toHaveTextContent('Second slide')
+  expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+    'Previous slide',
+    'Next slide',
+  ])
 })
 
-it('moves with previous, next and the picker, which marks the shown slide', () => {
+it('moves with the chevrons, wrapping around, then stays put and announces slides', () => {
   render(<Default />)
   fireEvent.click(screen.getByRole('button', { name: 'Previous slide' }))
   expect(shown()).toHaveTextContent('Third slide')
   fireEvent.click(screen.getByRole('button', { name: 'Next slide' }))
   expect(shown()).toHaveTextContent('First slide')
-  const second = screen.getByRole('button', { name: 'Slide 2: Second slide' })
-  fireEvent.click(second)
+  fireEvent.click(screen.getByRole('button', { name: 'Next slide' }))
   expect(shown()).toHaveTextContent('Second slide')
-  expect(second).toHaveAttribute('aria-current', 'true')
-  expect(screen.getByRole('button', { name: 'Slide 1: First slide' })).not.toHaveAttribute(
-    'aria-current',
-  )
-  // Picking a slide gives it the full interval.
-  advance(5999)
+  // Using a chevron stops the turning, which is how someone stops it (WCAG 2.2.2).
+  advance(20000)
   expect(shown()).toHaveTextContent('Second slide')
+  expect(shown().parentElement).toHaveAttribute('aria-live', 'polite')
 })
 
 it('waits while a mouse is over it', () => {
@@ -105,37 +95,40 @@ it('stops for good once keyboard focus moves inside', async () => {
   vi.useRealTimers()
   render(<Default interval={50} />)
   await userEvent.tab()
-  expect(screen.getByRole('button', { name: 'Play slides' })).toHaveFocus()
+  expect(screen.getByRole('button', { name: 'Previous slide' })).toHaveFocus()
   await new Promise((resolve) => setTimeout(resolve, 120))
   expect(shown()).toHaveTextContent('First slide')
 })
 
-it('changes slides with a swipe, but not with a short or mostly vertical one', () => {
+it('changes slides with a swipe, then stays put, but not with a short or vertical one', () => {
   render(<Default />)
   const carousel = screen.getByRole('region', { name: 'Announcements' })
   function swipe(dx: number, dy: number) {
     fireEvent.touchStart(carousel, { touches: [{ clientX: 200, clientY: 100 }] })
     fireEvent.touchEnd(carousel, { changedTouches: [{ clientX: 200 + dx, clientY: 100 + dy }] })
   }
+  swipe(-20, 0)
+  swipe(-60, 90)
+  expect(shown()).toHaveTextContent('First slide')
   swipe(-80, 10)
   expect(shown()).toHaveTextContent('Second slide')
   swipe(80, 0)
   expect(shown()).toHaveTextContent('First slide')
-  swipe(-20, 0)
-  swipe(-60, 90)
+  advance(20000)
   expect(shown()).toHaveTextContent('First slide')
 })
 
-it('starts paused for people who prefer reduced motion', () => {
+it('never turns on its own for people who prefer reduced motion', () => {
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: query === '(prefers-reduced-motion: reduce)',
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   }))
   render(<Default />)
-  expect(screen.getByRole('button', { name: 'Play slides' })).toBeInTheDocument()
   advance(20000)
   expect(shown()).toHaveTextContent('First slide')
+  fireEvent.click(screen.getByRole('button', { name: 'Next slide' }))
+  expect(shown()).toHaveTextContent('Second slide')
 })
 
 it('shows one slide alone, with no controls', () => {

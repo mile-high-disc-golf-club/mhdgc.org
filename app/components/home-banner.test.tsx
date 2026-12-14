@@ -7,21 +7,29 @@ import { firstTags, iceBowl } from '~/banners.fixtures'
 
 import * as stories from './home-banner.stories'
 
-const { ClubArt, Default, Ended, Minimal, OneSlide, Phone, UploadedImage } = composeStories(stories)
+const { ClubArt, Default, Ended, Minimal, OneSlide, Phone, UploadedImage, WithTagline } =
+  composeStories(stories)
 
 afterEach(() => {
   vi.useRealTimers()
 })
 
-it('shows each slide as a carousel slide, with its details, title and tagline', () => {
+it('shows each slide as a carousel slide, with its details and title', () => {
   render(<Default />)
   expect(screen.getByRole('region', { name: 'Announcements' })).toBeInTheDocument()
   const [first, second] = screen.getAllByRole('group', { hidden: true })
   expect(first).toHaveTextContent(
-    "Friday, January 1, 2027 · Bird's Nest Disc Park2027 MHDGC First TagsTags are Fun, Always Encouraged, Never Required!Register",
+    "Friday, January 1, 2027 · Bird's Nest Disc Park2027 MHDGC First TagsRegister",
   )
   expect(second).toHaveTextContent('24th Annual MHDGC Ice Bowl')
-  expect(screen.getByRole('button', { name: 'Slide 2: 24th Annual MHDGC Ice Bowl' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Next slide' })).toBeVisible()
+})
+
+it('shows an optional tagline below the title', () => {
+  render(<WithTagline />)
+  expect(screen.getByRole('region', { name: 'Announcements' })).toHaveTextContent(
+    '2027 MHDGC First TagsTags are Fun, Always Encouraged, Never Required!Register',
+  )
 })
 
 it('links the whole slide to another site in a new tab, described by its title', () => {
