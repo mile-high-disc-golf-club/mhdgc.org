@@ -50,6 +50,25 @@ alone doesn't create a URL: a developer must connect the page's route loader.
 Open the content editor at <https://www.mhdgc.org/admin> and sign in as described
 in [Edit the board list](#edit-the-board-list). Under **Home page**:
 
+- **Banner** holds the slides at the top of the page, such as the next
+  tournaments, in the order they show; drag one to move it. They turn every six
+  seconds until a visitor uses the arrows at its sides. Each slide has a title and a button, and
+  optionally a line of details above the title (such as the date and course) and
+  a tagline below it. The button's link is a path on this site, such as
+  `/events`, which opens in the same tab, as does a full link to this site, or a
+  full `https://` link to another site, such as the event's Disc Golf Scene page, which opens in a new tab. The
+  slide's picture is either an **Illustration** drawn for the site (only First Tags
+  so far; ask a developer for a new one) or an
+  uploaded **Image**, such as the tournament's artwork, with alt text describing
+  it and any words in it. A wide image fills the picture's area like the
+  illustrations: the right half on desktops, with its left edge fading into the
+  navy, and the whole slide behind the text on phones, dimmed with navy. Make it
+  3:1, at least 1800 by 600 pixels, with what matters in the middle, since both
+  crop its sides. A square one, such as a round badge on a transparent PNG, shows
+  whole on the navy instead. Uploads are saved in
+  `content/images/banners/`. Set **Last day** to the event's
+  date and the slide disappears after it, Denver time. With no slides left, the
+  page has no banner.
 - **Welcome** holds the welcome text, the photo beside it and its alt text, and
   the search description. Upload a JPEG, PNG, WebP or AVIF original the club has
   permission to publish. It's saved in `content/images/home/`. The title isn't
@@ -292,8 +311,9 @@ the build can write every URL without asking R2. Bump `encodingVersion` in
 `content.config.ts` when the encoding changes. These are build dependencies. No Markdown parser, schema library or image processor
 is included in the browser or Worker runtime.
 
-Import `readPage`, `readSections`, `readBoard`, `readCalendars`, `readImage`, `readPosts`,
-`readPost` and `readBlogCategories` from `~/.server` in a route loader.
+Import `readPage`, `readSections`, `readBoard`, `readBanners`, `readCalendars`,
+`readImage`, `readPosts`, `readPost` and `readBlogCategories` from `~/.server` in a
+route loader.
 Pass the result to a page as props. Use `Prose` for the HTML and `ResponsiveImage`
 from `~/components` for images, passing `image`, `alt` and layout-specific `sizes`.
 `readBoard()` resolves photo paths to image build output. Page metadata includes
@@ -319,6 +339,18 @@ each post's categories and media, but not that its author is still on the board,
 so posts stay up after the board changes. `react-router.config.ts` prerenders a
 page for each file in `content/blog`; any other `/blog/<slug>` reaches the Worker,
 which renders the 404 page.
+The Home banner's slides (`content/banners.json`) compile to `banners`. A missing
+file means no banner. Each has an uploaded `image`, resolved like any content photo
+(one at least 1.25 times as wide as it is tall fills the picture's area; a squarer
+one shows whole), or names an illustration from
+[`app/banner-art`](app/banner-art/index.ts), a wide SVG for desktop and a narrow one
+for phones, both 3:1 and cropped to fit, so keep what matters in the middle.
+[`scripts/draw-banner-art.py`](scripts/draw-banner-art.py) draws them, including the
+year on First Tags' gold tag; its docstring says how to run it. To add one, draw both
+there, add its name to `names.ts` and its files to `index.ts`, and offer it in the
+CMS's **Banner** select. `readBanners(today)` leaves out slides whose `ends`
+is before `today`, a Denver day, so the build drops ended slides and `HomeBanner`
+hides any that end before the next deploy.
 The Worker reads `calendars.json` through the same compiled content
 (`worker/calendars.ts`), so the cron refresh and `/api/events` use the validated
 list. Events themselves aren't content: the Worker fetches them from Google

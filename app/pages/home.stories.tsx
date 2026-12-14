@@ -6,7 +6,9 @@ import course from '~/../content/images/home/course.jpg'
 import welcome from '~/../content/pages/home.md?raw'
 import activities from '~/../content/pages/home-activities.md?raw'
 import involved from '~/../content/pages/home-involved.md?raw'
+import { banners } from '~/banners.fixtures'
 import { postSummaries } from '~/blog.fixtures'
+import { SiteLayout } from '~/components'
 import { emptyResponse, eventsResponse, fixtureNow } from '~/events.fixtures'
 import type { Calendar } from '~/lib'
 
@@ -20,7 +22,18 @@ const welcomePage = page(welcome, {
 const meta = {
   title: 'Pages/Home',
   component: HomePage,
+  // In the site's shell, since the banner runs the full width of the window under the
+  // header.
+  parameters: { layout: 'fullscreen', path: '/' },
+  decorators: [
+    (Story) => (
+      <SiteLayout year={2026}>
+        <Story />
+      </SiteLayout>
+    ),
+  ],
   args: {
+    banners,
     welcome: welcomePage,
     // content.config.ts checks the icons when the site builds.
     activities: {
@@ -54,6 +67,9 @@ export const EventsError: Story = { args: { events: { status: 'error' } } }
 export const NoEvents: Story = {
   args: { events: { status: 'ready', response: emptyResponse, now: fixtureNow } },
 }
+
+// With no banner slides, or once they've all ended, the page starts with the welcome.
+export const NoBanner: Story = { args: { banners: [] } }
 
 // Before the first post is published, the section is left out.
 export const NoPosts: Story = { args: { posts: [] } }

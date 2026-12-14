@@ -21,10 +21,15 @@ const box = 'min-h-11 rounded-lg px-4 py-2.5'
 /**
  * Button's look for a link that is an action, such as "Join the club". Wrap the label in
  * `Text.Button`, which sets the type and lines up an icon beside it. A link can't be
- * disabled, so there are no styles for that.
+ * disabled, so there are no styles for that. `shrink: false` leaves out the press
+ * shrink, for a link whose clickable area reaches past its box: shrinking it would
+ * move that area out from under the pointer, so the press would never click.
  */
-export function buttonClasses({ variant = 'primary' }: { variant?: ButtonVariant } = {}) {
-  return `inline-flex items-center justify-center ${box} motion-safe:transition-transform motion-safe:active:scale-95 ${buttonVariants[variant]}`
+export function buttonClasses({
+  variant = 'primary',
+  shrink = true,
+}: { variant?: ButtonVariant; shrink?: boolean } = {}) {
+  return `inline-flex items-center justify-center ${box} ${shrink ? 'motion-safe:transition-transform motion-safe:active:scale-95 ' : ''}${buttonVariants[variant]}`
 }
 
 // Its children can hold an Icon beside the text. Like Text it takes no

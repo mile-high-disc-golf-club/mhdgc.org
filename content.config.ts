@@ -7,6 +7,7 @@ import sharp from 'sharp'
 import type { Plugin } from 'vite'
 import { z } from 'zod'
 
+import { bannerArtNames } from './app/banner-art/names.ts'
 import type { ContentData, ContentImage, ContentSection } from './app/content'
 import { icons } from './app/design-system/components/icons.ts'
 import { eventColors } from './app/design-system/theme/colors.ts'
@@ -235,6 +236,40 @@ export const postSchema = z.strictObject({
     .optional(),
 })
 
+// The Home page banner's slides (content/banners.json), in order. The CMS edits this
+// file too, so its fields in public/admin/config.yml must match.
+export const bannersSchema = z.array(
+  z
+    .strictObject({
+      title: text,
+      // A line above the title, such as the event's date and course.
+      details: text.optional(),
+      // A short line below the title.
+      tagline: text.optional(),
+      // Each slide shows one picture: an illustration drawn for the site, or an
+      // uploaded image, such as a tournament's badge.
+      art: z
+        .enum(bannerArtNames, { error: 'Use an illustration name from app/banner-art/names.ts' })
+        .optional(),
+      image: z.strictObject({ src: repositoryImage, alt: text }).optional(),
+      // A page on the site, or another site over https, which opens in a new tab.
+      link: z.strictObject({
+        text,
+        href: z
+          .string()
+          .regex(
+            /^(?:https:\/\/[\w-]+(?:\.[\w-]+)+(?:[/?#]\S*)?|\/(?![/\\])\S*)$/,
+            'Use a path on the site, such as /events, or a full https:// link',
+          ),
+      }),
+      // The last Denver day the slide shows. Leave it out to show it until it's removed.
+      ends: postDate.optional(),
+    })
+    .refine(({ art, image }) => (art === undefined) !== (image === undefined), {
+      error: 'Give the slide an illustration or an image, not both',
+    }),
+)
+
 /**
  * `remote`: image URLs point at the R2 bucket, which `bun run images:upload`
  * fills (scripts/upload-content-images.ts). `local`: each original is served as
@@ -347,10 +382,21 @@ function remoteImage(plan: ImagePlan): ContentImage {
   }
 }
 
+/** A JSON file's contents, or `missing` when there's no file. */
+async function readJson(path: string, missing: unknown): Promise<unknown> {
+  try {
+    return JSON.parse(await readFile(path, 'utf8'))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return missing
+    throw error
+  }
+}
+
 export async function compileContent(root: string, { images }: { images: ImageMode }) {
   const data: ContentData = {
     pages: {},
     board: [],
+    banners: [],
     calendars: [],
     blogCategories: [],
     posts: [],
@@ -380,6 +426,13 @@ export async function compileContent(root: string, { images }: { images: ImageMo
   }
   data.board = boardSchema.parse(JSON.parse(await readFile(join(root, 'board.json'), 'utf8')))
   for (const member of data.board) if (member.photo) image(member.photo)
+  // No file means no banner, as an empty list does.
+  data.banners = bannersSchema
+    .parse(await readJson(join(root, 'banners.json'), []))
+    .map(({ image: photo, ...banner }) => ({
+      ...banner,
+      ...(photo ? { image: { image: image(photo.src), alt: photo.alt } } : {}),
+    }))
   data.calendars = calendarsSchema.parse(
     JSON.parse(await readFile(join(root, 'calendars.json'), 'utf8')),
   )

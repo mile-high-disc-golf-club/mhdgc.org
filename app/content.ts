@@ -124,9 +124,34 @@ export interface PostSummary extends Omit<BlogPost, 'media' | 'html'> {
   thumbnail?: { image: ContentImage; video: boolean }
 }
 
+/** A slide in the Home page's banner, from `content/banners.json`. */
+export interface ContentBanner {
+  title: string
+  /** A line above the title, such as the event's date and course. */
+  details?: string
+  /** A short line below the title. */
+  tagline?: string
+  /**
+   * An illustration from `app/banner-art`. The build checks it, and `readBanners` in
+   * `~/.server` narrows the type for the app. A slide has this or `image`.
+   */
+  art?: string
+  /** An uploaded picture, such as a tournament's badge, in place of an illustration. */
+  image?: ContentPhoto
+  /**
+   * The slide's button: its text, and a path on the site or a full `https://` URL. A
+   * link to another site opens in a new tab.
+   */
+  link: { text: string; href: string }
+  /** `YYYY-MM-DD`: the last Denver day the slide shows, such as the event's day. */
+  ends?: string
+}
+
 export interface ContentData {
   pages: Record<string, ContentPage>
   board: BoardMember[]
+  /** In the order the banner shows them. */
+  banners: ContentBanner[]
   calendars: CalendarConfig[]
   blogCategories: BlogCategory[]
   /** Newest first. */

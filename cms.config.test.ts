@@ -3,9 +3,11 @@ import { expect, test } from 'vitest'
 import { parse } from 'yaml'
 import { z } from 'zod'
 
+import { bannerArtNames } from './app/banner-art/names'
 import { icons } from './app/design-system/components/icons'
 import { listCmsFiles } from './cms.config'
 import {
+  bannersSchema,
   blogCategoriesSchema,
   boardSchema,
   pageSchema,
@@ -119,6 +121,53 @@ test('edits the Home page files with the fields their schema allows', () => {
       pattern.test(path),
     ),
   ).toBe(false)
+})
+
+test('edits banners.json with the fields its schema allows', () => {
+  const [list] = Object.values(fieldsOf('content/banners.json'))
+  expect(list).toMatchObject({ widget: 'list', root: true })
+  const banner = bannersSchema.element.shape
+  const fields = byName(list.fields)
+  expect(Object.keys(fields)).toEqual(Object.keys(banner))
+  // Optional in the CMS exactly where the schema allows it to be missing.
+  for (const [name, field] of Object.entries(fields))
+    expect([name, field.required === false]).toEqual([
+      name,
+      (banner as Record<string, z.ZodType>)[name] instanceof z.ZodOptional,
+    ])
+
+  // Every illustration is offered, and only those.
+  expect(fields.art.options?.map(({ value }) => value)).toEqual([...bannerArtNames])
+  // An uploaded image lands where the build finds it.
+  expect(Object.keys(byName(fields.image.fields))).toEqual(['src', 'alt'])
+  expect(byName(fields.image.fields).src).toMatchObject({
+    widget: 'image',
+    media_folder: '/content/images/banners',
+    public_folder: '/content/images/banners',
+  })
+  expect(Object.keys(byName(fields.link.fields))).toEqual(['text', 'href'])
+  expect(fields.ends).toMatchObject({
+    widget: 'datetime',
+    format: 'YYYY-MM-DD',
+    time_format: false,
+  })
+
+  // The link pattern takes what the schema takes.
+  const pattern = new RegExp(byName(fields.link.fields).href.pattern?.[0] ?? '')
+  const href = banner.link.shape.href
+  for (const value of [
+    '/events',
+    '/membership#how-to-join',
+    'https://www.discgolfscene.com/tournament/2027_MHDGC_First_Tags',
+    'https://pdga.com',
+    'http://example.com',
+    'https://',
+    '//example.com',
+    '/\\example.com',
+    'events',
+    'javascript:alert(1)',
+  ])
+    expect([value, pattern.test(value)]).toEqual([value, href.safeParse(value).success])
 })
 
 function byName(fields: CmsField[] = []) {

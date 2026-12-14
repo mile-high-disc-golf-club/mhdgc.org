@@ -1,6 +1,7 @@
 export type {
   BadgeTone,
   ButtonVariant,
+  CarouselSlide,
   Feature,
   IconButtonSize,
   IconColor,
@@ -18,6 +19,7 @@ export {
   Button,
   buttonClasses,
   Card,
+  Carousel,
   FeatureList,
   Icon,
   IconButton,

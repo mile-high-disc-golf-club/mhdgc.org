@@ -2,7 +2,7 @@ import { content } from 'virtual:repo-content'
 
 import type { ContentFeature, PostSummary } from '~/content'
 import type { IconName } from '~/design-system'
-import { type Calendar, postSummary } from '~/lib'
+import { type Banner, type Calendar, currentBanners, postSummary } from '~/lib'
 
 export function readPage(slug: string) {
   if (!Object.hasOwn(content.pages, slug)) throw new Error(`Unknown content page: ${slug}`)
@@ -19,6 +19,16 @@ export function readBoard() {
 export function readImage(name: string) {
   if (!Object.hasOwn(content.images, name)) throw new Error(`Unknown content image: ${name}`)
   return content.images[name]
+}
+
+/**
+ * The Home page banner's slides still showing on `today`, a Denver day, in order. A
+ * build leaves out the ones that have ended, and the page hides any that end before
+ * the next one. content.config.ts has checked each illustration's name, so they
+ * narrow safely.
+ */
+export function readBanners(today: string) {
+  return currentBanners(content.banners, today) as Banner[]
 }
 
 /**

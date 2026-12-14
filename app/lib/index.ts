@@ -1,3 +1,4 @@
+export { type Banner, currentBanners } from './banners'
 export {
   categoryLink,
   filterPosts,

@@ -35,4 +35,6 @@ it('gives a link the button look', () => {
   expect(buttonClasses()).toContain('bg-primary')
   expect(buttonClasses()).toContain('min-h-11')
   expect(buttonClasses({ variant: 'secondary' })).toContain('border-line-strong')
+  expect(buttonClasses()).toContain('active:scale-95')
+  expect(buttonClasses({ shrink: false })).not.toContain('scale')
 })
