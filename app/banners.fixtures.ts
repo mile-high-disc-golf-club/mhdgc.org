@@ -1,7 +1,7 @@
 // Home page banners for stories and tests, not shipped with the site. They match the
 // first slides in content/banners.json, without end dates so they keep showing.
-import iceBowlBadge from '~/../content/images/banners/ice-bowl-2027.png'
 import iceBowlWide from '~/../content/images/banners/ice-bowl-2027-wide.jpg'
+import { badgeUrl } from '~/brand'
 import type { Banner } from '~/lib'
 
 export const firstTags: Banner = {
@@ -29,8 +29,8 @@ export const iceBowl: Banner = {
 
 export const banners: Banner[] = [firstTags, iceBowl]
 
-// The Ice Bowl's round badge, for a slide with a square uploaded image.
-export const iceBowlBadgeImage: NonNullable<Banner['image']> = {
-  image: { src: iceBowlBadge, width: 826, height: 826, sources: [] },
-  alt: 'The 2027 Ice Bowl badge: a penguin in a beanie carrying a disc golf bag through the snow, beside the words Ice Bowl, No Wimps, No Whiners',
+// The club's round badge, for a slide with a square uploaded image.
+export const squareImage: NonNullable<Banner['image']> = {
+  image: { src: badgeUrl, width: 364, height: 364, sources: [] },
+  alt: 'The Mile High Disc Golf Club badge',
 }

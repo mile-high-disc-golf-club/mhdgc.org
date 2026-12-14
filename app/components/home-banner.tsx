@@ -71,7 +71,7 @@ function BannerSlide({ banner, first }: { banner: Banner; first: boolean }) {
         <ButtonLink
           to={href}
           variant="secondary"
-          newTab={href.startsWith('https://')}
+          newTab={opensNewTab(href)}
           stretched
           aria-describedby={titleId}
         >
@@ -142,6 +142,13 @@ function SlidePicture({ banner, first }: { banner: Banner; first: boolean }) {
       <Scrim />
     </>
   )
+}
+
+// A link to another site opens in a new tab. A path on this site, or a full link to
+// it such as https://www.mhdgc.org/events, opens in the same tab.
+const siteLink = /^https:\/\/(?:www\.)?mhdgc\.org(?:[/?#]|$)/i
+function opensNewTab(href: string) {
+  return href.startsWith('https://') && !siteLink.test(href)
 }
 
 // An uploaded image at least this many times as wide as it is tall fills the

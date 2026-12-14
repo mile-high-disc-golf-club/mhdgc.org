@@ -118,6 +118,15 @@ it('changes slides with a swipe, then stays put, but not with a short or vertica
   expect(shown()).toHaveTextContent('First slide')
 })
 
+it('ignores a touch the browser cancels', () => {
+  render(<Default />)
+  const carousel = screen.getByRole('region', { name: 'Announcements' })
+  fireEvent.touchStart(carousel, { touches: [{ clientX: 200, clientY: 100 }] })
+  fireEvent.touchCancel(carousel)
+  fireEvent.touchEnd(carousel, { changedTouches: [{ clientX: 100, clientY: 100 }] })
+  expect(shown()).toHaveTextContent('First slide')
+})
+
 it('never turns on its own for people who prefer reduced motion', () => {
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: query === '(prefers-reduced-motion: reduce)',

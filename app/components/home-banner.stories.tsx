@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { banners, firstTags, iceBowl, iceBowlBadgeImage } from '~/banners.fixtures'
+import { banners, firstTags, iceBowl, squareImage } from '~/banners.fixtures'
 
 import { HomeBanner } from './home-banner'
 
@@ -14,7 +14,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-// First Tags, then the Ice Bowl with its badge, turning every six seconds.
+// First Tags, then the Ice Bowl with its artwork, turning every six seconds.
 export const Default: Story = {}
 
 // The narrow art behind the text and button, dimmed with navy, which are centered,
@@ -34,7 +34,7 @@ export const WithTagline: Story = {
 // The illustration for any other announcement.
 export const ClubArt: Story = { args: { banners: [{ ...firstTags, art: 'club' }] } }
 
-// The Ice Bowl's drawn illustration, for a slide without the tournament's badge.
+// The Ice Bowl's drawn illustration, for a slide without the tournament's artwork.
 export const IceBowlArt: Story = {
   args: { banners: [{ ...iceBowl, image: undefined, art: 'ice-bowl' }] },
 }
@@ -43,9 +43,9 @@ export const IceBowlArt: Story = {
 // filling the picture's area like the drawn art.
 export const UploadedImage: Story = { args: { banners: [iceBowl] } }
 
-// A square uploaded image, the tournament's round badge, shown whole on the navy.
+// A square uploaded image, such as a round badge, shown whole on the navy.
 export const SquareImage: Story = {
-  args: { banners: [{ ...iceBowl, image: iceBowlBadgeImage }] },
+  args: { banners: [{ ...iceBowl, image: squareImage }] },
 }
 
 // A slide with only a title and a button, linking to a page on the site.

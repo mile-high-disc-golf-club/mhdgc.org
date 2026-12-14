@@ -126,6 +126,9 @@ export function Carousel({
         touchStart.current = { x: touch.clientX, y: touch.clientY }
       }}
       onTouchEnd={onTouchEnd}
+      onTouchCancel={() => {
+        touchStart.current = null
+      }}
     >
       <Chevron
         direction="previous"

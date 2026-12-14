@@ -62,6 +62,17 @@ it('opens a link to a page on the site in the same tab', () => {
   expect(link).not.toHaveAttribute('target')
 })
 
+it.each([
+  ['https://www.mhdgc.org/events', false],
+  ['https://mhdgc.org', false],
+  ['https://mhdgc.org.example.com/events', true],
+])('opens %s in a new tab: %s', (href, newTab) => {
+  render(<Minimal banners={[{ title: 'Events', art: 'club', link: { text: 'Go', href } }]} />)
+  const link = screen.getByRole('link', { name: /^Go/ })
+  if (newTab) expect(link).toHaveAttribute('target', '_blank')
+  else expect(link).not.toHaveAttribute('target')
+})
+
 it('shows its illustration, decorative, wide from desktop width and narrow below', () => {
   const { container } = render(<ClubArt />)
   const source = container.querySelector('picture source')
@@ -83,7 +94,7 @@ it('fills the picture area with a wide uploaded image, with its alt text', () =>
 
 it('shows a square uploaded image whole', () => {
   render(<SquareImage />)
-  const badge = screen.getByRole('img', { name: /^The 2027 Ice Bowl badge/ })
+  const badge = screen.getByRole('img', { name: 'The Mile High Disc Golf Club badge' })
   expect(badge).toHaveClass('aspect-square', 'object-contain')
 })
 
