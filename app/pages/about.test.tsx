@@ -19,7 +19,9 @@ const initials = (name: string) =>
 
 test('renders every board member in order, with their roles, tenure and photo', () => {
   render(<Default />)
-  const cards = screen.getAllByRole('listitem')
+  const cards = within(screen.getByRole('region', { name: 'Meet the Board' })).getAllByRole(
+    'listitem',
+  )
   expect(board.length).toBeGreaterThan(0)
   expect(cards).toHaveLength(board.length)
   board.forEach((member, index) => {
@@ -38,7 +40,9 @@ test('renders every board member in order, with their roles, tenure and photo', 
 
 test("shows a member's initials in place of a missing photo", () => {
   render(<WithoutPhotos />)
-  const cards = screen.getAllByRole('listitem')
+  const cards = within(screen.getByRole('region', { name: 'Meet the Board' })).getAllByRole(
+    'listitem',
+  )
   board.forEach((member, index) => {
     expect(within(cards[index]).getByText(initials(member.name))).toBeInTheDocument()
     expect(within(cards[index]).queryByRole('img')).not.toBeInTheDocument()
@@ -57,20 +61,32 @@ test('provides a lazy contact embed and an accessible fallback link', () => {
   expect(form.compareDocumentPosition(fallback) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
-test('shows its sections between the title and the board, and nothing there without any', () => {
-  const { container, unmount } = render(<Default />)
-  // Without sections, the board follows the title, as before About had them.
-  expect(container.querySelector('h1')?.nextElementSibling?.tagName).toBe('UL')
-  unmount()
+test('places the introduction before the board with a single h1 and nested member headings', () => {
+  render(<Default />)
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  const title = screen.getByRole('heading', { level: 1, name: 'About MHDGC' })
+  const introduction = screen.getByText(/primary goal is to raise money for Food Bank/)
+  const boardSection = screen.getByRole('region', { name: 'Meet the Board' })
+  expect(
+    title.compareDocumentPosition(introduction) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+  expect(
+    introduction.compareDocumentPosition(boardSection) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+  expect(
+    within(boardSection).getByRole('heading', { level: 2, name: 'Meet the Board' }),
+  ).toBeInTheDocument()
+  for (const member of board)
+    expect(
+      within(boardSection).getByRole('heading', { level: 3, name: member.name }),
+    ).toBeInTheDocument()
+})
 
-  render(
-    <Default
-      sections={[{ type: 'text', heading: 'Section', html: '<p>Text</p>', style: 'plain' }]}
-    />,
-  )
-  const region = screen.getByRole('region', { name: 'Section' })
-  expect(region.previousElementSibling?.tagName).toBe('H1')
-  expect(region.nextElementSibling?.tagName).toBe('UL')
+test('keeps the board and contact sections when no introduction is provided', () => {
+  const { container } = render(<Default sections={[]} />)
+  const boardSection = screen.getByRole('region', { name: 'Meet the Board' })
+  expect(container.querySelector('h1')?.nextElementSibling).toBe(boardSection)
+  expect(screen.getByRole('region', { name: 'Contact Us' })).toBeInTheDocument()
 })
 
 test('has every fixed anchor that content.config.ts keeps sections from taking', () => {
