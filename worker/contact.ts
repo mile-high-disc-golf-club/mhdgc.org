@@ -14,6 +14,7 @@ export type ContactEnv = Pick<Env, 'CONTACT_EMAIL' | 'CONTACT_RATE_LIMIT' | 'TUR
 
 /** `POST /api/contact`: checks a contact form message and emails it to the club. */
 export async function sendContactMessage(request: Request, env: ContactEnv): Promise<Response> {
+  // Cloudflare always sets the header. Only a local request can lack it.
   const ip = request.headers.get('CF-Connecting-IP') ?? ''
   const { success: allowed } = await env.CONTACT_RATE_LIMIT.limit({ key: ip })
   if (!allowed) return fail(429, 'Too many messages')
@@ -78,7 +79,10 @@ function headerText(text: string): string {
 async function readBody(request: Request): Promise<Record<string, unknown> | undefined> {
   if (Number(request.headers.get('Content-Length')) > maxBodyLength) return undefined
   try {
-    const body: unknown = await request.json()
+    const text = await request.text()
+    // A chunked request has no Content-Length.
+    if (text.length > maxBodyLength) return undefined
+    const body: unknown = JSON.parse(text)
     return typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : undefined
   } catch {
     return undefined

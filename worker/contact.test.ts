@@ -133,6 +133,11 @@ it.each([
   expect(verify).not.toHaveBeenCalled()
 })
 
+it('rejects a long body that has no Content-Length, as in a chunked request', async () => {
+  expect((await post({ ...message, padding: 'a'.repeat(65_536) })).status).toBe(400)
+  expect(verify).not.toHaveBeenCalled()
+})
+
 it('only accepts POST', async () => {
   const response = await handleApi(new Request('https://www.mhdgc.org/api/contact'), env)
   expect(response.status).toBe(405)
