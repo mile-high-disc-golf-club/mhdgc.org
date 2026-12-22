@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readdir } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
 import sharp from 'sharp'
 
@@ -105,7 +105,7 @@ export async function listContentImages(root: string) {
   return files
 }
 
-export function remoteImage(plan: ImagePlan): ContentImage {
+function remoteImage(plan: ImagePlan): ContentImage {
   const url = (variant: ImageVariant) => `${contentAssetsOrigin}/${variant.key}`
   return {
     src: url(plan.fallback),
@@ -116,4 +116,27 @@ export function remoteImage(plan: ImagePlan): ContentImage {
       srcSet: variants.map((variant) => `${url(variant)} ${variant.width}w`).join(', '),
     })),
   }
+}
+
+/** Every photo in `content/images`, by its path there, and the files the site itself serves. */
+export async function compileImages(root: string, mode: ImageMode) {
+  const images: Record<string, ContentImage> = {}
+  // Only `local` mode serves files from the site itself: path to bytes.
+  const assets = new Map<string, Buffer>()
+  for (const file of await listContentImages(root)) {
+    const original = await readFile(join(root, 'images', file))
+    const plan = await planImage(original)
+    if (mode === 'remote') {
+      images[file] = remoteImage(plan)
+    } else {
+      const extension = file
+        .slice(file.lastIndexOf('.') + 1)
+        .toLowerCase()
+        .replace('jpeg', 'jpg')
+      const path = `/content-assets/${plan.hash}.${extension}`
+      assets.set(path, original)
+      images[file] = { src: path, width: plan.width, height: plan.height, sources: [] }
+    }
+  }
+  return { images, assets }
 }
