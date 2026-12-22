@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 
-// For stories only, and not in the barrel. Lays out every variant of a
-// component in a labeled grid, so they can be compared on one page. Wrap a
-// cell in `<Hover>` or `<Pressed>` to force that state;
-// storybook-addon-pseudo-states rewrites the CSS so those classes work.
+// For stories only. Lays out every variant of a component in a labeled grid,
+// so they can be compared on one page. Wrap a cell in `<Hover>` or `<Pressed>`
+// to force that state; storybook-addon-pseudo-states rewrites the CSS so those
+// classes work.
 
 export function StoryGrid({
   columns,
