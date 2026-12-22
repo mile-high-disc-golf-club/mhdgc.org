@@ -1,13 +1,16 @@
 import { eventKey, type HealthResponse } from '../shared/api'
 import { calendars } from './calendars'
+import { sendContactMessage } from './contact'
 import { eventCalendar } from './events/ics'
-import { type EventsSnapshot, logSafe, readEvents, SNAPSHOT_KEY, toResponse } from './events/store'
+import { type EventsSnapshot, readEvents, SNAPSHOT_KEY, toResponse } from './events/store'
+import { json, logSafe } from './responses'
 
 type Handler = (request: Request, env: Env) => Response | Promise<Response>
+type Route = { GET: Handler } | { POST: Handler }
 
 // GET handlers also answer HEAD: the runtime drops the body, and uptime
 // monitors often send HEAD.
-const routes: Partial<Record<string, { GET: Handler }>> = {
+const routes: Partial<Record<string, Route>> = {
   '/api/health': {
     GET: (_request, env) => {
       const body: HealthResponse = {
@@ -39,6 +42,7 @@ const routes: Partial<Record<string, { GET: Handler }>> = {
       })
     },
   },
+  '/api/contact': { POST: sendContactMessage },
 }
 
 // Every /api/* request. Unknown paths get a JSON 404 and known paths called
@@ -47,25 +51,17 @@ const routes: Partial<Record<string, { GET: Handler }>> = {
 export async function handleApi(request: Request, env: Env): Promise<Response> {
   const path = new URL(request.url).pathname
   const download = /^\/api\/events\/([^/]+)\.ics$/.exec(path)
-  const route = download ? { GET: calendarDownload } : routes[path]
+  const route: Route | undefined = download ? { GET: calendarDownload } : routes[path]
   if (!route) {
     return json({ ok: false, error: 'Not found' }, { status: 404 })
   }
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    return json(
-      { ok: false, error: 'Method not allowed' },
-      { status: 405, headers: { Allow: 'GET, HEAD' } },
-    )
-  }
-  return route.GET(request, env)
-}
-
-// API responses are never cached by browsers or intermediaries. A route that
-// should be cached, such as events, sets its own Cache-Control.
-function json(body: unknown, init: ResponseInit = {}): Response {
-  const headers = new Headers(init.headers)
-  if (!headers.has('Cache-Control')) headers.set('Cache-Control', 'no-store')
-  return Response.json(body, { ...init, headers })
+  if ('GET' in route && (request.method === 'GET' || request.method === 'HEAD'))
+    return route.GET(request, env)
+  if ('POST' in route && request.method === 'POST') return route.POST(request, env)
+  return json(
+    { ok: false, error: 'Method not allowed' },
+    { status: 405, headers: { Allow: 'GET' in route ? 'GET, HEAD' : 'POST' } },
+  )
 }
 
 /** Calendar downloads use the cached feed only; no request to Google. */

@@ -22,6 +22,7 @@ All of this is configured in [`wrangler.jsonc`](wrangler.jsonc):
 - **Old home links redirect.** `public/_redirects` sends `/home` and `/home/` to `/` with status 301. `/membership`, `/about` and `/events` retain their Google Sites paths. Canonical URLs use `/` for home and no trailing slash for other pages. Facebook, Instagram, UDisc and Disc Golf Scene have not been audited for other old links.
 - **Events load in the browser from `/api/events`, which reads Workers KV.** A cron trigger runs the Worker's `scheduled` handler every 15 minutes. For each calendar in [`content/calendars.json`](content/calendars.json), in parallel, it asks the Google Calendar API for every occurrence from the 1st of the current month (America/Denver) to 12 months ahead, and writes the result to the `EVENTS` namespace. Google expands repeating events, so the Worker only maps fields, in about a millisecond of CPU. If a calendar's request fails, that calendar keeps its last good events. `/api/events` returns the whole window from KV, with `Cache-Control: public, max-age=300, stale-while-revalidate=600`. If KV is empty, as on a first deploy, it runs the refresh inline once. The response type is `EventsResponse` in [`shared/api.ts`](shared/api.ts).
 - **Single-event calendar downloads** at `/api/events/<calendar>-<id>.ics` read the cached feed only and return one occurrence as `text/calendar`. Missing events return 404. The Events page offers these for Apple Calendar or Outlook, alongside the event's Google Calendar link, directions and sharing.
+- **The contact form posts to `/api/contact`**, where the Worker checks the message and emails it to the club. See [Contact form](#contact-form).
 - **Navigating between pages doesn't run the Worker either.** `routeDiscovery: { mode: "initial" }` puts the route manifest in the page, so the browser never fetches `/__manifest`. The exception is a link to a path that doesn't exist: the catch-all route has a `loader`, so the browser fetches its `.data` file, which the Worker answers with the 404.
 
 ## Layout
@@ -40,9 +41,12 @@ worker/
   index.ts                 Worker entry: /api/* first, then React Router; the cron's scheduled handler
   api.ts                   API routes
   calendars.ts             content/calendars.json, as the content pipeline compiled it
+  contact.ts               The contact form: checks each message and emails it to the club
+  responses.ts             JSON responses and log-safe errors, for the API routes
   events/                  The events refresh: Calendar API client, descriptions, the window and KV
     fixtures/              Real Calendar API responses for the club's calendars, used by the tests
 shared/api.ts              Types shared by the app and the Worker
+shared/contact.ts          The contact form's fields, checked in the browser and the Worker
 shared/content-assets.ts   The image host and R2 bucket for content photos
 scripts/                   upload-content-images.ts: encodes photos and uploads them to R2
 wrangler.jsonc             Cloudflare config: Worker, assets, KV, cron trigger, vars
@@ -74,6 +78,8 @@ curl "http://localhost:5173/cdn-cgi/handler/scheduled"
 ```
 
 To empty the local KV and test the first-request refresh, run `bunx wrangler kv key delete "events:v1" --binding EVENTS --local`.
+
+**The contact form locally.** On `localhost` the form uses Cloudflare's public Turnstile test key, which always passes, with the matching test secret key from `.dev.vars.example`. If your `.dev.vars` is older than the form, copy `TURNSTILE_SECRET_KEY` from there. Messages aren't sent. `bun run dev` and `bun run preview` log each one, with the path of a file holding its text.
 
 | Script                 | What it does                                                                   |
 | ---------------------- | ------------------------------------------------------------------------------ |
@@ -125,6 +131,20 @@ Events need two one-time setups, both already done for the club:
 Before the first PR preview, set up the account's `workers.dev` subdomain in Cloudflare's Workers & Pages dashboard and deploy the Worker once with `preview_urls: true`. The first successful deploy from `main` creates the Worker. PR preview uploads fail until that deployment exists. [Deployment setup tracking issue](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/4)
 
 Previews stay out of search results. The CI preview step adds `X-Robots-Tag: noindex` for every static file to `build/client/_headers`. The Worker runs first for `/robots.txt` and, on `*.workers.dev`, serves one that disallows crawling and adds the noindex header to its own responses ([`worker/robots.ts`](worker/robots.ts)). Every other host gets production's static `public/robots.txt`, which allows crawling and points to `sitemap.xml`. `buildEnd` in `react-router.config.ts` writes the sitemap from the prerendered pages, so it leaves out the 404 page and the `/home` redirect. The production `workers.dev` route stays off, so production is reached only through its custom domains. Every merge to `main` still deploys, which keeps the Worker's active version in step with `main`, and PR previews need that.
+
+### Contact form
+
+The form on `/about#contact-us` posts to `/api/contact` ([`worker/contact.ts`](worker/contact.ts)). The Worker allows 5 submissions a minute per IP address, checks the fields against the schema the browser uses ([`shared/contact.ts`](shared/contact.ts)), a honeypot field and the [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) token, then emails the message. Nothing is stored.
+
+Messages go through [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/) (beta) from `tech@mhdgc.org` to `info@mhdgc.org`, a Google Group, so the club changes who gets them in Google. The visitor's address is only in `Reply-To`: using it as `From` would spoof their domain and fail DMARC. The `send_email` binding in `wrangler.jsonc` allows no other sender or recipient. Sending is free because `info@` is a verified destination address.
+
+The form needs these one-time setups in the club's Cloudflare account, all already done. Without any one of them, it shows an error instead of sending:
+
+1. **Email Sending:** onboard `mhdgc.org`. It adds a DKIM record, and MX and SPF records on `cf-bounce.mhdgc.org`. Don't enable **Email Routing** for the domain: it's for receiving mail, and its MX records conflict with Google's.
+2. **Destination address:** add `info@mhdgc.org` under Email Service's destination addresses, and follow the link in the email it sends to the group.
+3. **Turnstile:** create a **Managed** widget with the hostnames `mhdgc.org` and `holy-glade-8298.workers.dev`. Each covers its subdomains, so these allow `www` and every PR preview. Put its site key in `turnstileSiteKey` in [`app/site.ts`](app/site.ts). The key is public. Then run `bunx wrangler secret put TURNSTILE_SECRET_KEY` with its secret key.
+
+In the settings of both groups, `info@` and `board@`, keep the reply setting on **Sender chooses recipient**. Any option that sends replies to the group would override `Reply-To`. PR previews send real email too. When a message doesn't arrive, look for `Contact:` in the Worker's Observability logs.
 
 ### Custom domains
 
@@ -260,6 +280,6 @@ The PNG and ICO icons were rendered from those SVGs with [sharp](https://sharp.p
 - **The Calendar API, not the public ICS feeds.** The first version parsed the ICS feeds with ical.js, which took 8 to 20ms of CPU per refresh, over the free plan's 10ms limit per invocation. The Calendar API returns each occurrence already expanded, so the Worker only maps JSON, in about 1ms. Browsers can't call the ICS feeds themselves (Google sends no CORS headers), and calling the API from the browser would put the key in the page, so the Worker calls it with the key as a secret. Descriptions are reduced to plain text and links, and cancelled occurrences are kept with `cancelled: true` ([#16](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/16), [#17](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/17), [#18](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/18)).
 - **Design system copied from dgtags**, light theme only ([#5](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/5), [#6](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/6)).
 - **One font, Outfit,** for headings and body text. Headings stand apart by size and weight. The club's logos carry the display lettering, and a second font needs a clear job, such as monospace for code.
-- **The contact form stays a Google Form** for the MVP ([#13](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/13)), and moves to our own form later ([#25](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/25)).
+- **The contact form is our own, and only sends email.** It replaced an embedded Google Form ([#13](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/13), [#25](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/25)). Messages aren't copied to a Google Sheet.
 - **Tooling matches dgtags:** Bun, ESLint, Prettier, Vitest, Storybook and lefthook ([#2](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/2)).
 - **Launch was staged:** first on `beta.mhdgc.org` for board review, then `www` moved over from the Google Site ([#23](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/23), [#24](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/24)).

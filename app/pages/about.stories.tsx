@@ -4,6 +4,7 @@ import { contentPage } from '~/../.storybook/content-page'
 import boardJson from '~/../content/board.json'
 import about from '~/../content/pages/about.md?raw'
 import type { BoardMember } from '~/content'
+import { fakeTurnstile } from '~/turnstile.fixtures'
 
 import { AboutPage } from './about'
 
@@ -45,6 +46,13 @@ const meta = {
           }
         : {}),
     })),
+    sendMessage: () => Promise.resolve({ status: 'sent' }),
+  },
+  beforeEach: () => {
+    window.turnstile = fakeTurnstile()
+    return () => {
+      delete window.turnstile
+    }
   },
 } satisfies Meta<typeof AboutPage>
 export default meta

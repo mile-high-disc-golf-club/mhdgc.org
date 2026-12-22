@@ -5,3 +5,7 @@ APP_ENV=development
 # the Calendar API in the club's Google Cloud project. Production uses
 # `bunx wrangler secret put GOOGLE_CALENDAR_API_KEY`. See the README.
 GOOGLE_CALENDAR_API_KEY=
+# Turnstile secret key for the contact form (worker/contact.ts). This is Cloudflare's
+# public test key, which accepts the test site key that localhost uses. Production
+# uses `bunx wrangler secret put TURNSTILE_SECRET_KEY`. See the README.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA

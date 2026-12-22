@@ -9,6 +9,11 @@ export const siteUrl = 'https://www.mhdgc.org'
 // it's in every page. Setting it to '' turns analytics off. See Analytics in the README.
 export const webAnalyticsToken = '6c61cde4505440d8824483d33777dad6'
 
+// The site key of the contact form's Cloudflare Turnstile widget. It's public, and its
+// secret key is a Worker secret. Without one, the form only works on localhost. See
+// the README.
+export const turnstileSiteKey = '0x4AAAAAAG8f0aHc8bNxEiyy'
+
 export function pageTitle(page?: string) {
   return page ? `${page} · ${siteName}` : siteName
 }

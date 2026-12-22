@@ -8,17 +8,23 @@ export const securityHeaders = {
   'Permissions-Policy': 'camera=(), geolocation=(), microphone=()',
 }
 
+// The contact form's spam check (app/components/turnstile.tsx): its script, and the
+// iframe that script opens.
+const turnstileOrigin = 'https://challenges.cloudflare.com'
+
 export const noContentPolicy = "default-src 'none'; frame-ancestors 'none'"
 
 export function documentPolicy(inlineScriptSources: readonly string[]) {
   return [
     "default-src 'self'",
-    'frame-src https://www.youtube-nocookie.com https://docs.google.com',
+    `frame-src https://www.youtube-nocookie.com ${turnstileOrigin}`,
     `img-src 'self' data: ${contentAssetsOrigin}`,
-    ["script-src 'self' https://static.cloudflareinsights.com", ...inlineScriptSources].join(' '),
+    [
+      `script-src 'self' https://static.cloudflareinsights.com ${turnstileOrigin}`,
+      ...inlineScriptSources,
+    ].join(' '),
     "connect-src 'self' https://cloudflareinsights.com",
-    // form-action doesn't fall back to default-src. Embedded forms, such as the
-    // Google Form in an iframe, follow their own document's policy.
+    // form-action doesn't fall back to default-src.
     "form-action 'self'",
     "frame-ancestors 'none'",
     "base-uri 'none'",
