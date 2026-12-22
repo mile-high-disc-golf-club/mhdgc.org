@@ -4,7 +4,7 @@ import { parse } from 'yaml'
 import { z } from 'zod'
 
 import { bannerArtNames } from './app/banner-art/names'
-import { icons } from './app/design-system/components/icons'
+import { icons } from './app/design-system/components/icon/icons'
 import { listCmsFiles } from './cms.config'
 import {
   bannersSchema,

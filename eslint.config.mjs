@@ -16,8 +16,9 @@ const noDeepImports = {
   message: "Import from the folder's index.ts, or use ./ inside the folder.",
 }
 const noParentReach = {
-  regex: '^\\.\\./(\\.\\./|[^/]+/)',
-  message: 'Go up one level at most and stop there. Use ~/ for anything further.',
+  regex: '^\\.\\./(?:\\.\\./){2}|^\\.\\./(?:\\.\\./)?(?!\\.\\./)[^/]+/',
+  message:
+    'Go up two levels at most and import a sibling folder through its index.ts. Use ~/ for anything further.',
 }
 const noFolderReach = {
   regex: '^\\./(?!\\+types/)[^/]+/',

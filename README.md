@@ -29,9 +29,12 @@ All of this is configured in [`wrangler.jsonc`](wrangler.jsonc):
 
 ```
 app/                       React Router app
-  root.tsx                 Document, icons, site shell (components/site-layout.tsx) and error boundary
+  root.tsx                 Document, icons, site shell (components/site-layout/) and error boundary
   routes.ts                Route config; every path without a parameter, and each blog post, is prerendered
   routes/                  One module per page, plus not-found.tsx (the catch-all)
+  components/              Site components, each in a folder with its tests, stories and index.ts
+  design-system/components/ UI primitives, with the same per-component folders
+  pages/                   Page folders with implementation, tests, stories and index.ts
   site.ts                  Site name, page titles, nav and social links
   brand/                   The club's badge and wordmark SVGs, imported with hashed URLs
 public/                    Served as is at the root: favicon, touch icons, web manifest, Open Graph image

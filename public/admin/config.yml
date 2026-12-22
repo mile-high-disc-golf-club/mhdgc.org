@@ -365,7 +365,7 @@ collections:
               - name: icon
                 label: Icon
                 widget: select
-                # Names from app/design-system/components/icons.ts. Ask a
+                # Names from app/design-system/components/icon/icons.ts. Ask a
                 # developer to add an icon that isn't here.
                 options:
                   - { label: Bag tag, value: tag }

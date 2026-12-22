@@ -19,7 +19,7 @@
   "include": [
     "app/banner-art/names.ts",
     "app/content.ts",
-    "app/design-system/components/icons.ts",
+    "app/design-system/components/icon/icons.ts",
     "app/design-system/theme/colors.ts",
     "app/site.ts",
     "shared/content-assets.ts",
