@@ -24,6 +24,24 @@ if (!('close' in dialog))
     this.dispatchEvent(new Event('close'))
   }
 
+// jsdom has no IntersectionObserver: in this one, everything it watches is on screen.
+if (typeof window.IntersectionObserver !== 'function')
+  window.IntersectionObserver = class implements IntersectionObserver {
+    readonly root = null
+    readonly rootMargin = ''
+    readonly scrollMargin = ''
+    readonly thresholds = []
+    constructor(private readonly callback: IntersectionObserverCallback) {}
+    observe(target: Element) {
+      this.callback([{ target, isIntersecting: true } as IntersectionObserverEntry], this)
+    }
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return []
+    }
+  }
+
 // jsdom has an empty matchMedia: this one matches nothing, such as reduced motion. A
 // test that needs a match stubs its own.
 if (typeof window.matchMedia !== 'function')

@@ -8,6 +8,7 @@ export {
   postSummary,
   toggleCategory,
 } from './blog'
+export { type ContactOutcome, sendContactMessage } from './contact'
 export {
   addDays,
   type Calendar,
@@ -40,6 +41,7 @@ export {
   upcomingEvents,
   webcalUrl,
 } from './events'
+export { loadTurnstile, siteKeyFor, type TurnstileApi } from './turnstile'
 export { type EventsState, useEvents } from './use-events'
 export { useHydrated } from './use-hydrated'
 export { loadBeacon, webAnalyticsBeacon } from './web-analytics'

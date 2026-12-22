@@ -49,16 +49,13 @@ test("shows a member's initials in place of a missing photo", () => {
   })
 })
 
-test('provides a lazy contact embed and an accessible fallback link', () => {
+test('shows the contact form under the Contact Us heading that other pages link to', () => {
   render(<Default />)
   expect(screen.getByRole('heading', { name: 'Contact Us' })).toHaveAttribute('id', 'contact-us')
-  const form = screen.getByTitle('Contact Us: Name, Email and Comment')
-  expect(form).toHaveAttribute('loading', 'lazy')
-  const fallback = screen.getByRole('link', { name: 'Open the contact form opens in a new tab' })
-  expect(fallback).toHaveAttribute('target', '_blank')
-  expect(form.getAttribute('src')).toBe(`${fallback.getAttribute('href')}?embedded=true`)
-  // The embedded form comes first, with the new-tab link below it as the fallback.
-  expect(form.compareDocumentPosition(fallback) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  const contact = within(screen.getByRole('region', { name: 'Contact Us' }))
+  for (const name of ['Name', 'Email', 'Comment'])
+    expect(contact.getByRole('textbox', { name })).toBeRequired()
+  expect(contact.getByRole('button', { name: 'Send message' })).toBeEnabled()
 })
 
 test('places the introduction before the board with a single h1 and nested member headings', () => {

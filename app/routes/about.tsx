@@ -1,5 +1,6 @@
 import { contentAssetsOrigin } from '~/../shared/content-assets'
 import { readBoard, readPage, readSections } from '~/.server'
+import { sendContactMessage } from '~/lib'
 import { AboutPage } from '~/pages/about'
 import { pageMeta } from '~/seo'
 
@@ -19,5 +20,5 @@ export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
 }
 
 export default function AboutRoute({ loaderData }: Route.ComponentProps) {
-  return <AboutPage {...loaderData} />
+  return <AboutPage {...loaderData} sendMessage={sendContactMessage} />
 }

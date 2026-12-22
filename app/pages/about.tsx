@@ -1,4 +1,6 @@
-import { PageSections, ResponsiveImage, TextLink } from '~/components'
+import type { ComponentProps } from 'react'
+
+import { ContactForm, PageSections, ResponsiveImage } from '~/components'
 import type { BoardMember, ContentImage, ContentSection } from '~/content'
 import { Text } from '~/design-system'
 
@@ -7,12 +9,11 @@ export interface AboutPageProps {
   /** Before the board, which the page always shows, then Contact Us. */
   sections: ContentSection[]
   board: (Omit<BoardMember, 'photo'> & { photo?: ContentImage })[]
+  /** Sends the contact form. */
+  sendMessage: ComponentProps<typeof ContactForm>['sendMessage']
 }
 
-const contactForm =
-  'https://docs.google.com/forms/d/e/1FAIpQLSc0KoS-zrkc6I30_LKWGoo2UfleaFUKlvqCKgLZQz80FcKHuA/viewform'
-
-export function AboutPage({ title, sections, board }: AboutPageProps) {
+export function AboutPage({ title, sections, board, sendMessage }: AboutPageProps) {
   return (
     <div className="flex flex-col gap-10">
       <Text.H1>{title}</Text.H1>
@@ -67,18 +68,7 @@ export function AboutPage({ title, sections, board }: AboutPageProps) {
       </section>
       <section aria-labelledby="contact-us" className="flex flex-col gap-4">
         <Text.H2 id="contact-us">Contact Us</Text.H2>
-        {/* The form can't report its height across origins. It's about 770–800px tall, depending
-            on width, so this leaves room for its "required question" errors without a blank gap. */}
-        <iframe
-          src={`${contactForm}?embedded=true`}
-          title="Contact Us: Name, Email and Comment"
-          loading="lazy"
-          className="h-[860px] w-full border-0"
-        />
-        {/* A fallback for visitors whose browser doesn't load the embedded form. */}
-        <TextLink to={contactForm} standalone newTab>
-          Open the contact form
-        </TextLink>
+        <ContactForm sendMessage={sendMessage} />
       </section>
     </div>
   )

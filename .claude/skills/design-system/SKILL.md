@@ -41,7 +41,7 @@ Base UI adds real weight to any page that uses it (Menu added about 46 KB gzippe
 
 - Content images go through `ResponsiveImage` (#9) with `width`, `height` and real `alt` text, or `alt=""` when the image is decorative. Never hotlink Google Sites or other third-party image URLs.
 - Board photos and other cropped grids use one aspect ratio, with `object-cover`.
-- Third-party embeds (YouTube, the Google Form) load only on demand or lazily, have a `title`, and keep their aspect ratio so the layout doesn't shift. Each embed's origin must be allowed in the CSP (#20).
+- Third-party embeds (YouTube, the contact form's Turnstile check) load only on demand or lazily, have a `title`, and keep their aspect ratio so the layout doesn't shift. Each embed's origin must be allowed in the CSP (#20).
 
 ## Accessibility checklist
 
