@@ -8,6 +8,7 @@
     "module": "ES2022",
     "moduleResolution": "bundler",
     "types": ["node"],
+    "paths": { "~test/*": ["./test/*"] },
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
@@ -26,6 +27,7 @@
     "shared/security-headers.ts",
     "content-pipeline/**/*.ts",
     "scripts/**/*.ts",
+    "test/fixtures/content-folder.ts",
     "*.config.ts",
     "*.config.test.ts",
     ".storybook/**/*.ts"

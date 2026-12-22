@@ -38,7 +38,7 @@ app/                         React Router app
   site.ts                    Site name, page titles, nav and social links
   brand/                     The club's badge and wordmark SVGs, imported with hashed URLs
 test/                        Shared support for tests and stories (imported as ~test/*)
-  fixtures/                  Example banners, posts and events
+  fixtures/                  Example banners, posts and events, and a temporary content folder
   mocks/                     Controllable replacements for external services
   setup.ts                   Vitest DOM setup, cleanup and browser API polyfills
 .storybook/                  Storybook configuration, decorators and presentation helpers
