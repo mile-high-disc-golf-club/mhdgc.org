@@ -1,8 +1,8 @@
-import { contentAssetsOrigin } from '~/../shared/content-assets'
 import { readBanners, readCalendars, readFeatures, readPage, readPhoto, readPosts } from '~/.server'
 import { denverDay, useEvents } from '~/lib'
 import { HomePage } from '~/pages/home'
 import { pageMeta } from '~/seo'
+import { contentAssetsOrigin } from '~shared/content-assets'
 
 import type { Route } from './+types/home'
 

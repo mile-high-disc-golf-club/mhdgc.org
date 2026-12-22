@@ -9,7 +9,7 @@ import { z } from 'zod'
 
 import { bannerArtNames } from './app/banner-art/names.ts'
 import type { ContentData, ContentImage, ContentSection } from './app/content'
-import { icons } from './app/design-system/components/icons.ts'
+import { icons } from './app/design-system/components/icon/icons.ts'
 import { eventColors } from './app/design-system/theme/colors.ts'
 import { contentAssetsOrigin } from './shared/content-assets.ts'
 
@@ -84,7 +84,7 @@ export const pageSchema = z.strictObject({
     .array(
       z.strictObject({
         icon: z.enum(Object.keys(icons) as (keyof typeof icons)[], {
-          error: 'Use an icon name from app/design-system/components/icons.ts',
+          error: 'Use an icon name from app/design-system/components/icon/icons.ts',
         }),
         title: text,
         description: text,
@@ -148,7 +148,7 @@ const calendarsSchema = z
       slug,
       // An icon and an event-* color token that exist in the design system.
       icon: z.enum(Object.keys(icons) as (keyof typeof icons)[], {
-        error: 'Use an icon name from app/design-system/components/icons.ts',
+        error: 'Use an icon name from app/design-system/components/icon/icons.ts',
       }),
       color: z.enum(eventColors, {
         error: 'Use an event-* color token from app/design-system/theme/colors.ts',

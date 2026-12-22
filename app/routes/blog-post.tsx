@@ -1,12 +1,12 @@
 import { data } from 'react-router'
 
-import { contentAssetsOrigin } from '~/../shared/content-assets'
 import { readPost } from '~/.server'
 import { postImage } from '~/lib'
 import { BlogPostPage } from '~/pages/blog-post'
 import { NotFoundPage } from '~/pages/not-found'
 import { pageMeta } from '~/seo'
 import { pageTitle } from '~/site'
+import { contentAssetsOrigin } from '~shared/content-assets'
 
 import type { Route } from './+types/blog-post'
 

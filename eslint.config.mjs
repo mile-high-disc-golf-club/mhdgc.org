@@ -16,8 +16,9 @@ const noDeepImports = {
   message: "Import from the folder's index.ts, or use ./ inside the folder.",
 }
 const noParentReach = {
-  regex: '^\\.\\./(\\.\\./|[^/]+/)',
-  message: 'Go up one level at most and stop there. Use ~/ for anything further.',
+  regex: '^\\.\\./(?:\\.\\./){2}|^\\.\\./(?:\\.\\./)?(?!\\.\\./)[^/]+/',
+  message:
+    'Go up two levels at most and import a sibling folder through its index.ts. Use ~/ for anything further.',
 }
 const noFolderReach = {
   regex: '^\\./(?!\\+types/)[^/]+/',
@@ -28,6 +29,10 @@ const noOwnBarrel = {
   message: 'Import the file itself. Going through an index.ts risks an import cycle.',
 }
 const appPatterns = [noDeepImports, noParentReach, noFolderReach, noOwnBarrel]
+
+const designSystemZones = [
+  { target: './app/design-system', from: './app', except: ['./design-system'] },
+]
 
 const designSystemPatterns = [
   {
@@ -119,7 +124,7 @@ export default defineConfig([
       'simple-import-sort/imports': [
         'error',
         {
-          groups: [['^\\u0000'], ['^@?\\w'], ['^~/'], ['^\\.']],
+          groups: [['^\\u0000'], ['^@?\\w'], ['^~'], ['^\\.']],
         },
       ],
       'simple-import-sort/exports': 'error',
@@ -223,7 +228,7 @@ export default defineConfig([
         'error',
         {
           basePath: import.meta.dirname,
-          zones: [{ target: './app/design-system', from: './app', except: ['./design-system'] }],
+          zones: designSystemZones,
         },
       ],
     },
@@ -251,6 +256,28 @@ export default defineConfig([
                 'useRouteLoaderData',
               ],
               message: 'Read this in the route and pass it to the page as a prop.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // Shared fixtures, mocks and Storybook helpers are only for tests and stories.
+  {
+    files: ['app/**', 'worker/**', 'shared/**', 'scripts/**'],
+    ignores: ['**/*.test.{ts,tsx}', '**/*.stories.tsx'],
+    rules: {
+      'import-x/no-restricted-paths': [
+        'error',
+        {
+          basePath: import.meta.dirname,
+          zones: [
+            ...designSystemZones,
+            {
+              target: ['./app', './worker', './shared', './scripts'],
+              from: ['./test', './.storybook'],
+              message: 'Test and Storybook support may only be imported by tests and stories.',
             },
           ],
         },

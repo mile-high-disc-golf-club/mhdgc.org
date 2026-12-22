@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'vitest'
 
-import { fakeTurnstile } from '~/turnstile.fixtures'
+import { mockTurnstile } from '~test/mocks/turnstile'
 
 import { loadTurnstile, siteKeyFor } from './turnstile'
 
@@ -25,7 +25,7 @@ test('tries again after the script fails, then adds it only once', async () => {
 
   const loads = [loadTurnstile(), loadTurnstile()]
   expect(document.querySelectorAll('script')).toHaveLength(1)
-  window.turnstile = fakeTurnstile()
+  window.turnstile = mockTurnstile()
   script()?.dispatchEvent(new Event('load'))
   expect(await Promise.all(loads)).toEqual([window.turnstile, window.turnstile])
 })

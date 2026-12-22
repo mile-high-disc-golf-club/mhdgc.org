@@ -8,7 +8,7 @@ export const securityHeaders = {
   'Permissions-Policy': 'camera=(), geolocation=(), microphone=()',
 }
 
-// The contact form's spam check (app/components/turnstile.tsx): its script, and the
+// The contact form's spam check (app/components/contact-form/turnstile.tsx): its script, and the
 // iframe that script opens.
 const turnstileOrigin = 'https://challenges.cloudflare.com'
 

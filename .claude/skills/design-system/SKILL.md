@@ -15,7 +15,7 @@ Base UI adds real weight to any page that uses it (Menu added about 46 KB gzippe
 
 ## Icons
 
-- Use `Icon` and `IconButton`. Never import `@tabler/icons-react` outside `design-system/components/icons.ts`, and never use text characters such as ✓ or → as icons.
+- Use `Icon` and `IconButton`. Never import `@tabler/icons-react` outside `design-system/components/icon/icons.ts`, and never use text characters such as ✓ or → as icons.
 - To add an icon, add it to `icons.ts` under a name for what it means on the site (`calendar`, `location`, `facebook`), with its `filled` version if it has one. Every icon there ships with any page that uses `Icon`, so add only what a page uses.
 - Pick a color from `Icon`'s `color` prop; the default takes the surrounding text color. Neither component takes a `className`, so lay them out from the parent with `gap`.
 - An icon beside text is hidden from screen readers. Give `Icon` a `label` only when it means something on its own. `IconButton` always needs a `label`.
@@ -79,18 +79,19 @@ Security headers and the Content Security Policy come from `public/_headers` (#2
 app/
   design-system/        # imported as ~/design-system
     theme/              # colors.ts, colors.test.ts, plugin.ts
-    components/         # button.tsx, plus button.test.tsx and button.stories.tsx beside it
+    components/         # button/{button.tsx, button.test.tsx, button.stories.tsx, index.ts}
     hooks/              # only hooks with no natural home in a component's file
   components/           # site-specific, built from the design system: SiteLayout, ButtonLink, YouTubeEmbed
-  pages/                # one component per page, with its stories and tests. No barrel.
+  pages/                # about/{about.tsx, about.stories.tsx, about.test.tsx, index.ts}; no shared barrel.
   routes/               # loader, meta and router hooks, then renders its page
 ```
 
 - **The design system knows nothing about the site.** It can't import `react-router`, `~/components`, `~/routes`, `~/root` or content files, and lint enforces this. Pass what it needs as props. Anything that needs the router goes in `components/` and wraps a design-system piece, the way `ButtonLink` wraps `buttonClasses`.
-- **Pages get everything as props.** They can't import `~/root` or `~/routes`, or read `useLoaderData` or `useRouteLoaderData`. Links and UI-only state stay in the page. Import a page by its path (`~/pages/about`), never through a barrel.
-- **New UI gets stories.** Add a `*.stories.tsx` beside each component and page, with one story per meaningful state, such as loading, empty and error. A design-system component with several variants, sizes or colors also gets an `Overview` story first, built with `StoryGrid`, which shows every combination. Stories only pass props: a global decorator supplies the router, so don't mock it in a story. Tests for behavior go in `*.test.tsx` and render those stories through `composeStories`.
-- **One component per file, kept flat.** Helpers used by one component stay in its file. Give a component a folder only if it grows several private files. Don't add `utils/` or `context/` folders.
-- **Named exports only**, listed by name in the `index.ts` of `components/` and `hooks/`, then in `design-system/index.ts`. Inside a folder, import files with `./`, not through the barrel.
+- **Pages get everything as props.** They can't import `~/root` or `~/routes`, or read `useLoaderData` or `useRouteLoaderData`. Links and UI-only state stay in the page. Import a page by its path (`~/pages/about`), through that page folder's index, never through a shared pages barrel.
+- **New UI gets stories.** Add a `*.stories.tsx` beside each component and page, with one story per meaningful state, such as loading, empty and error. A design-system component with several variants, sizes or colors also gets an `Overview` story first, built with `StoryGrid` from `~storybook/components/story-grid`, which shows every combination. Stories only pass props: a global decorator supplies the router, so don't mock it in a story. Tests for behavior go in `*.test.tsx` and render those stories through `composeStories`.
+- **Shared test support stays outside the app.** Import shared fixtures from `~test/fixtures/*` and mocks from `~test/mocks/*`. Storybook presentation helpers live in `.storybook/` and use `~storybook/*`. Only tests and stories may import these.
+- **One folder per component or page.** Keep its implementation, tests, stories and named `index.ts` exports together. Helpers used by one component stay in its file or its folder. Don't add `utils/` or `context/` folders.
+- **Named exports only**, listed by name in the `index.ts` of `components/` and `hooks/`, then in `design-system/index.ts`. Inside a component folder, import its files with `./`, not through its own barrel. Import sibling components through their folder index with `../`; design-system components reach the theme index with `../../theme`.
 
 ## Done means
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { blogPosts, photosPost, textPost, videoPost } from '~/blog.fixtures'
+import { blogPosts, photosPost, textPost, videoPost } from '~test/fixtures/blog'
 
 import {
   categoryLink,

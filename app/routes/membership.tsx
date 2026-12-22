@@ -1,7 +1,7 @@
-import { contentAssetsOrigin } from '~/../shared/content-assets'
 import { readPage, readSections } from '~/.server'
 import { MembershipPage } from '~/pages/membership'
 import { pageMeta } from '~/seo'
+import { contentAssetsOrigin } from '~shared/content-assets'
 
 import type { Route } from './+types/membership'
 

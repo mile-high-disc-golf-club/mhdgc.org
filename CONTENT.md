@@ -31,7 +31,7 @@ photo beside the welcome: `src` is its path in the repository, such as
 `/content/images/home/course.jpg`, and `alt` describes what it shows. The
 activities are in `home-activities.md`'s front matter, under `features`. Each starts with `- icon:`,
 then `title:` and `description:` on their own lines, indented to line up with
-`icon`. The icon is a name from `app/design-system/components/icons.ts`, such as
+`icon`. The icon is a name from `app/design-system/components/icon/icons.ts`, such as
 `tag` or `trophy`. A name that isn't there fails the checks. An activity can end
 with a link: add `link:`, then `text:` and `href:` on their own lines, indented two
 more spaces. `href` is a path on the site, such as `/events` or
@@ -41,7 +41,7 @@ which have no Markdown body; see
 [Edit the Membership and About pages](#edit-the-membership-and-about-pages).
 Donate reads `donate.md` for the text above the Donate Now button and
 `donate-club.md` for the section on donating to the club directly. The button's
-link to the Food Bank of the Rockies fundraiser is in `app/pages/donate.tsx`.
+link to the Food Bank of the Rockies fundraiser is in `app/pages/donate/donate.tsx`.
 Other placeholder routes have not yet been connected to Markdown. Adding a file
 alone doesn't create a URL: a developer must connect the page's route loader.
 
@@ -229,7 +229,7 @@ them. Each entry needs:
   `ladies-tags`. It appears in shared links that filter the page, such as
   `/events?cal=tags,tournaments`, so changing it breaks those links.
 - `icon`: the icon's name, such as `trophy`. It must be one of the icons in
-  `app/design-system/components/icons.ts`. The calendars use `tag`, `tags`,
+  `app/design-system/components/icon/icons.ts`. The calendars use `tag`, `tags`,
   `trophy`, `users-group`, `school` and `heart-handshake`.
 - `color`: the calendar's color token, such as `event-tournaments`. It must be
   one of the `event-*` colors in `app/design-system/theme/colors.ts`, without

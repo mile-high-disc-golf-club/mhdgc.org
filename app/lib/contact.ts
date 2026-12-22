@@ -1,4 +1,4 @@
-import type { ContactErrors, ContactRequest, ContactResponse } from '~/../shared/contact'
+import type { ContactErrors, ContactRequest, ContactResponse } from '~shared/contact'
 
 export type ContactOutcome =
   | { status: 'sent' }

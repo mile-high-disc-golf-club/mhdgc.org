@@ -18,7 +18,7 @@ export default defineConfig({
           name: 'dom',
           include: ['app/**/*.test.tsx'],
           environment: 'jsdom',
-          setupFiles: ['.storybook/vitest.setup.ts'],
+          setupFiles: ['test/setup.ts'],
         },
       },
     ],
