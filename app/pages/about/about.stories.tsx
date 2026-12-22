@@ -9,7 +9,7 @@ import { mockTurnstile } from '~test/mocks/turnstile'
 import { AboutPage } from './about'
 
 // The raw file, as the CMS writes it: it leaves out an empty roles list, which
-// content.config.ts reads as no roles.
+// content-pipeline/schemas.ts reads as no roles.
 const board = (boardJson as (Omit<BoardMember, 'roles'> & { roles?: string[] })[]).map(
   ({ roles = [], ...member }) => ({ ...member, roles }),
 )

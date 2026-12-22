@@ -9,7 +9,10 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'server',
-          include: ['*.config.test.ts', '{app,worker,shared,scripts}/**/*.test.ts'],
+          include: [
+            '*.config.test.ts',
+            '{app,content-pipeline,worker,shared,scripts}/**/*.test.ts',
+          ],
         },
       },
       {

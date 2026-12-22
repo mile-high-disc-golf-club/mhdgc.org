@@ -265,7 +265,7 @@ export default defineConfig([
 
   // Shared fixtures, mocks and Storybook helpers are only for tests and stories.
   {
-    files: ['app/**', 'worker/**', 'shared/**', 'scripts/**'],
+    files: ['app/**', 'content-pipeline/**', 'worker/**', 'shared/**', 'scripts/**'],
     ignores: ['**/*.test.{ts,tsx}', '**/*.stories.tsx'],
     rules: {
       'import-x/no-restricted-paths': [
@@ -275,7 +275,7 @@ export default defineConfig([
           zones: [
             ...designSystemZones,
             {
-              target: ['./app', './worker', './shared', './scripts'],
+              target: ['./app', './content-pipeline', './worker', './shared', './scripts'],
               from: ['./test', './.storybook'],
               message: 'Test and Storybook support may only be imported by tests and stories.',
             },

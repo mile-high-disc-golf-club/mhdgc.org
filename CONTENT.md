@@ -300,7 +300,7 @@ review and merge the PR when it is ready. Merging to `main` deploys the site.
 
 ## For developers
 
-`content.config.ts` validates **all** content during Vite startup/build, even files
+`content-pipeline/` validates **all** content during Vite startup/build, even files
 no route uses yet. Marked renders Markdown in Node; Zod validates strict schemas
 (unknown fields fail); Sharp reads each photo's size from its header. Encoding
 happens outside the build: `bun run images:upload`
@@ -308,7 +308,7 @@ happens outside the build: `bun run images:upload`
 missing variants and uploads them to R2, and CI runs it before every deploy. Object
 keys are `v1/<first 16 hex digits of the original's SHA-256>/<width>.<format>`, so
 the build can write every URL without asking R2. Bump `encodingVersion` in
-`content.config.ts` when the encoding changes. These are build dependencies. No Markdown parser, schema library or image processor
+`content-pipeline/images.ts` when the encoding changes. These are build dependencies. No Markdown parser, schema library or image processor
 is included in the browser or Worker runtime.
 
 Import `readPage`, `readSections`, `readBoard`, `readBanners`, `readCalendars`,
@@ -323,7 +323,7 @@ srcsets there. `bun run dev`, and a build with `CONTENT_IMAGES=local`, serve the
 unencoded originals from `/content-assets/` with no `sources`, so they need neither
 R2 nor any encoding. Routes must remain prerendered. Content edits trigger a full
 reload during `bun run dev`.
-A page in `sectionPages` (`content.config.ts`) is built from its `sections`, which
+A page in `sectionPages` (`content-pipeline/schemas.ts`) is built from its `sections`, which
 compile to `ContentSection`s with their Markdown as HTML and photos as images, and
 `PageSections` in `~/components` renders them. Its `fixedAnchors` are the ids the
 page's own code adds, such as About's `contact-us`, which no section may take. The

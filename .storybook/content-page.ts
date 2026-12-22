@@ -28,7 +28,7 @@ interface FrontMatter extends Omit<Partial<ContentPage>, 'photo' | 'sections'> {
  * For stories only: a content page from its Markdown source, imported with `?raw`.
  * The build reads pages with gray-matter, which needs Node's `Buffer`, so it can't run
  * in Storybook's browser. This reads the front matter as YAML instead;
- * content.config.ts still checks every page when the site builds. `images` maps
+ * content-pipeline/schemas.ts still checks every page when the site builds. `images` maps
  * a photo's repository path, such as /content/images/home/course.jpg, to the
  * image a story imported for it.
  */

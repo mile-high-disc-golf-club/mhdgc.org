@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
 
 import { cmsPlugin } from './cms.config.ts'
-import { contentPlugin } from './content.config.ts'
+import { contentPlugin } from './content-pipeline/plugin.ts'
 
 // Chrome requests this whenever DevTools is open. Answering here keeps React
 // Router from logging "No route matches" for it on every page load.

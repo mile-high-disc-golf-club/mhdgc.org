@@ -1,19 +1,16 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { expect, test } from 'vitest'
 
-import { bannersSchema, compileContent } from './content.config'
-import { contentAssetsOrigin } from './shared/content-assets'
+import { testCalendar, withContentFolder } from '~test/fixtures/content-folder'
+
+import { contentAssetsOrigin } from '../shared/content-assets.ts'
+import { compileContent } from './compile.ts'
 
 test('compiles images, metadata, Markdown and board references; rejects bad edits', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'mhdgc-content-'))
-  try {
+  await withContentFolder(async (root) => {
     await mkdir(join(root, 'images', 'board'), { recursive: true })
-    await mkdir(join(root, 'pages'))
-    await mkdir(join(root, 'blog'))
-    await writeFile(join(root, 'blog-categories.json'), '[]')
     await writeFile(join(root, 'images', '.gitkeep'), '')
     await mkdir(join(root, 'images', '.thumbs'))
     await writeFile(join(root, 'images', '.thumbs', 'notes.txt'), '')
@@ -46,14 +43,6 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
       '[{"name":"Test name","roles":[],"tenure":["Test tenure"],"photo":"/content/images/board/logo.png"}]',
     )
     const calendarsPath = join(root, 'calendars.json')
-    const calendar = {
-      id: 'c_abc123@group.calendar.google.com',
-      name: 'Test calendar',
-      slug: 'test',
-      icon: 'tag',
-      color: 'event-tags',
-    }
-    await writeFile(calendarsPath, JSON.stringify([calendar]))
     const { data, assets } = await compileContent(root, { images: 'remote' })
     expect(data.pages.test.html).toContain('<h2>Section</h2>')
     expect(data.pages.test.html).toContain('<strong>Copy</strong>')
@@ -70,7 +59,7 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
     expect(data.images['board/logo.png'].src).toMatch(/\/100\.png$/)
     expect(Object.keys(data.images)).toEqual(['board/logo.png', 'photo.png'])
     expect(data.board[0].photo).toBe('board/logo.png')
-    expect(data.calendars).toEqual([calendar])
+    expect(data.calendars).toEqual([testCalendar])
     // There's no banners.json, so there's no banner.
     expect(data.banners).toEqual([])
     expect(data.pages.test.features).toBeUndefined()
@@ -180,31 +169,26 @@ test('compiles images, metadata, Markdown and board references; rejects bad edit
     await writeFile(boardPath, '[]')
     for (const invalid of [
       [],
-      [{ ...calendar, id: 'c_abc123' }],
-      [{ ...calendar, slug: 'Test Slug' }],
-      [{ ...calendar, icon: 'Tag' }],
-      [{ ...calendar, icon: 'flag' }],
-      [{ ...calendar, color: 'blue-500' }],
-      [{ ...calendar, color: 'event-test' }],
-      [{ ...calendar, color: 'event-tags-soft' }],
-      [{ ...calendar, enabled: true }],
-      [calendar, { ...calendar, slug: 'other' }],
-      [calendar, { ...calendar, id: 'c_other@group.calendar.google.com' }],
+      [{ ...testCalendar, id: 'c_abc123' }],
+      [{ ...testCalendar, slug: 'Test Slug' }],
+      [{ ...testCalendar, icon: 'Tag' }],
+      [{ ...testCalendar, icon: 'flag' }],
+      [{ ...testCalendar, color: 'blue-500' }],
+      [{ ...testCalendar, color: 'event-test' }],
+      [{ ...testCalendar, color: 'event-tags-soft' }],
+      [{ ...testCalendar, enabled: true }],
+      [testCalendar, { ...testCalendar, slug: 'other' }],
+      [testCalendar, { ...testCalendar, id: 'c_other@group.calendar.google.com' }],
     ]) {
       await writeFile(calendarsPath, JSON.stringify(invalid))
       await expect(compileContent(root, { images: 'remote' })).rejects.toThrow()
     }
-  } finally {
-    await rm(root, { recursive: true, force: true })
-  }
+  })
 })
 
 test('compiles blog posts newest first, with their categories and media; rejects bad posts', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'mhdgc-blog-'))
-  try {
+  await withContentFolder(async (root) => {
     await mkdir(join(root, 'images', 'blog'), { recursive: true })
-    await mkdir(join(root, 'pages'))
-    await mkdir(join(root, 'blog'))
     const png = await sharp({
       create: { width: 160, height: 90, channels: 3, background: '#123456' },
     })
@@ -212,19 +196,6 @@ test('compiles blog posts newest first, with their categories and media; rejects
       .toBuffer()
     await writeFile(join(root, 'images', 'blog', 'one.png'), png)
     await writeFile(join(root, 'images', 'blog', 'two.png'), png)
-    await writeFile(join(root, 'board.json'), '[]')
-    await writeFile(
-      join(root, 'calendars.json'),
-      JSON.stringify([
-        {
-          id: 'c_abc123@group.calendar.google.com',
-          name: 'Test',
-          slug: 'test',
-          icon: 'tag',
-          color: 'event-tags',
-        },
-      ]),
-    )
     const categoriesPath = join(root, 'blog-categories.json')
     await writeFile(
       categoriesPath,
@@ -360,36 +331,17 @@ test('compiles blog posts newest first, with their categories and media; rejects
       await writeFile(categoriesPath, JSON.stringify(invalid))
       await expect(compileContent(root, { images: 'remote' })).rejects.toThrow()
     }
-  } finally {
-    await rm(root, { recursive: true, force: true })
-  }
+  })
 })
 
 test('compiles section pages, checks their anchors and links to them; rejects bad sections', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'mhdgc-sections-'))
-  try {
+  await withContentFolder(async (root) => {
     await mkdir(join(root, 'images', 'membership'), { recursive: true })
-    await mkdir(join(root, 'pages'))
-    await mkdir(join(root, 'blog'))
     await writeFile(
       join(root, 'images', 'membership', 'tags.png'),
       await sharp({ create: { width: 160, height: 90, channels: 3, background: '#123456' } })
         .png()
         .toBuffer(),
-    )
-    await writeFile(join(root, 'board.json'), '[]')
-    await writeFile(join(root, 'blog-categories.json'), '[]')
-    await writeFile(
-      join(root, 'calendars.json'),
-      JSON.stringify([
-        {
-          id: 'c_abc123@group.calendar.google.com',
-          name: 'Test',
-          slug: 'test',
-          icon: 'tag',
-          color: 'event-tags',
-        },
-      ]),
     )
     const membership = [
       '---',
@@ -564,49 +516,5 @@ test('compiles section pages, checks their anchors and links to them; rejects ba
     // Only section pages' anchors are checked: other pages' come from their code.
     await writeFile(homePath, home.replace('/membership#how-to-join', '/events#anything'))
     await expect(compileContent(root, { images: 'remote' })).resolves.toBeDefined()
-  } finally {
-    await rm(root, { recursive: true, force: true })
-  }
-})
-
-test('reads banners, with optional details, tagline and end date; rejects bad banners', () => {
-  const banner = {
-    title: '2027 MHDGC First Tags',
-    art: 'first-tags',
-    link: {
-      text: 'Register',
-      href: 'https://www.discgolfscene.com/tournament/2027_MHDGC_First_Tags',
-    },
-  }
-  expect(bannersSchema.parse([banner])).toEqual([banner])
-  const full = { ...banner, details: 'Friday', tagline: 'Tags are fun', ends: '2027-01-01' }
-  expect(bannersSchema.parse([full])).toEqual([full])
-  // An uploaded image works in place of an illustration.
-  const image = { src: '/content/images/banners/badge.png', alt: 'A badge' }
-  expect(bannersSchema.parse([{ ...banner, art: undefined, image }])[0].image).toEqual({
-    src: 'banners/badge.png',
-    alt: 'A badge',
   })
-  // A site path works as well as another site.
-  expect(
-    bannersSchema.parse([{ ...banner, link: { text: 'Events', href: '/events' } }]),
-  ).toHaveLength(1)
-  for (const invalid of [
-    { ...banner, title: ' ' },
-    { ...banner, details: '' },
-    { ...banner, art: 'ice bowl' },
-    // One picture: an illustration or an image, not both or neither.
-    { ...banner, image },
-    { ...banner, art: undefined },
-    { ...banner, art: undefined, image: { src: 'banners/badge.png', alt: 'A badge' } },
-    { ...banner, art: undefined, image: { src: image.src, alt: '' } },
-    { ...banner, link: { text: 'Register', href: 'http://example.com' } },
-    { ...banner, link: { text: 'Register', href: '//example.com' } },
-    { ...banner, link: { text: 'Register', href: 'events' } },
-    { ...banner, link: { text: '', href: '/events' } },
-    { ...banner, ends: '2027-02-31' },
-    { ...banner, ends: 'January 1' },
-    { ...banner, starts: '2026-12-01' },
-  ])
-    expect(bannersSchema.safeParse([invalid]).success).toBe(false)
 })

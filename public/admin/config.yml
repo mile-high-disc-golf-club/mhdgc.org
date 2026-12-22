@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../../node_modules/@sveltia/cms/schema/sveltia-cms.json
 # Sveltia CMS, at /admin (issue #60). Docs: https://sveltiacms.app/en/docs
 # Each collection edits files in content/, so its fields must match their
-# schemas in content.config.ts. cms.config.test.ts checks they do.
+# schemas in content-pipeline/schemas.ts. cms.config.test.ts checks they do.
 
 backend:
   name: github
@@ -34,7 +34,7 @@ output:
 
 collections:
   # Blog posts (content/blog/<slug>.md). Their fields follow postSchema in
-  # content.config.ts. The file's name is the post's address, /blog/<slug>, made
+  # content-pipeline/schemas.ts. The file's name is the post's address, /blog/<slug>, made
   # from the title when the post is first saved. The body allows what the build
   # renders: no images (use Media) or HTML, and only ## and ### headings.
   - name: blog
@@ -103,7 +103,7 @@ collections:
               - name: thumbnail
                 label: Thumbnail
                 widget: image
-                # The formats the image pipeline accepts (content.config.ts).
+                # The formats the image pipeline accepts (content-pipeline/images.ts).
                 accept: image/jpeg,image/png,image/webp,image/avif
                 hint: >-
                   Shown until someone presses play, so YouTube loads only then. Save
@@ -207,13 +207,13 @@ collections:
                 required: false
                 media_folder: /content/images/board
                 public_folder: /content/images/board
-                # The formats the image pipeline accepts (content.config.ts).
+                # The formats the image pipeline accepts (content-pipeline/images.ts).
                 accept: image/jpeg,image/png,image/webp,image/avif
                 hint: A JPEG, PNG, WebP or AVIF original that the club has permission to publish.
 
   # The Home page's banner (content/banners.json), whose fields follow
   # bannersSchema, and its three content files (content/pages/home*.md), whose
-  # fields follow pageSchema in content.config.ts, in the order the files list
+  # fields follow pageSchema in content-pipeline/schemas.ts, in the order the files list
   # them. The Markdown editor offers only what the build renders: no images, HTML
   # or headings.
   - name: home
@@ -273,7 +273,7 @@ collections:
                     widget: image
                     media_folder: /content/images/banners
                     public_folder: /content/images/banners
-                    # The formats the image pipeline accepts (content.config.ts).
+                    # The formats the image pipeline accepts (content-pipeline/images.ts).
                     accept: image/jpeg,image/png,image/webp,image/avif
                     hint: A JPEG, PNG, WebP or AVIF original that the club has permission to publish.
                   - name: alt
@@ -329,7 +329,7 @@ collections:
                 widget: image
                 media_folder: /content/images/home
                 public_folder: /content/images/home
-                # The formats the image pipeline accepts (content.config.ts).
+                # The formats the image pipeline accepts (content-pipeline/images.ts).
                 accept: image/jpeg,image/png,image/webp,image/avif
                 hint: A JPEG, PNG, WebP or AVIF original that the club has permission to publish.
               - name: alt
@@ -416,7 +416,7 @@ collections:
             editor_components: []
 
   # Pages built from sections (content/pages/membership.md and about.md). Their
-  # fields follow pageSchema in content.config.ts, and each section type's follow
+  # fields follow pageSchema in content-pipeline/schemas.ts, and each section type's follow
   # sectionSchema. The page's Markdown body isn't edited: its text is in sections.
   - name: pages
     label: Pages
@@ -512,7 +512,7 @@ collections:
                       - name: src
                         label: Image
                         widget: image
-                        # The formats the image pipeline accepts (content.config.ts).
+                        # The formats the image pipeline accepts (content-pipeline/images.ts).
                         accept: image/jpeg,image/png,image/webp,image/avif
                         hint: A JPEG, PNG, WebP or AVIF original that the club has permission to publish.
                       - name: alt

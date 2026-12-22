@@ -35,7 +35,7 @@ const meta = {
   args: {
     banners,
     welcome: welcomePage,
-    // content.config.ts checks the icons when the site builds.
+    // content-pipeline/schemas.ts checks the icons when the site builds.
     activities: {
       title: activitiesPage.title,
       features: (activitiesPage.features ?? []) as HomePageProps['activities']['features'],
@@ -45,7 +45,7 @@ const meta = {
     photo: welcomePage.photo as HomePageProps['photo'],
     // The newest two, as the route reads them.
     posts: postSummaries.slice(0, 2),
-    // content.config.ts checks the icons and colors when the site builds.
+    // content-pipeline/schemas.ts checks the icons and colors when the site builds.
     calendars: calendarsJson as Calendar[],
     events: { status: 'ready', response: eventsResponse, now: fixtureNow },
   },

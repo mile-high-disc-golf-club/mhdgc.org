@@ -1,10 +1,12 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { expect, test } from 'vitest'
 
-import { compileContent, type ImageVariant } from '../content.config.ts'
+import { withContentFolder } from '~test/fixtures/content-folder'
+
+import { compileContent } from '../content-pipeline/compile.ts'
+import type { ImageVariant } from '../content-pipeline/images.ts'
 import { contentAssetsOrigin } from '../shared/content-assets.ts'
 import { bucket, uploadContentImages } from './upload-content-images.ts'
 
@@ -23,25 +25,8 @@ function memoryBucket() {
 }
 
 test('uploads every file the build links to, once', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'mhdgc-upload-'))
-  try {
+  await withContentFolder(async (root) => {
     await mkdir(join(root, 'images', 'board'), { recursive: true })
-    await mkdir(join(root, 'pages'))
-    await mkdir(join(root, 'blog'))
-    await writeFile(join(root, 'blog-categories.json'), '[]')
-    await writeFile(join(root, 'board.json'), '[]')
-    await writeFile(
-      join(root, 'calendars.json'),
-      JSON.stringify([
-        {
-          id: 'c_abc123@group.calendar.google.com',
-          name: 'Test calendar',
-          slug: 'test',
-          icon: 'tag',
-          color: 'event-tags',
-        },
-      ]),
-    )
     await writeFile(
       join(root, 'images', 'board', 'photo.jpg'),
       await sharp({ create: { width: 700, height: 350, channels: 3, background: '#123456' } })
@@ -72,9 +57,7 @@ test('uploads every file the build links to, once', async () => {
 
     // A second run finds everything in place.
     expect(await uploadContentImages(root, target, { log })).toBe(0)
-  } finally {
-    await rm(root, { recursive: true, force: true })
-  }
+  })
 })
 
 test('signs S3 requests to the club bucket and reports failures', async () => {

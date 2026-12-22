@@ -6,7 +6,7 @@ import { eventsResponse, exampleResponse, fixtureNow } from '~test/fixtures/even
 
 import { EventCard } from './event-card'
 
-// content.config.ts checks the icons and colors when the site builds.
+// content-pipeline/schemas.ts checks the icons and colors when the site builds.
 const calendars = calendarsJson as Calendar[]
 const calendar = (slug: string) => calendars.find((item) => item.slug === slug) as Calendar
 const [today, tournament] = nextEvents(eventsResponse.events, {
