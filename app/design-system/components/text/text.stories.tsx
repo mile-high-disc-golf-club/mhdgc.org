@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { StoryGrid } from '../story-grid'
+import { StoryGrid } from '~storybook/components/story-grid'
+
 import { Text, type TextColor, type TextSize, type TextWeight } from './text'
 
 const meta = {

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { blogCategories, postSummaries } from '~/blog.fixtures'
+import { blogCategories, postSummaries } from '~test/fixtures/blog'
 
 import { BlogPage } from './blog'
 

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import calendarsJson from '~/../content/calendars.json'
-import type { CalendarEvent } from '~/../shared/api'
-import { eventsResponse, exampleResponse, fixtureNow } from '~/events.fixtures'
 import type { Calendar } from '~/lib'
+import type { CalendarEvent } from '~shared/api'
+import { eventsResponse, exampleResponse, fixtureNow } from '~test/fixtures/events'
 
 import { EventMonth } from './event-month'
 

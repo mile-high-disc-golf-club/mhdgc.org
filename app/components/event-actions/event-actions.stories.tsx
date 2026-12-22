@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { eventsResponse, exampleResponse } from '~/events.fixtures'
+import { eventsResponse, exampleResponse } from '~test/fixtures/events'
 
 import { EventActions } from './event-actions'
 

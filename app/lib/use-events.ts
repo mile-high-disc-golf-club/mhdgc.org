@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import type { EventsResponse } from '~/../shared/api'
+import type { EventsResponse } from '~shared/api'
 
 // Events load in the browser, so a prerendered page starts out loading.
 // `now` is when they loaded, which decides what "today" is.

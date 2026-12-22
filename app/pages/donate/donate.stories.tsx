@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { contentPage as page } from '~/../.storybook/content-page'
 import donate from '~/../content/pages/donate.md?raw'
 import club from '~/../content/pages/donate-club.md?raw'
+import { contentPage as page } from '~storybook/content-page'
 
 import { DonatePage } from './donate'
 

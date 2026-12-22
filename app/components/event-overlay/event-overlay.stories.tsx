@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import calendars from '~/../content/calendars.json'
-import { eventsResponse, fixtureNow } from '~/events.fixtures'
 import type { Calendar } from '~/lib'
+import { eventsResponse, fixtureNow } from '~test/fixtures/events'
 
 import { EventOverlay } from './event-overlay'
 

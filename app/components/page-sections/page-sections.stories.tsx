@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { contentPage as page } from '~/../.storybook/content-page'
 import tags from '~/../content/images/membership/bag-tags.jpg'
 import membership from '~/../content/pages/membership.md?raw'
 import type { ContentSection } from '~/content'
+import { contentPage as page } from '~storybook/content-page'
 
 import { PageSections } from './page-sections'
 

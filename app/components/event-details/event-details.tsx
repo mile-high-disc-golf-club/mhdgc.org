@@ -1,5 +1,5 @@
-import type { CalendarEvent, DescriptionParagraph } from '~/../shared/api'
 import { Text } from '~/design-system'
+import type { CalendarEvent, DescriptionParagraph } from '~shared/api'
 
 import { TextLink } from '../text-link'
 

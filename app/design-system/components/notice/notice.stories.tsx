@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { StoryGrid } from '../story-grid'
+import { StoryGrid } from '~storybook/components/story-grid'
+
 import { Text } from '../text'
 import { Notice, type NoticeTone } from './notice'
 

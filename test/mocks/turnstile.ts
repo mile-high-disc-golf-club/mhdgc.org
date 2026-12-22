@@ -1,7 +1,7 @@
 import type { TurnstileApi } from '~/lib'
 
 /** Stands in for Turnstile in stories and tests, which shouldn't load its script. */
-export function fakeTurnstile(result: 'passes' | 'stays pending' | 'errors' = 'passes') {
+export function mockTurnstile(result: 'passes' | 'stays pending' | 'errors' = 'passes') {
   return {
     render: (_container, options) => {
       if (result === 'passes') options.callback('test-token')

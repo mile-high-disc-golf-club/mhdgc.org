@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+import { Hover, Pressed, StoryGrid } from '~storybook/components/story-grid'
+
 import { Icon } from '../icon'
-import { Hover, Pressed, StoryGrid } from '../story-grid'
 import { Text } from '../text'
 import { Button, buttonClasses, type ButtonVariant } from './button'
 

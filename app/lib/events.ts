@@ -2,9 +2,9 @@
 // falls on, the list's window, the month grid's weeks, the `?cal=` and `?view=`
 // parameters, `?event=` links, and how times read. Days are `YYYY-MM-DD` strings throughout, so
 // they compare and sort as text.
-import { type CalendarEvent, eventKey } from '~/../shared/api'
 import type { CalendarConfig } from '~/content'
 import type { EventColor, IconName } from '~/design-system'
+import { type CalendarEvent, eventKey } from '~shared/api'
 
 // A calendar from content/calendars.json. The build checks its icon and color
 // against the design system, so the app can rely on them.

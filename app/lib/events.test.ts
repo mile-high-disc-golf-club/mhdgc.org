@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import type { CalendarEvent } from '~/../shared/api'
-import { eventsResponse, exampleResponse, fixtureNow } from '~/events.fixtures'
+import type { CalendarEvent } from '~shared/api'
+import { eventsResponse, exampleResponse, fixtureNow } from '~test/fixtures/events'
 
 import {
   dayHeading,

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { type CalendarEvent, eventKey } from '~/../shared/api'
 import { Button, buttonClasses, Icon, Text } from '~/design-system'
 import { mapsUrl } from '~/lib'
+import { type CalendarEvent, eventKey } from '~shared/api'
 
 import { ButtonLink } from '../button-link'
 import { TextLink } from '../text-link'

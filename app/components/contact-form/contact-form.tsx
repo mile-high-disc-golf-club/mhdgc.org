@@ -1,10 +1,10 @@
 import { type SubmitEvent, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import type { ContactErrors, ContactFields, ContactRequest } from '~/../shared/contact'
 import { Button, Field, Input, Notice, Spinner, Text, Textarea } from '~/design-system'
 import { type ContactOutcome, useHydrated } from '~/lib'
 import { socialLinks } from '~/site'
+import type { ContactErrors, ContactFields, ContactRequest } from '~shared/contact'
 
 import { TextLink } from '../text-link'
 import { Turnstile } from './turnstile'
@@ -63,7 +63,7 @@ export function ContactForm({
     const data = new FormData(form)
     // Loaded on submit, since this file is in the script that every page loads, and the
     // schema brings zod with it.
-    const { parseContact } = await import('~/../shared/contact')
+    const { parseContact } = await import('~shared/contact')
     const result = parseContact(Object.fromEntries(data))
     if (!result.ok) {
       showErrors(form, result.errors)

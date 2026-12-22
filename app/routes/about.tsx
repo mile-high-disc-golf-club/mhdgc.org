@@ -1,8 +1,8 @@
-import { contentAssetsOrigin } from '~/../shared/content-assets'
 import { readBoard, readPage, readSections } from '~/.server'
 import { sendContactMessage } from '~/lib'
 import { AboutPage } from '~/pages/about'
 import { pageMeta } from '~/seo'
+import { contentAssetsOrigin } from '~shared/content-assets'
 
 import type { Route } from './+types/about'
 

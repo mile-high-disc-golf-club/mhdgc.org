@@ -2,13 +2,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 
 import type { ContactOutcome } from '~/lib'
-import { fakeTurnstile } from '~/turnstile.fixtures'
+import { mockTurnstile } from '~test/mocks/turnstile'
 
 import { ContactForm } from './contact-form'
 
-function withTurnstile(result?: Parameters<typeof fakeTurnstile>[0]) {
+function withTurnstile(result?: Parameters<typeof mockTurnstile>[0]) {
   return () => {
-    window.turnstile = fakeTurnstile(result)
+    window.turnstile = mockTurnstile(result)
     return () => {
       delete window.turnstile
     }

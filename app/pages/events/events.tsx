@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
-import { eventKey } from '~/../shared/api'
 import { CalendarLabel, EventList, EventMonth, EventOverlay, TextLink } from '~/components'
 import { Button, Icon, LoadingRegion, Notice, Prose, Text, ToggleChip } from '~/design-system'
 import {
@@ -18,6 +17,7 @@ import {
   webcalUrl,
 } from '~/lib'
 import { socialLinks } from '~/site'
+import { eventKey } from '~shared/api'
 
 export interface EventsPageProps {
   title: string

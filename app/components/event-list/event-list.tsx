@@ -1,8 +1,8 @@
 import { useId, useState } from 'react'
 
-import type { CalendarEvent } from '~/../shared/api'
 import { Button, IconButton } from '~/design-system'
 import type { Calendar, DayGroup } from '~/lib'
+import type { CalendarEvent } from '~shared/api'
 
 import { EventActions } from '../event-actions'
 import { EventDetails } from '../event-details'

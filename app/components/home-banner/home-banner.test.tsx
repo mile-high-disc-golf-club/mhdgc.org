@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { firstTags, iceBowl } from '~/banners.fixtures'
+import { firstTags, iceBowl } from '~test/fixtures/banners'
 
 import * as stories from './home-banner.stories'
 

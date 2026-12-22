@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
+import { Hover, StoryGrid } from '~storybook/components/story-grid'
+
 import { eventColors } from '../../theme'
-import { Hover, StoryGrid } from '../story-grid'
 import { ToggleChip } from './toggle-chip'
 
 const meta = {

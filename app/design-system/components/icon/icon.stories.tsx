@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { StoryGrid } from '../story-grid'
+import { StoryGrid } from '~storybook/components/story-grid'
+
 import { Icon, type IconColor, type IconSize } from './icon'
 import { type IconName, icons } from './icons'
 

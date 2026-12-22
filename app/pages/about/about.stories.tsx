@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { contentPage } from '~/../.storybook/content-page'
 import boardJson from '~/../content/board.json'
 import about from '~/../content/pages/about.md?raw'
 import type { BoardMember } from '~/content'
-import { fakeTurnstile } from '~/turnstile.fixtures'
+import { contentPage } from '~storybook/content-page'
+import { mockTurnstile } from '~test/mocks/turnstile'
 
 import { AboutPage } from './about'
 
@@ -49,7 +49,7 @@ const meta = {
     sendMessage: () => Promise.resolve({ status: 'sent' }),
   },
   beforeEach: () => {
-    window.turnstile = fakeTurnstile()
+    window.turnstile = mockTurnstile()
     return () => {
       delete window.turnstile
     }

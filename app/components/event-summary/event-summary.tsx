@@ -1,6 +1,6 @@
-import type { CalendarEvent } from '~/../shared/api'
 import { Badge, Text } from '~/design-system'
 import { type Calendar, dayHeading, dayParts, eventTime } from '~/lib'
+import type { CalendarEvent } from '~shared/api'
 
 import { CalendarLabel } from '../calendar-label'
 

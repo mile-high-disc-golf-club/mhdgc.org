@@ -1,17 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { contentPage } from '~/../.storybook/content-page'
 import calendarsJson from '~/../content/calendars.json'
 import source from '~/../content/pages/events.md?raw'
-import { eventKey } from '~/../shared/api'
+import { type Calendar, eventLink } from '~/lib'
+import { eventKey } from '~shared/api'
+import { contentPage } from '~storybook/content-page'
 import {
   emptyResponse,
   eventsResponse,
   exampleResponse,
   fixtureNow,
   partialResponse,
-} from '~/events.fixtures'
-import { type Calendar, eventLink } from '~/lib'
+} from '~test/fixtures/events'
 
 import { EventsPage } from './events'
 

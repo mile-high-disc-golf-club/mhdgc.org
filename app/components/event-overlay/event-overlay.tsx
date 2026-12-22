@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
-import { type CalendarEvent, eventKey } from '~/../shared/api'
 import { Badge, Overlay, Text } from '~/design-system'
 import { type Calendar, dayHeading, eventDays, eventTime } from '~/lib'
+import { type CalendarEvent, eventKey } from '~shared/api'
 
 import { CalendarLabel } from '../calendar-label'
 import { EventActions } from '../event-actions'

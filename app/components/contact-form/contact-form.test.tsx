@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import type { ContactOutcome } from '~/lib'
-import { fakeTurnstile } from '~/turnstile.fixtures'
+import { mockTurnstile } from '~test/mocks/turnstile'
 
 import * as stories from './contact-form.stories'
 
@@ -13,7 +13,7 @@ const { Default } = composeStories(stories)
 const sendMessage = vi.fn<() => Promise<ContactOutcome>>()
 beforeEach(() => {
   sendMessage.mockResolvedValue({ status: 'sent' })
-  window.turnstile = fakeTurnstile()
+  window.turnstile = mockTurnstile()
 })
 afterEach(() => {
   vi.resetAllMocks()
@@ -78,7 +78,7 @@ test.each([
   ['failed', 'Try again later'],
 ] as const)('keeps the message and gets a new token when it is %s', async (status, text) => {
   sendMessage.mockResolvedValue({ status })
-  const turnstile = fakeTurnstile()
+  const turnstile = mockTurnstile()
   const renderWidget = vi.spyOn(turnstile, 'render')
   const remove = vi.spyOn(turnstile, 'remove')
   window.turnstile = turnstile
@@ -134,7 +134,7 @@ test('sends by itself once a slow security check passes', async () => {
 
 test("says when the security check can't run", async () => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
-  window.turnstile = fakeTurnstile('errors')
+  window.turnstile = mockTurnstile('errors')
   render(<Default sendMessage={sendMessage} />)
   expect(await screen.findByRole('alert')).toHaveTextContent("The security check couldn't load")
 })

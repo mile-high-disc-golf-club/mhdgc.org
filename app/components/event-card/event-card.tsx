@@ -1,8 +1,8 @@
 import { Link } from 'react-router'
 
-import type { CalendarEvent } from '~/../shared/api'
 import { Icon } from '~/design-system'
 import { type Calendar, eventLink } from '~/lib'
+import type { CalendarEvent } from '~shared/api'
 
 import { DateBox, EventSummary } from '../event-summary'
 

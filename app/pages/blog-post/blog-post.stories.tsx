@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { photosPost, textPost, videoPost } from '~/blog.fixtures'
+import { photosPost, textPost, videoPost } from '~test/fixtures/blog'
 
 import { BlogPostPage } from './blog-post'
 

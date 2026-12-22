@@ -10,7 +10,12 @@
     "jsx": "react-jsx",
     "types": ["vite/client"],
     "rootDirs": [".", "./.react-router/types"],
-    "paths": { "~/*": ["./app/*"], "~shared/*": ["./shared/*"] },
+    "paths": {
+      "~/*": ["./app/*"],
+      "~shared/*": ["./shared/*"],
+      "~test/*": ["./test/*"],
+      "~storybook/*": ["./.storybook/*"]
+    },
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
@@ -25,10 +30,17 @@
     "app/.server/**/*.ts",
     "app",
     "shared",
+    "test",
+    ".storybook/components",
     ".react-router/types/**/*",
     ".storybook/preview.tsx",
     ".storybook/router-decorator.tsx",
     ".storybook/content-page.ts"
   ],
-  "exclude": [".react-router/types/+server-build.d.ts", "app/**/*.test.ts", "app/**/*.test.tsx"]
+  "exclude": [
+    ".react-router/types/+server-build.d.ts",
+    "app/**/*.test.ts",
+    "app/**/*.test.tsx",
+    "test/setup.ts"
+  ]
 }

@@ -2,7 +2,7 @@ import { composeStories } from '@storybook/react-vite'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { eventKey } from '~/../shared/api'
+import { eventKey } from '~shared/api'
 
 import * as stories from './event-actions.stories'
 

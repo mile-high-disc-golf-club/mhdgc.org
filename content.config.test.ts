@@ -4,9 +4,8 @@ import { join } from 'node:path'
 import sharp from 'sharp'
 import { expect, test } from 'vitest'
 
-import { bannersSchema, compileContent } from '../content.config'
-
-import { contentAssetsOrigin } from '~shared/content-assets'
+import { bannersSchema, compileContent } from './content.config'
+import { contentAssetsOrigin } from './shared/content-assets'
 
 test('compiles images, metadata, Markdown and board references; rejects bad edits', async () => {
   const root = await mkdtemp(join(tmpdir(), 'mhdgc-content-'))

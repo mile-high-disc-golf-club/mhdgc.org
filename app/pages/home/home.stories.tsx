@@ -1,16 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { contentPage as page } from '~/../.storybook/content-page'
 import calendarsJson from '~/../content/calendars.json'
 import course from '~/../content/images/home/course.jpg'
 import welcome from '~/../content/pages/home.md?raw'
 import activities from '~/../content/pages/home-activities.md?raw'
 import involved from '~/../content/pages/home-involved.md?raw'
-import { banners } from '~/banners.fixtures'
-import { postSummaries } from '~/blog.fixtures'
 import { SiteLayout } from '~/components'
-import { emptyResponse, eventsResponse, fixtureNow } from '~/events.fixtures'
 import type { Calendar } from '~/lib'
+import { contentPage as page } from '~storybook/content-page'
+import { banners } from '~test/fixtures/banners'
+import { postSummaries } from '~test/fixtures/blog'
+import { emptyResponse, eventsResponse, fixtureNow } from '~test/fixtures/events'
 
 import { HomePage, type HomePageProps } from './home'
 

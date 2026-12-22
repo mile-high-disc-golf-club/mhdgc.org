@@ -1,6 +1,5 @@
 import { useId, useRef, useState } from 'react'
 
-import type { CalendarEvent } from '~/../shared/api'
 import { Icon, IconButton, Text } from '~/design-system'
 import {
   type Calendar,
@@ -13,6 +12,7 @@ import {
   monthWeeks,
   startTime,
 } from '~/lib'
+import type { CalendarEvent } from '~shared/api'
 
 import { calendarColors, CalendarLabel } from '../calendar-label'
 import { EventOverlay } from '../event-overlay'

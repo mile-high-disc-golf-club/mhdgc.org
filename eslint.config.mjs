@@ -30,6 +30,10 @@ const noOwnBarrel = {
 }
 const appPatterns = [noDeepImports, noParentReach, noFolderReach, noOwnBarrel]
 
+const designSystemZones = [
+  { target: './app/design-system', from: './app', except: ['./design-system'] },
+]
+
 const designSystemPatterns = [
   {
     regex: '^~/design-system$',
@@ -120,7 +124,7 @@ export default defineConfig([
       'simple-import-sort/imports': [
         'error',
         {
-          groups: [['^\\u0000'], ['^@?\\w'], ['^~/'], ['^\\.']],
+          groups: [['^\\u0000'], ['^@?\\w'], ['^~'], ['^\\.']],
         },
       ],
       'simple-import-sort/exports': 'error',
@@ -224,7 +228,7 @@ export default defineConfig([
         'error',
         {
           basePath: import.meta.dirname,
-          zones: [{ target: './app/design-system', from: './app', except: ['./design-system'] }],
+          zones: designSystemZones,
         },
       ],
     },
@@ -252,6 +256,28 @@ export default defineConfig([
                 'useRouteLoaderData',
               ],
               message: 'Read this in the route and pass it to the page as a prop.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // Shared fixtures, mocks and Storybook helpers are only for tests and stories.
+  {
+    files: ['app/**', 'worker/**', 'shared/**', 'scripts/**'],
+    ignores: ['**/*.test.{ts,tsx}', '**/*.stories.tsx'],
+    rules: {
+      'import-x/no-restricted-paths': [
+        'error',
+        {
+          basePath: import.meta.dirname,
+          zones: [
+            ...designSystemZones,
+            {
+              target: ['./app', './worker', './shared', './scripts'],
+              from: ['./test', './.storybook'],
+              message: 'Test and Storybook support may only be imported by tests and stories.',
             },
           ],
         },

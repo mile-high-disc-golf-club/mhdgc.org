@@ -1,9 +1,9 @@
 import type { ShouldRevalidateFunctionArgs } from 'react-router'
 
-import { contentAssetsOrigin } from '~/../shared/content-assets'
 import { readBlogCategories, readPage, readPosts } from '~/.server'
 import { BlogPage } from '~/pages/blog'
 import { pageMeta } from '~/seo'
+import { contentAssetsOrigin } from '~shared/content-assets'
 
 import type { Route } from './+types/blog'
 

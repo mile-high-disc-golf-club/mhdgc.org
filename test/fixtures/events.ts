@@ -1,13 +1,13 @@
 // `/api/events` responses for stories and tests, not shipped with the site.
 //
-// events.fixture.json is what `/api/events` returned on 2026-11-15 for the
+// events.json is what `/api/events` returned on 2026-11-15 for the
 // Calendar API responses in worker/events/fixtures, run through the Worker's
 // own mapping: two weekly tag rounds, Winter Warriors with a different course
 // each week, a glow round, two board meetings and High Plains Challenge, a
 // three-day all-day event. Ladies Tags, Clinic and Volunteer Day were empty.
-import type { CalendarEvent, EventsResponse } from '~/../shared/api'
+import type { CalendarEvent, EventsResponse } from '~shared/api'
 
-import fixture from './events.fixture.json'
+import fixture from './events.json'
 
 // Sunday, November 15, 2026, at noon in Denver: when the fixture was taken.
 export const fixtureNow = new Date('2026-11-15T19:00:00Z')

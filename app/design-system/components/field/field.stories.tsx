@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+import { StoryGrid } from '~storybook/components/story-grid'
+
 import { Input } from '../input'
-import { StoryGrid } from '../story-grid'
 import { Textarea } from '../textarea'
 import { Field } from './field'
 

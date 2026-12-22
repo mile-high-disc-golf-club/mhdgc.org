@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { banners, firstTags, iceBowl, squareImage } from '~/banners.fixtures'
+import { banners, firstTags, iceBowl, squareImage } from '~test/fixtures/banners'
 
 import { HomeBanner } from './home-banner'
 
