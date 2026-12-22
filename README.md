@@ -45,6 +45,12 @@ test/                        Shared support for tests and stories (imported as ~
 public/                      Served as is at the root: favicon, touch icons, web manifest, Open Graph image
   admin/                     The content editor (Sveltia CMS) at /admin and its config.yml
 content/                     Page Markdown, board list, calendars and photos (see CONTENT.md)
+content-pipeline/            Turns content/ into the data the site is built from, in Node at build time
+  schemas.ts                 Zod schemas for every content file, which the CMS's fields must match
+  images.ts                  Each photo's sizes, formats and R2 keys, and the encoder the upload script uses
+  markdown.ts                Markdown rules and blog post excerpts
+  compile.ts                 Reads, checks and compiles all of content/
+  plugin.ts                  The Vite plugin that serves the compiled content to the app
 worker/
   index.ts                   Worker entry: /api/* first, then React Router; the cron's scheduled handler
   api.ts                     API routes
@@ -210,14 +216,14 @@ signs in to GitHub and opens a PR
 for each entry it saves (`publish_mode: editorial_workflow`), so CMS edits get the
 same checks, preview and review as any other change. `public/admin/config.yml` maps
 the files to form fields, and `cms.config.test.ts` checks they match the schema in
-`content.config.ts`. Membership and About are lists of typed sections (text, photo and
+`content-pipeline/schemas.ts`. Membership and About are lists of typed sections (text, photo and
 text, steps) that the editor adds, edits, reorders and removes (#79). The script is the version pinned in `package.json`, served from
 this site instead of a CDN. `/admin` gets its own CSP (`adminPolicy` in
 `shared/security-headers.ts`) and `X-Robots-Tag: noindex`, and stays out of the
 sitemap. In `bun run dev`, open `http://localhost:5173/admin/index.html` in a
 Chromium browser and choose **Work with Local Repository** to edit your checkout
 without GitHub. Markdown and schemas run at build time through
-`content.config.ts`; routes read the compiled output through `~/.server`. Photos are
+`content-pipeline/`; routes read the compiled output through `~/.server`. Photos are
 encoded once, outside the build, and served from R2 (below).
 
 ## Content images in R2
@@ -225,7 +231,7 @@ encoded once, outside the build, and served from R2 (below).
 Encoding photos to AVIF and WebP at several widths took minutes on every dev start and
 build ([#47](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/47)), so the
 build no longer does it ([#49](https://github.com/mile-high-disc-golf-club/mhdgc.org/issues/49)).
-`content.config.ts` reads each photo's size from its header and hashes its bytes, and
+`content-pipeline/images.ts` reads each photo's size from its header and hashes its bytes, and
 links to `https://assets.mhdgc.org/v1/<hash>/<width>.<format>`. The `Upload content
 images` job in CI runs `bun run images:upload`, which lists each photo's folder in the
 `mhdgc-content-images` R2 bucket and encodes and uploads only the files that are

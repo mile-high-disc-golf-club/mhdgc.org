@@ -24,7 +24,7 @@ export function readImage(name: string) {
 /**
  * The Home page banner's slides still showing on `today`, a Denver day, in order. A
  * build leaves out the ones that have ended, and the page hides any that end before
- * the next one. content.config.ts has checked each illustration's name, so they
+ * the next one. content-pipeline/schemas.ts has checked each illustration's name, so they
  * narrow safely.
  */
 export function readBanners(today: string) {
@@ -32,7 +32,7 @@ export function readBanners(today: string) {
 }
 
 /**
- * The club's public calendars, in display order. content.config.ts has checked each
+ * The club's public calendars, in display order. content-pipeline/schemas.ts has checked each
  * icon and color against the design system, so they narrow safely.
  */
 export function readCalendars() {
@@ -47,7 +47,7 @@ export function readPhoto(slug: string) {
 }
 
 /**
- * A page's `features`, such as the Home page's activities. content.config.ts has checked
+ * A page's `features`, such as the Home page's activities. content-pipeline/schemas.ts has checked
  * each icon against the design system, so they narrow safely.
  */
 export function readFeatures(slug: string) {

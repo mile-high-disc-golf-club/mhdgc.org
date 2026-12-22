@@ -2,7 +2,7 @@ import { composeStories } from '@storybook/react-vite'
 import { render, screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 
-import { sectionPages } from '~/../content.config'
+import { sectionPages } from '~/../content-pipeline/schemas'
 
 import * as stories from './about.stories'
 
@@ -86,7 +86,7 @@ test('keeps the board and contact sections when no introduction is provided', ()
   expect(screen.getByRole('region', { name: 'Contact Us' })).toBeInTheDocument()
 })
 
-test('has every fixed anchor that content.config.ts keeps sections from taking', () => {
+test('has every fixed anchor that content-pipeline/schemas.ts keeps sections from taking', () => {
   const { container } = render(<Default />)
   for (const id of sectionPages.about.fixedAnchors)
     expect(container.querySelector(`[id="${id}"]`)).not.toBeNull()

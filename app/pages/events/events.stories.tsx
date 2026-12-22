@@ -16,7 +16,7 @@ import {
 import { EventsPage } from './events'
 
 const page = contentPage(source)
-// content.config.ts checks the icons and colors when the site builds.
+// content-pipeline/schemas.ts checks the icons and colors when the site builds.
 const calendars = calendarsJson as Calendar[]
 
 const meta = {

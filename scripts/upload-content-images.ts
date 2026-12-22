@@ -19,7 +19,7 @@ import {
   type ImageVariant,
   listContentImages,
   planImage,
-} from '../content.config.ts'
+} from '../content-pipeline/images.ts'
 import { contentAssetsBucket } from '../shared/content-assets.ts'
 
 const contentTypes = {

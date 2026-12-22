@@ -4,7 +4,8 @@ import { join } from 'node:path'
 import sharp from 'sharp'
 import { expect, test } from 'vitest'
 
-import { compileContent, type ImageVariant } from '../content.config.ts'
+import { compileContent } from '../content-pipeline/compile.ts'
+import type { ImageVariant } from '../content-pipeline/images.ts'
 import { contentAssetsOrigin } from '../shared/content-assets.ts'
 import { bucket, uploadContentImages } from './upload-content-images.ts'
 

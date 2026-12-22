@@ -14,7 +14,7 @@ import {
   postSchema,
   sectionPages,
   sectionSchema,
-} from './content.config'
+} from './content-pipeline/schemas'
 
 interface CmsField {
   name: string

@@ -13,7 +13,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
-    // Lets vite.config.ts import content.config.ts with its extension, as Node needs.
+    // Lets vite.config.ts import content-pipeline/ files with their extension, as Node needs.
     "allowImportingTsExtensions": true
   },
   "include": [
@@ -24,6 +24,7 @@
     "app/site.ts",
     "shared/content-assets.ts",
     "shared/security-headers.ts",
+    "content-pipeline/**/*.ts",
     "scripts/**/*.ts",
     "*.config.ts",
     "*.config.test.ts",
